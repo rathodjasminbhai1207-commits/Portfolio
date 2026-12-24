@@ -668,24 +668,22 @@ function playSynthBeep(soundOn, kind = "click") {
       });
     } else if (kind === "lamp_on" || kind === "lamp_off") {
       const turningOn = kind === "lamp_on";
-      // Tactile desk-lamp push-switch snap + housing thock
-      playNoiseBurst(ctx, t, 0.014, turningOn ? 1550 : 1150, 1.7, 0.15);
-      playTone(ctx, {
-        type: "triangle",
-        startFreq: turningOn ? 320 : 230,
-        endFreq: turningOn ? 130 : 92,
-        startTime: t,
-        duration: 0.048,
-        peakGain: 0.14
-      });
+      // Authentic dry mechanical desk-lamp switch ("tik-CLACK" on ON, softer "tik-clack" on OFF)
+      // 1) Pre-travel tactile cap touch
+      playNoiseBurst(ctx, t, 0.004, 3200, 1.2, 0.08);
+      // 2) Main internal brass spring snap transient (zero synth chirp)
+      playNoiseBurst(ctx, t + 0.014, 0.008, turningOn ? 2350 : 1750, 0.95, 0.24);
+      // 3) Weighted lamp-base desk housing thock
+      playNoiseBurst(ctx, t + 0.014, 0.022, turningOn ? 420 : 330, 1.8, 0.16);
+      // 4) Whisper-quiet incandescent tungsten filament surge on ON
       if (turningOn) {
         playTone(ctx, {
           type: "sine",
-          startFreq: 1900,
-          endFreq: 1200,
-          startTime: t + 0.012,
-          duration: 0.025,
-          peakGain: 0.018
+          startFreq: 100,
+          startTime: t + 0.018,
+          duration: 0.09,
+          peakGain: 0.014,
+          lpFreq: 220
         });
       }
     } else if (kind === "bios") {
