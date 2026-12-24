@@ -1642,13 +1642,13 @@ export default function RetroPCPortfolio() {
             {/* Recessed CRT Inner Bezel Shadow Lip & Anti-Aliased Tube Rim (seamless hardware integration) */}
             <div
               style={{
-                left: "35.94%",
-                top: "26.26%",
-                width: "28.42%",
-                height: "35.85%",
-                borderRadius: "3.2% / 4.6%",
+                left: "35.98%",
+                top: "26.28%",
+                width: "28.35%",
+                height: "35.80%",
+                borderRadius: "2.9% / 4.5%",
                 boxShadow:
-                  "0 0 0 2.5px rgba(8, 6, 5, 0.88), inset 0 8px 18px 2px rgba(0, 0, 0, 0.96), inset 0 -4px 12px rgba(0, 0, 0, 0.9), inset 6px 0 14px rgba(0, 0, 0, 0.86), inset -6px 0 14px rgba(0, 0, 0, 0.86)"
+                  "0 0 0 3px rgba(8, 6, 5, 0.92), inset 0 8px 18px 2px rgba(0, 0, 0, 0.96), inset 0 -4px 12px rgba(0, 0, 0, 0.92), inset 6px 0 14px rgba(0, 0, 0, 0.88), inset -6px 0 14px rgba(0, 0, 0, 0.88)"
               }}
               className="pointer-events-none absolute overflow-hidden"
             >
