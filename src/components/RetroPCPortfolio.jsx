@@ -1303,13 +1303,48 @@ export default function RetroPCPortfolio() {
                                 <img
                                   src="/about-jasmin.jpg"
                                   alt="Jasmin Rathod — UI/UX Designer"
-                                  className="aspect-[4/5] w-full object-cover object-top transition-all duration-300 hover:scale-[1.02]"
+                                  className="aspect-[4/5] w-full object-cover object-top grayscale contrast-115 transition-all duration-300 hover:scale-[1.02]"
                                 />
                               </div>
                               <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] text-[#f4f4f5]/80">
                                 <span className="font-bold text-[#ffffff]">Jasmin Rathod</span>
                                 <span>1+ Yr · KOKO STUDIO</span>
                               </div>
+                            </div>
+                          </div>
+
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            <div className="border border-[#f4f4f5]/30 bg-[#f4f4f5]/[0.04] p-3.5">
+                              <p className="text-[11px] font-bold uppercase tracking-wider text-[#f4f4f5]/60">
+                                Experience
+                              </p>
+                              <p className="mt-1 text-xs font-bold text-[#ffffff] sm:text-sm">
+                                1+ Year of Experience
+                              </p>
+                            </div>
+                            <div className="border border-[#f4f4f5]/30 bg-[#f4f4f5]/[0.04] p-3.5">
+                              <p className="text-[11px] font-bold uppercase tracking-wider text-[#f4f4f5]/60">
+                                Expertise
+                              </p>
+                              <p className="mt-1 text-xs font-bold text-[#ffffff] sm:text-sm">
+                                UI Design · UX Design · Wireframing · Prototyping
+                              </p>
+                            </div>
+                            <div className="border border-[#f4f4f5]/30 bg-[#f4f4f5]/[0.04] p-3.5">
+                              <p className="text-[11px] font-bold uppercase tracking-wider text-[#f4f4f5]/60">
+                                Tools
+                              </p>
+                              <p className="mt-1 text-xs font-bold text-[#ffffff] sm:text-sm">
+                                Figma · Photoshop · Illustrator
+                              </p>
+                            </div>
+                            <div className="border border-[#f4f4f5]/30 bg-[#f4f4f5]/[0.04] p-3.5">
+                              <p className="text-[11px] font-bold uppercase tracking-wider text-[#f4f4f5]/60">
+                                My Focus
+                              </p>
+                              <p className="mt-1 text-xs font-bold text-[#ffffff] sm:text-sm">
+                                Creative Thinking · Problem Solving · User-Centered Design
+                              </p>
                             </div>
                           </div>
 
