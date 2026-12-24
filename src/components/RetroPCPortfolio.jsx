@@ -575,10 +575,10 @@ function computeRoomGeom(mode = "room") {
   const focusY = mode === "room" ? 378 : 333.5;
   const iy = clamp(0.5 * vh - k * focusY, vh - ih, 0);
 
-  const x = ix + k * 483.5;
+  const x = ix + k * 484;
   const y = iy + k * 199;
   const w = k * 380;
-  const h = k * 269;
+  const h = k * 270;
 
   return {
     showRoom: true,
@@ -804,6 +804,20 @@ export default function RetroPCPortfolio() {
       className={`crt-env crt-custom-cursor relative h-[100dvh] w-screen overflow-hidden bg-[#121215] select-none ${viewMode === "room" ? "crt-view-room" : "crt-view-close"
         }`}
     >
+      {/* LAYER 0 (z-[5]): OVERSIZED CRT TUBE BACKING SO ZERO EDGE GAP OR CORNER SEAM EVER APPEARS */}
+      {geom.showRoom && (
+        <div
+          aria-hidden="true"
+          style={{
+            left: `${geom.x - 4}px`,
+            top: `${geom.y - 4}px`,
+            width: `${geom.w + 8}px`,
+            height: `${geom.h + 8}px`
+          }}
+          className="pointer-events-none fixed z-[5] bg-[#040406] transition-all duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)]"
+        />
+      )}
+
       {/* LAYER 1 (z-10): CURVED CRT SCREEN REGION (BEHIND REAL MONITOR BEZEL & GLASS REFLECTION) */}
       <div
         key={warmAnimKey}
@@ -812,9 +826,7 @@ export default function RetroPCPortfolio() {
           top: `${geom.y}px`,
           width: `${geom.w}px`,
           height: `${geom.h}px`,
-          clipPath: geom.showRoom
-            ? "inset(2px round 36px)"
-            : "inset(0px round 28px)"
+          clipPath: geom.showRoom ? "none" : "inset(0px round 28px)"
         }}
         className={`fixed z-10 overflow-hidden bg-[#070709] text-[#f4f4f5] transition-all duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)] ${poweredOn ? "crt-warm-enter" : ""
           }`}
@@ -1550,7 +1562,7 @@ export default function RetroPCPortfolio() {
           top: `${geom.y}px`,
           width: `${geom.w}px`,
           height: `${geom.h}px`,
-          clipPath: geom.showRoom ? "inset(2px round 36px)" : "inset(0px round 28px)"
+          clipPath: geom.showRoom ? "none" : "inset(0px round 28px)"
         }}
         className="pointer-events-none fixed z-20 overflow-hidden transition-all duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)]"
       >
@@ -1627,15 +1639,29 @@ export default function RetroPCPortfolio() {
               className="absolute inset-0 transition-opacity duration-700 ease-in-out"
             />
 
-            <img
-              src="/retro-pc/room-lit.webp"
-              alt=""
+            {/* Recessed CRT Inner Bezel Shadow Lip & Anti-Aliased Tube Rim (seamless hardware integration) */}
+            <div
               style={{
-                opacity: nightLamp ? (poweredOn ? 0.14 : 0.05) : poweredOn ? 0.65 : 0.38,
-                mixBlendMode: "screen"
+                left: "35.94%",
+                top: "26.26%",
+                width: "28.42%",
+                height: "35.85%",
+                borderRadius: "3.2% / 4.6%",
+                boxShadow:
+                  "0 0 0 2.5px rgba(8, 6, 5, 0.88), inset 0 8px 18px 2px rgba(0, 0, 0, 0.96), inset 0 -4px 12px rgba(0, 0, 0, 0.9), inset 6px 0 14px rgba(0, 0, 0, 0.86), inset -6px 0 14px rgba(0, 0, 0, 0.86)"
               }}
-              className="absolute inset-0 h-full w-full max-w-none transition-opacity duration-700"
-            />
+              className="pointer-events-none absolute overflow-hidden"
+            >
+              {/* Soft Window Light Glass Reflection Inside Curved CRT Glass */}
+              <div
+                style={{
+                  background:
+                    "linear-gradient(112deg, rgba(255,255,255,0.03) 0%, transparent 28%, transparent 72%, rgba(255,244,225,0.09) 100%)",
+                  opacity: nightLamp ? 0.25 : 0.85
+                }}
+                className="absolute inset-0 transition-opacity duration-700"
+              />
+            </div>
 
             {/* Slow Floating "Click here" Prompt Locked Directly Above Static Lamp Power Button */}
             <span
