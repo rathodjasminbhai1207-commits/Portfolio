@@ -1,0 +1,379 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="light"] {
+  --ui-bg: #070709;
+  --ui-tabbar: #0c0c0f;
+  --ui-hover: #18181b;
+  --ui-active: #27272a;
+  --ui-border: #52525b;
+  --ui-text: #ffffff;
+  --ui-muted: #e4e4e7;
+  --mc-grass: #5d9b3b;
+  --mc-xp: #22c55e;
+  --mc-diamond: #06b6d4;
+}
+
+[data-theme="dark"] {
+  --ui-bg: #070709;
+  --ui-tabbar: #0c0c0f;
+  --ui-hover: #18181b;
+  --ui-active: #27272a;
+  --ui-border: #f4f4f5;
+  --ui-text: #ffffff;
+  --ui-muted: #a1a1aa;
+  --mc-grass: #65a30d;
+  --mc-xp: #4ade80;
+  --mc-diamond: #22d3ee;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--ui-tabbar);
+  color: var(--ui-text);
+  overflow-x: hidden;
+  overflow-y: auto;
+  transition: background-color 0.45s ease, color 0.45s ease;
+}
+
+.font-display-bento {
+  font-family: "Fraunces", Georgia, serif;
+}
+
+.font-jersey {
+  font-family: "Jersey 10", sans-serif;
+}
+
+.font-chivo {
+  font-family: "Chivo Mono", monospace;
+}
+
+/* Exact Nostalgia Computer CRT Coordinate & Monochrome Glow Engine */
+.crt-env {
+  --crt-amber: #f4f4f5;
+  --crt-amber-soft: #ffffff;
+  --crt-amber-dim: #52525b;
+  --crt-amber-border: rgba(244, 244, 245, 0.28);
+  --crt-amber-tint: rgba(244, 244, 245, 0.1);
+  --crt-void: #070709;
+  --crt-f: 90;
+  --crt-fw: 78;
+  --crt-iw: max(100vw,
+      calc(100vh * 1.79167),
+      min(calc(var(--crt-f) * 1vh * 5.06348), calc(var(--crt-fw) * 1vw * 3.56246)));
+  --crt-k: calc(var(--crt-iw) / 5504);
+  --crt-ix: clamp(calc(100vw - var(--crt-iw)), calc(50vw - var(--crt-k) * 2755.5), 0px);
+  --crt-iy: clamp(calc(100vh - var(--crt-k) * 3072), calc(50vh - var(--crt-k) * 1355.5), 0px);
+  --crt-x: calc(var(--crt-ix) + var(--crt-k) * 1983);
+  --crt-y: calc(var(--crt-iy) + var(--crt-k) * 812);
+  --crt-w: calc(var(--crt-k) * 1545);
+  --crt-h: calc(var(--crt-k) * 1087);
+  --crt-z: calc(var(--crt-w) / 1200);
+}
+
+.crt-env.crt-view-room {
+  --crt-f: 58;
+  --crt-fw: 50;
+}
+
+.crt-env.crt-view-close {
+  --crt-f: 90;
+  --crt-fw: 78;
+}
+
+@keyframes crt-warm-anim {
+  0% {
+    filter: brightness(0) blur(14px) saturate(0.2);
+  }
+
+  30% {
+    filter: brightness(0.28) blur(8px) saturate(0.5);
+  }
+
+  65% {
+    filter: brightness(1.22) blur(2px) saturate(1.15);
+  }
+
+  100% {
+    filter: brightness(1) blur(0px) saturate(1);
+  }
+}
+
+.crt-warm-enter {
+  animation: crt-warm-anim 1.35s cubic-bezier(0.33, 0, 0.2, 1) forwards;
+}
+
+@keyframes crt-jit {
+  0% {
+    opacity: 0.04;
+  }
+
+  25% {
+    opacity: 0.015;
+  }
+
+  50% {
+    opacity: 0.055;
+  }
+
+  75% {
+    opacity: 0.025;
+  }
+
+  100% {
+    opacity: 0.045;
+  }
+}
+
+.crt-flicker {
+  animation: crt-jit 0.23s steps(1) infinite;
+}
+
+.crt-text-glow {
+  font-feature-settings: "blwf" on, "cv03" on, "cv04" on, "cv09" on, "cv11" on;
+  text-shadow:
+    0 0 3px rgba(255, 255, 255, 0.55),
+    0 0 12px rgba(244, 244, 245, 0.35);
+}
+
+.crt-hero-glow {
+  text-shadow:
+    0 0 2px rgba(255, 255, 255, 0.92),
+    0 0 14px rgba(244, 244, 245, 0.65),
+    0 0 46px rgba(244, 244, 245, 0.32);
+}
+
+@keyframes crt-caret-blink {
+
+  0%,
+  49% {
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.crt-caret {
+  display: inline-block;
+  width: 0.62em;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: -0.15em;
+  background-color: #f4f4f5;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.72);
+  animation: crt-caret-blink 1s steps(1) infinite;
+}
+
+.as-key {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 0;
+  background: #070709;
+  cursor: pointer;
+  outline: none;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.42),
+    inset 0 0 0 2px #f4f4f5,
+    2px 2px 0 #52525b,
+    4px 4px 0 #52525b;
+  transition: transform 80ms ease, box-shadow 80ms ease, background-color 80ms ease;
+}
+
+.as-key.as-lit {
+  background: #f4f4f5;
+  color: #070709;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.75),
+    2px 2px 0 #52525b,
+    4px 4px 0 #52525b;
+}
+
+.as-key:active {
+  transform: translate(3px, 3px);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.42),
+    inset 0 0 0 2px #f4f4f5;
+}
+
+.crt-custom-cursor,
+.crt-custom-cursor * {
+  cursor: none !important;
+}
+
+@media (pointer: fine) {
+  html,
+  body,
+  body * {
+    cursor: none !important;
+  }
+}
+
+@keyframes click-hint-bob {
+  0%,
+  100% {
+    transform: translate(-50%, -100%);
+  }
+  50% {
+    transform: translate(-50%, calc(-100% - 5px));
+  }
+}
+
+.click-hint-bob {
+  animation: click-hint-bob 1.5s ease-in-out infinite;
+}
+
+.font-mono-code {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+.font-pixel-mc {
+  font-family: "Silkscreen", ui-monospace, monospace;
+}
+
+/* Crisp Minecraft GUI Stone Bevel Box */
+.mc-panel {
+  border: 2px solid var(--ui-border);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.35),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.16),
+    4px 4px 0 rgba(0, 0, 0, 0.16);
+}
+
+/* Sunken Inner Inventory / Portrait Slot */
+.mc-sunken {
+  border: 2px solid #18181b;
+  box-shadow:
+    inset 3px 3px 0 rgba(0, 0, 0, 0.42),
+    inset -2px -2px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* Minecraft Diamond Sword Custom Cursors (Default, Enchanted Hover, Click Swing) */
+.mc-sword-cursor {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23083344' d='M0 0h3v1H0zm0 1h1v2H0zm3 0h1v1H3zm1 1h1v1H4zm1 1h1v1H5zm1 1h1v1H6zm1 1h1v1H7zm1 1h1v1H8zm1 1h1v1H9zM1 3h1v1H1zm1 1h1v1H2zm1 1h1v1H3zm1 1h1v1H4zm1 1h1v1H5zm1 1h1v1H6zm1 1h1v1H7z'/%3E%3Cpath fill='%23a5f3fc' d='M1 1h2v1H1zm0 1h1v1H1zm2 0h1v1H3zm1 1h1v1H4zm1 1h1v1H5zm1 1h1v1H6zm1 1h1v1H7zm1 1h1v1H8z'/%3E%3Cpath fill='%2306b6d4' d='M2 2h1v1H2zm0 1h1v1H2zm1 0h1v1H3zm0 1h1v1H3zm1 0h1v1H4zm0 1h1v1H4zm1 0h1v1H5zm0 1h1v1H5zm1 0h1v1H6zm0 1h1v1H6zm1 0h1v1H7zm0 1h1v1H7zm1 0h1v1H8z'/%3E%3Cpath fill='%23155e75' d='M10 6h2v2h-2zM6 10h2v2H6zm2-1h2v2H8zm1-1h2v2H9z'/%3E%3Cpath fill='%2322d3ee' d='M10 7h1v1h-1zM9 8h1v1H9zm-1 1h1v1H8zm-1 1h1v1H7z'/%3E%3Cpath fill='%2378350f' d='M10 10h2v2h-2zm1 1h2v2h-2z'/%3E%3Cpath fill='%230e7490' d='M12 12h3v3h-3z'/%3E%3Cpath fill='%2367e8f9' d='M13 13h1v1h-1z'/%3E%3C/svg%3E") 2 2, auto;
+}
+
+.mc-sword-cursor button,
+.mc-sword-cursor a,
+.mc-sword-cursor [role="button"],
+.mc-sword-cursor .cursor-pointer {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%233b0764' d='M0 0h3v1H0zm0 1h1v2H0zm3 0h1v1H3zm1 1h1v1H4zm1 1h1v1H5zm1 1h1v1H6zm1 1h1v1H7zm1 1h1v1H8zm1 1h1v1H9zM1 3h1v1H1zm1 1h1v1H2zm1 1h1v1H3zm1 1h1v1H4zm1 1h1v1H5zm1 1h1v1H6zm1 1h1v1H7z'/%3E%3Cpath fill='%23e0f2fe' d='M1 1h2v1H1zm0 1h1v1H1zm2 0h1v1H3zm1 1h1v1H4zm1 1h1v1H5zm1 1h1v1H6zm1 1h1v1H7zm1 1h1v1H8z'/%3E%3Cpath fill='%2322d3ee' d='M2 2h1v1H2zm0 1h1v1H2zm1 0h1v1H3zm0 1h1v1H3zm1 0h1v1H4zm0 1h1v1H4zm1 0h1v1H5zm0 1h1v1H5zm1 0h1v1H6zm0 1h1v1H6zm1 0h1v1H7zm0 1h1v1H7zm1 0h1v1H8z'/%3E%3Cpath fill='%23e879f9' d='M6 1h1v1H6zM1 6h1v1H1z'/%3E%3Cpath fill='%23ca8a04' d='M10 6h2v2h-2zM6 10h2v2H6zm2-1h2v2H8zm1-1h2v2H9z'/%3E%3Cpath fill='%23fde047' d='M10 7h1v1h-1zM9 8h1v1H9zm-1 1h1v1H8zm-1 1h1v1H7z'/%3E%3Cpath fill='%2378350f' d='M10 10h2v2h-2zm1 1h2v2h-2z'/%3E%3Cpath fill='%23eab308' d='M12 12h3v3h-3z'/%3E%3Cpath fill='%23fef08a' d='M13 13h1v1h-1z'/%3E%3C/svg%3E") 2 2, pointer;
+}
+
+.mc-sword-cursor:active,
+.mc-sword-cursor button:active,
+.mc-sword-cursor a:active,
+.mc-sword-cursor [role="button"]:active,
+.mc-sword-cursor .cursor-pointer:active {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cg transform='rotate(-22 8 8)'%3E%3Cpath fill='%23083344' d='M0 0h3v1H0zm0 1h1v2H0zm3 0h1v1H3zm1 1h1v1H4zm1 1h1v1H5zm1 1h1v1H6zm1 1h1v1H7zm1 1h1v1H8zm1 1h1v1H9zM1 3h1v1H1zm1 1h1v1H2zm1 1h1v1H3zm1 1h1v1H4zm1 1h1v1H5zm1 1h1v1H6zm1 1h1v1H7z'/%3E%3Cpath fill='%23a5f3fc' d='M1 1h2v1H1zm0 1h1v1H1zm2 0h1v1H3zm1 1h1v1H4zm1 1h1v1H5zm1 1h1v1H6zm1 1h1v1H7zm1 1h1v1H8z'/%3E%3Cpath fill='%2322d3ee' d='M2 2h1v1H2zm0 1h1v1H2zm1 0h1v1H3zm0 1h1v1H3zm1 0h1v1H4zm0 1h1v1H4zm1 0h1v1H5zm0 1h1v1H5zm1 0h1v1H6zm0 1h1v1H6zm1 0h1v1H7zm0 1h1v1H7zm1 0h1v1H8z'/%3E%3Cpath fill='%23ca8a04' d='M10 6h2v2h-2zM6 10h2v2H6zm2-1h2v2H8zm1-1h2v2H9z'/%3E%3Cpath fill='%23fde047' d='M10 7h1v1h-1zM9 8h1v1H9zm-1 1h1v1H8zm-1 1h1v1H7z'/%3E%3Cpath fill='%2378350f' d='M10 10h2v2h-2zm1 1h2v2h-2z'/%3E%3Cpath fill='%23eab308' d='M12 12h3v3h-3z'/%3E%3C/g%3E%3C/svg%3E") 2 6, pointer;
+}
+
+.mc-btn {
+  border: 2px solid var(--ui-border);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.45),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.22),
+    2px 2px 0 rgba(0, 0, 0, 0.18);
+  transition: transform 0.1s ease;
+}
+
+.mc-btn:active {
+  transform: translate(1px, 2px);
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.2);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 90, 38, 0.45);
+  border-radius: 9999px;
+}
+
+@keyframes marquee-slide {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(-33.3333%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-slide 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.ed-cursor {
+  width: 18px;
+  height: 18px;
+  background-color: transparent;
+}
+
+.ed-cursor-active {
+  width: 68px;
+  height: 68px;
+  background-color: #e6482e;
+  border-color: #e6482e;
+}
+
+@keyframes ed-trail-life {
+  0% {
+    opacity: 0;
+    scale: 0.72;
+  }
+
+  18% {
+    opacity: 1;
+    scale: 1;
+  }
+
+  75% {
+    opacity: 0.92;
+    scale: 0.98;
+  }
+
+  100% {
+    opacity: 0;
+    scale: 0.86;
+    translate: 0 18px;
+  }
+}
+
+.ed-trail-pop {
+  animation: ed-trail-life 850ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ed-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ed-spin-slow {
+  animation: ed-spin 14s linear infinite;
+}
