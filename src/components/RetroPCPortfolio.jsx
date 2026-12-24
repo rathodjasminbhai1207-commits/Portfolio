@@ -1166,13 +1166,15 @@ export default function RetroPCPortfolio() {
                   <div
                     role="dialog"
                     aria-label={pageLabel}
-                    className={`absolute z-30 flex flex-col border border-[#f4f4f5] bg-[#070709]/98 shadow-[0_0_40px_rgba(7,7,9,0.95)] transition-all duration-300 ease-out ${
+                    className={`absolute z-30 flex flex-col overflow-hidden border border-[#f4f4f5] bg-[#070709]/98 shadow-[0_0_40px_rgba(7,7,9,0.95)] transition-all duration-300 ease-out ${
+                      geom.showRoom ? "rounded-[10px]" : "rounded-[6px]"
+                    } ${
                       windowMaximized
                         ? geom.showRoom
-                          ? "inset-x-[20px] top-[14px] bottom-[12px]"
-                          : "inset-1 sm:inset-2"
+                          ? "inset-x-[48px] top-[34px] bottom-[24px]"
+                          : "inset-2.5 sm:inset-3.5"
                         : geom.showRoom
-                          ? "inset-x-[145px] top-[72px] bottom-[60px]"
+                          ? "inset-x-[136px] top-[64px] bottom-[52px]"
                           : "inset-6 sm:inset-10"
                     }`}
                   >
@@ -1845,8 +1847,9 @@ export default function RetroPCPortfolio() {
         <div
           style={{
             background:
-              "radial-gradient(ellipse 72% 70% at 50% 48%, transparent 52%, rgba(0,0,0,0.72) 100%)",
-            boxShadow: "inset 0 0 38px 10px rgba(0,0,0,0.85)"
+              "radial-gradient(ellipse 74% 72% at 50% 48%, transparent 54%, rgba(0,0,0,0.68) 100%)",
+            boxShadow:
+              "inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 36px 10px rgba(0,0,0,0.82)"
           }}
           className="absolute inset-0"
         />
