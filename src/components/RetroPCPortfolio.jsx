@@ -781,6 +781,7 @@ export default function RetroPCPortfolio() {
   const [nightLamp, setNightLamp] = useState(false); // Day sunlight (false) <-> Nighttime with Left Desk Lamp ON (true)
   const [warmAnimKey, setWarmAnimKey] = useState(1);
   const [activePage, setActivePage] = useState(null);
+  const [aboutMaximized, setAboutMaximized] = useState(false);
   const [selectedWork, setSelectedWork] = useState(null);
   const [selectedJournal, setSelectedJournal] = useState(null);
   const [processIdx, setProcessIdx] = useState(0);
@@ -975,6 +976,9 @@ export default function RetroPCPortfolio() {
     setHoveredTaskKey(null);
     setSelectedWork(null);
     setSelectedJournal(null);
+    if (pageId === "about") {
+      setAboutMaximized(false);
+    }
     setActivePage(pageId);
   };
 
@@ -1164,9 +1168,31 @@ export default function RetroPCPortfolio() {
                   <div
                     role="dialog"
                     aria-label={pageLabel}
-                    className={`absolute z-30 flex flex-col border border-[#f4f4f5] bg-[#070709]/98 shadow-[0_0_40px_rgba(7,7,9,0.95)] ${geom.showRoom ? "inset-x-[48px] top-[36px] bottom-[30px]" : "inset-2.5 sm:inset-4"}`}
+                    className={`absolute z-30 flex flex-col border border-[#f4f4f5] bg-[#070709]/98 shadow-[0_0_40px_rgba(7,7,9,0.95)] transition-all duration-300 ease-out ${
+                      activePage === "about"
+                        ? aboutMaximized
+                          ? geom.showRoom
+                            ? "inset-x-[20px] top-[14px] bottom-[12px]"
+                            : "inset-1 sm:inset-2"
+                          : geom.showRoom
+                            ? "inset-x-[145px] top-[72px] bottom-[60px]"
+                            : "inset-6 sm:inset-10"
+                        : geom.showRoom
+                          ? "inset-x-[48px] top-[36px] bottom-[30px]"
+                          : "inset-2.5 sm:inset-4"
+                    }`}
                   >
-                    <div className="flex shrink-0 items-center justify-between border-b border-[#f4f4f5]/35 bg-[#f4f4f5]/10 px-4 py-2">
+                    <div
+                      onDoubleClick={
+                        activePage === "about"
+                          ? () => {
+                            playSynthBeep(soundOn, "click");
+                            setAboutMaximized((v) => !v);
+                          }
+                          : undefined
+                      }
+                      className="flex shrink-0 items-center justify-between border-b border-[#f4f4f5]/35 bg-[#f4f4f5]/10 px-4 py-2"
+                    >
                       <div className="flex items-center gap-2 text-xs text-[#f4f4f5]/85 sm:text-[14px]">
                         <button
                           type="button"
@@ -1179,17 +1205,47 @@ export default function RetroPCPortfolio() {
                         <span className="font-bold text-[#f4f4f5]">{pageLabel}</span>
                       </div>
 
-                      <button
-                        type="button"
-                        aria-label={`Close ${pageLabel}`}
-                        onClick={() => {
-                          playSynthBeep(soundOn, "click");
-                          setActivePage(null);
-                        }}
-                        className="flex h-8 w-8 touch-manipulation cursor-none items-center justify-center border border-[#f4f4f5] text-xs font-bold text-[#f4f4f5] transition-colors hover:bg-[#f4f4f5] hover:text-[#070709] sm:h-7 sm:w-7"
-                      >
-                        ✕
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        {activePage === "about" && (
+                          <button
+                            type="button"
+                            aria-label={aboutMaximized ? "Restore small screen" : "Maximize full screen"}
+                            title={aboutMaximized ? "Restore" : "Maximize"}
+                            onClick={() => {
+                              playSynthBeep(soundOn, "click");
+                              setAboutMaximized((v) => !v);
+                            }}
+                            className="flex h-8 w-8 touch-manipulation cursor-none items-center justify-center border border-[#f4f4f5] text-[#f4f4f5] transition-colors hover:bg-[#f4f4f5] hover:text-[#070709] sm:h-7 sm:w-7"
+                          >
+                            {aboutMaximized ? (
+                              <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3.5 w-3.5">
+                                <path
+                                  d="M5 2h9v9h-2V4H5V2Zm-3 3h9v9H2V5Zm1.5 2.5v5h6v-5h-6Z"
+                                  fill="currentColor"
+                                />
+                              </svg>
+                            ) : (
+                              <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3.5 w-3.5">
+                                <path
+                                  d="M2 2h12v12H2V2Zm1.5 3v7.5h9V5h-9Z"
+                                  fill="currentColor"
+                                />
+                              </svg>
+                            )}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          aria-label={`Close ${pageLabel}`}
+                          onClick={() => {
+                            playSynthBeep(soundOn, "click");
+                            setActivePage(null);
+                          }}
+                          className="flex h-8 w-8 touch-manipulation cursor-none items-center justify-center border border-[#f4f4f5] text-xs font-bold text-[#f4f4f5] transition-colors hover:bg-[#f4f4f5] hover:text-[#070709] sm:h-7 sm:w-7"
+                        >
+                          ✕
+                        </button>
+                      </div>
                     </div>
 
                     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-7">
