@@ -1276,41 +1276,39 @@ export default function RetroPCPortfolio() {
                       {/* ABOUT ME */}
                       {activePage === "about" && (
                         <div className="space-y-8">
-                          <div className="grid gap-8 md:grid-cols-12">
+                          <div className="grid items-start gap-6 md:grid-cols-12 md:gap-8">
                             <div className="space-y-4 md:col-span-7">
                               <h2 className="crt-hero-glow font-jersey text-5xl text-[#f4f4f5]">
                                 About me
                               </h2>
-                              <p className="text-base leading-relaxed text-[#ffffff]">
-                                Designer and creative developer in Tallinn, working alone since 2019. I
-                                learnt to draw on a family computer with an amber screen. The screens
-                                got bigger; the habit of making every pixel count stayed.
-                              </p>
-                              <p className="text-sm leading-relaxed text-[#f4f4f5]/85">
-                                I design identities, packaging and websites, and I build the websites
-                                myself in Framer. Most clients are small: a bakery, a coffee bar, a
-                                two-person game studio. They hire me for the whole thing, from the name
-                                to the site that sells it.
+                              <div className="space-y-1">
+                                <p className="text-lg font-bold tracking-tight text-[#ffffff] sm:text-xl">
+                                  Hello, I&apos;m Jasmin Rathod.
+                                </p>
+                                <span className="inline-block border border-[#f4f4f5]/45 bg-[#f4f4f5]/10 px-2.5 py-0.5 text-xs font-bold tracking-wide uppercase text-[#f4f4f5]">
+                                  UI/UX Designer
+                                </span>
+                              </div>
+                              <p className="text-sm leading-relaxed text-[#ffffff]/90 sm:text-[15px]">
+                                I&apos;m a passionate UI/UX Designer with 1+ year of experience at
+                                KOKO STUDIO. I enjoy transforming ideas into meaningful digital
+                                experiences through creative thinking, user-focused design, and
+                                attention to detail. My goal is to create interfaces that are not
+                                only visually appealing but also simple, intuitive, and enjoyable
+                                to use.
                               </p>
                             </div>
-                            <div className="space-y-2.5 border border-[#f4f4f5]/30 bg-[#f4f4f5]/5 p-4 text-xs md:col-span-5">
-                              <div>
-                                <span className="text-[#f4f4f5]/60">Based in:</span>
-                                <p className="font-bold text-[#ffffff]">Tallinn, Estonia</p>
+                            <div className="border border-[#f4f4f5]/35 bg-[#f4f4f5]/5 p-2.5 md:col-span-5">
+                              <div className="overflow-hidden border border-[#f4f4f5]/25 bg-[#070709]">
+                                <img
+                                  src="/about-jasmin.jpg"
+                                  alt="Jasmin Rathod — UI/UX Designer"
+                                  className="aspect-[4/5] w-full object-cover object-top transition-all duration-300 hover:scale-[1.02]"
+                                />
                               </div>
-                              <div>
-                                <span className="text-[#f4f4f5]/60">Working since:</span>
-                                <p className="font-bold text-[#ffffff]">2014</p>
-                              </div>
-                              <div>
-                                <span className="text-[#f4f4f5]/60">Languages:</span>
-                                <p className="font-bold text-[#ffffff]">English, Estonian</p>
-                              </div>
-                              <div>
-                                <span className="text-[#f4f4f5]/60">Recognition:</span>
-                                <p className="font-bold text-[#ffffff]">
-                                  European Design Awards shortlist, 2025
-                                </p>
+                              <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] text-[#f4f4f5]/80">
+                                <span className="font-bold text-[#ffffff]">Jasmin Rathod</span>
+                                <span>1+ Yr · KOKO STUDIO</span>
                               </div>
                             </div>
                           </div>
