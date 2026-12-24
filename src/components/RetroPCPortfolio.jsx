@@ -495,41 +495,220 @@ const BIOS_BOOT_LINES = [
   "Starting JAZZ-OS Desktop..."
 ];
 
-function playSynthBeep(soundOn, kind = "click") {
-  if (!soundOn) return;
-  try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    const ctx = new Ctx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
+let sharedAudioCtx = null;
+
+function getSharedAudioContext() {
+  if (typeof window === "undefined") return null;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!sharedAudioCtx || sharedAudioCtx.state === "closed") {
+    sharedAudioCtx = new Ctx();
+  }
+  if (sharedAudioCtx.state === "suspended") {
+    sharedAudioCtx.resume().catch(() => { });
+  }
+  return sharedAudioCtx;
+}
+
+function playNoiseBurst(ctx, t, duration, centerFreq, q, peakGain) {
+  const sampleCount = Math.max(1, Math.floor(ctx.sampleRate * duration));
+  const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < sampleCount; i += 1) {
+    data[i] = Math.random() * 2 - 1;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.setValueAtTime(centerFreq, t);
+  filter.Q.setValueAtTime(q, t);
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(peakGain, t);
+  gain.gain.exponentialRampToValueAtTime(0.0008, t + duration);
+
+  src.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+  src.start(t);
+  src.stop(t + duration + 0.01);
+}
+
+function playTone(ctx, { type = "sine", startFreq, endFreq, startTime, duration, peakGain, lpFreq }) {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(startFreq, startTime);
+  if (endFreq && endFreq !== startFreq) {
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), startTime + duration);
+  }
+
+  gain.gain.setValueAtTime(0.0008, startTime);
+  gain.gain.linearRampToValueAtTime(peakGain, startTime + Math.min(0.012, duration * 0.25));
+  gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+  if (lpFreq) {
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(lpFreq, startTime);
+    osc.connect(lp);
+    lp.connect(gain);
+  } else {
     osc.connect(gain);
-    gain.connect(ctx.destination);
+  }
+  gain.connect(ctx.destination);
+  osc.start(startTime);
+  osc.stop(startTime + duration + 0.015);
+}
+
+function playSynthBeep(soundOn, kind = "click") {
+  const isHardwareSwitch =
+    kind === "power_on" ||
+    kind === "power_off" ||
+    kind === "power" ||
+    kind === "bios" ||
+    kind === "lamp_on" ||
+    kind === "lamp_off";
+
+  if (!isHardwareSwitch && !soundOn) return;
+  try {
+    const ctx = getSharedAudioContext();
+    if (!ctx) return;
     const t = ctx.currentTime;
-    if (kind === "bios") {
-      osc.type = "square";
-      osc.frequency.setValueAtTime(880, t);
-      gain.gain.setValueAtTime(0.045, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
-      osc.start(t);
-      osc.stop(t + 0.15);
-    } else if (kind === "power") {
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(210, t);
-      osc.frequency.exponentialRampToValueAtTime(640, t + 0.16);
-      gain.gain.setValueAtTime(0.08, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
-      osc.start(t);
-      osc.stop(t + 0.25);
+
+    if (kind === "power_on" || kind === "power") {
+      // 1) Chunky AT hardware switch clack
+      playNoiseBurst(ctx, t, 0.022, 950, 1.4, 0.16);
+      playTone(ctx, {
+        type: "triangle",
+        startFreq: 175,
+        endFreq: 65,
+        startTime: t,
+        duration: 0.048,
+        peakGain: 0.16
+      });
+      // 2) Authentic 60Hz CRT degauss coil thump & hum
+      playTone(ctx, {
+        type: "sawtooth",
+        startFreq: 62,
+        endFreq: 56,
+        startTime: t + 0.02,
+        duration: 0.28,
+        peakGain: 0.11,
+        lpFreq: 240
+      });
+      playTone(ctx, {
+        type: "triangle",
+        startFreq: 124,
+        endFreq: 112,
+        startTime: t + 0.02,
+        duration: 0.25,
+        peakGain: 0.08,
+        lpFreq: 300
+      });
+      // 3) PSU fan & CRT flyback high-voltage warm-up sweep
+      playTone(ctx, {
+        type: "triangle",
+        startFreq: 88,
+        endFreq: 168,
+        startTime: t + 0.05,
+        duration: 0.68,
+        peakGain: 0.042,
+        lpFreq: 260
+      });
+      playTone(ctx, {
+        type: "sine",
+        startFreq: 1450,
+        endFreq: 6200,
+        startTime: t + 0.1,
+        duration: 0.48,
+        peakGain: 0.018
+      });
+      // 4) Iconic 1990s motherboard PC-speaker POST beep
+      playTone(ctx, {
+        type: "square",
+        startFreq: 880,
+        startTime: t + 0.56,
+        duration: 0.13,
+        peakGain: 0.052,
+        lpFreq: 2200
+      });
+    } else if (kind === "power_off") {
+      // 1) Mechanical switch clack
+      playNoiseBurst(ctx, t, 0.02, 820, 1.5, 0.15);
+      playTone(ctx, {
+        type: "triangle",
+        startFreq: 150,
+        endFreq: 52,
+        startTime: t,
+        duration: 0.045,
+        peakGain: 0.15
+      });
+      // 2) CRT tube discharge whine falling off + static collapse
+      playTone(ctx, {
+        type: "sine",
+        startFreq: 4800,
+        endFreq: 220,
+        startTime: t + 0.018,
+        duration: 0.4,
+        peakGain: 0.03
+      });
+      playNoiseBurst(ctx, t + 0.025, 0.11, 3100, 1.1, 0.04);
+      // 3) PSU fan & HDD platter spin-down
+      playTone(ctx, {
+        type: "triangle",
+        startFreq: 168,
+        endFreq: 38,
+        startTime: t + 0.02,
+        duration: 0.52,
+        peakGain: 0.068,
+        lpFreq: 240
+      });
+    } else if (kind === "lamp_on" || kind === "lamp_off") {
+      const turningOn = kind === "lamp_on";
+      // Tactile desk-lamp push-switch snap + housing thock
+      playNoiseBurst(ctx, t, 0.014, turningOn ? 1550 : 1150, 1.7, 0.15);
+      playTone(ctx, {
+        type: "triangle",
+        startFreq: turningOn ? 320 : 230,
+        endFreq: turningOn ? 130 : 92,
+        startTime: t,
+        duration: 0.048,
+        peakGain: 0.14
+      });
+      if (turningOn) {
+        playTone(ctx, {
+          type: "sine",
+          startFreq: 1900,
+          endFreq: 1200,
+          startTime: t + 0.012,
+          duration: 0.025,
+          peakGain: 0.018
+        });
+      }
+    } else if (kind === "bios") {
+      // Tactile reset micro-switch click + crisp motherboard POST beep
+      playNoiseBurst(ctx, t, 0.014, 1300, 1.6, 0.11);
+      playTone(ctx, {
+        type: "square",
+        startFreq: 880,
+        startTime: t + 0.14,
+        duration: 0.12,
+        peakGain: 0.048,
+        lpFreq: 2200
+      });
     } else {
-      osc.type = "square";
-      osc.frequency.setValueAtTime(kind === "open" ? 560 : 760, t);
-      gain.gain.setValueAtTime(0.03, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
-      osc.start(t);
-      osc.stop(t + 0.06);
+      playTone(ctx, {
+        type: "square",
+        startFreq: kind === "open" ? 560 : 760,
+        startTime: t,
+        duration: 0.055,
+        peakGain: 0.028,
+        lpFreq: 2400
+      });
     }
-    window.setTimeout(() => ctx.close().catch(() => { }), 350);
   } catch {
     // Ignore browser audio restriction
   }
@@ -745,8 +924,12 @@ export default function RetroPCPortfolio() {
   useEffect(() => {
     const onKey = (e) => {
       if (!poweredOn) {
-        playSynthBeep(soundOn, "power");
+        playSynthBeep(soundOn, "power_on");
+        setActivePage(null);
+        setSelectedWork(null);
+        setSelectedJournal(null);
         setPoweredOn(true);
+        setBooting(true);
         setWarmAnimKey((n) => n + 1);
       } else if (e.key === "Escape" && activePage) {
         setActivePage(null);
@@ -756,8 +939,8 @@ export default function RetroPCPortfolio() {
     return () => window.removeEventListener("keydown", onKey);
   }, [poweredOn, soundOn, activePage]);
 
-  const triggerReboot = () => {
-    playSynthBeep(soundOn, "bios");
+  const bootComputer = (soundKind = "bios") => {
+    playSynthBeep(soundOn, soundKind);
     setActivePage(null);
     setSelectedWork(null);
     setSelectedJournal(null);
@@ -766,19 +949,24 @@ export default function RetroPCPortfolio() {
     setWarmAnimKey((n) => n + 1);
   };
 
+  const triggerReboot = () => {
+    bootComputer("bios");
+  };
+
   const togglePower = () => {
     if (poweredOn) {
-      playSynthBeep(soundOn, "click");
+      playSynthBeep(soundOn, "power_off");
       setBooting(false);
       setPoweredOn(false);
     } else {
-      triggerReboot();
+      bootComputer("power_on");
     }
   };
 
   const toggleLamp = () => {
-    playSynthBeep(soundOn, "click");
-    setNightLamp((prev) => !prev);
+    const nextLamp = !nightLamp;
+    playSynthBeep(soundOn, nextLamp ? "lamp_on" : "lamp_off");
+    setNightLamp(nextLamp);
   };
 
   const openPage = (pageId) => {
