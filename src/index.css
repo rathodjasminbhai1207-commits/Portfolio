@@ -225,12 +225,12 @@ body {
     transform: translate(-50%, -100%);
   }
   50% {
-    transform: translate(-50%, calc(-100% - 5px));
+    transform: translate(-50%, calc(-100% - 4px));
   }
 }
 
 .click-hint-bob {
-  animation: click-hint-bob 1.5s ease-in-out infinite;
+  animation: click-hint-bob 2.8s ease-in-out infinite;
 }
 
 .font-mono-code {

@@ -1637,15 +1637,14 @@ export default function RetroPCPortfolio() {
               className="absolute inset-0 h-full w-full max-w-none transition-opacity duration-700"
             />
 
-            {/* Static "Click here" Prompt Locked Directly Above Lamp Power Button */}
+            {/* Slow Floating "Click here" Prompt Locked Directly Above Static Lamp Power Button */}
             <span
               aria-hidden="true"
               style={{
                 left: "9.375%",
-                top: "77.8%",
-                transform: "translate(-50%, -100%)"
+                top: "77.8%"
               }}
-              className="pointer-events-none absolute rounded-[2px] border border-[#ffb648]/75 bg-[#020b14]/92 px-1.5 py-[1px] font-chivo text-[9px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#ffb648]"
+              className="click-hint-bob pointer-events-none absolute rounded-[2px] border border-[#ffb648]/75 bg-[#020b14]/92 px-1.5 py-[1px] font-chivo text-[9px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#ffb648]"
             >
               Click here
             </span>
