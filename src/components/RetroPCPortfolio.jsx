@@ -324,6 +324,60 @@ const HERO_JOURNEY_POINTS = [
   "User satisfaction"
 ];
 
+const ABOUT_PILLARS = [
+  {
+    id: "experience",
+    num: "01",
+    title: "Experience",
+    headline: "1+ Year of Experience",
+    meta: "KOKO STUDIO",
+    tags: ["Product UI", "Client Delivery"],
+    desc: "Designing web and mobile interfaces at KOKO STUDIO from concept exploration to developer handoff."
+  },
+  {
+    id: "expertise",
+    num: "02",
+    title: "Expertise",
+    headline: "End-to-End Interface Craft",
+    tags: ["UI Design", "UX Design", "Wireframing", "Prototyping"],
+    desc: "Structuring clear user journeys, low-to-high fidelity wireframes, and interactive prototypes."
+  },
+  {
+    id: "tools",
+    num: "03",
+    title: "Tools",
+    headline: "Daily Design Stack",
+    tags: ["Figma", "Photoshop", "Illustrator"],
+    desc: "Component systems and prototypes in Figma, raster editing in Photoshop, and clean vectors in Illustrator."
+  },
+  {
+    id: "focus",
+    num: "04",
+    title: "My Focus",
+    headline: "Clarity Over Complexity",
+    tags: ["Creative Thinking", "Problem Solving", "User-Centered Design"],
+    desc: "Turning messy workflows into simple, intuitive, and enjoyable digital experiences."
+  }
+];
+
+function AboutPillarIcon({ id }) {
+  const paths = {
+    experience:
+      "M5 2h6v2h3v9H2V4h3V2Zm1.5 1.5V4h3v-.5h-3ZM3.5 5.5v2h9v-2h-9Zm0 3.5v2.5h9V9h-3v1h-3V9h-3Z",
+    expertise:
+      "M2 2h12v12H2V2Zm1.5 1.5v2.5h9V3.5h-9Zm0 4v5h4v-5h-4Zm5.5 0v2h3.5v-2H9Zm0 3.5v1.5h3.5V11H9Z",
+    tools:
+      "M7 2h2v2h1v2h2l-3 5H7L4 6h2V4h1V2Zm-.5 10h3v2h-3v-2Z",
+    focus:
+      "M5 2h6v1h2v2h1v6h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2V2Zm1 2v1H4v2H3v2h1v2h2v1h4v-1h2V9h1V7h-1V5h-2V4H6Zm1 3h2v2H7V7Z"
+  };
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges" className="h-4 w-4">
+      <path d={paths[id]} fill="currentColor" />
+    </svg>
+  );
+}
+
 function PixelSvg({ id, size = 44, glow = true, highlighted = false, color = "#f4f4f5" }) {
   const data = PIXEL_ICONS[id];
   if (!data) return null;
@@ -1384,39 +1438,56 @@ export default function RetroPCPortfolio() {
                             </div>
                           </div>
 
-                          <div className="grid gap-3 sm:grid-cols-2">
-                            <div className="border border-[#f4f4f5]/30 bg-[#f4f4f5]/[0.04] p-3.5">
-                              <p className="text-[11px] font-bold uppercase tracking-wider text-[#f4f4f5]/60">
-                                Experience
-                              </p>
-                              <p className="mt-1 text-xs font-bold text-[#ffffff] sm:text-sm">
-                                1+ Year of Experience
-                              </p>
-                            </div>
-                            <div className="border border-[#f4f4f5]/30 bg-[#f4f4f5]/[0.04] p-3.5">
-                              <p className="text-[11px] font-bold uppercase tracking-wider text-[#f4f4f5]/60">
-                                Expertise
-                              </p>
-                              <p className="mt-1 text-xs font-bold text-[#ffffff] sm:text-sm">
-                                UI Design · UX Design · Wireframing · Prototyping
-                              </p>
-                            </div>
-                            <div className="border border-[#f4f4f5]/30 bg-[#f4f4f5]/[0.04] p-3.5">
-                              <p className="text-[11px] font-bold uppercase tracking-wider text-[#f4f4f5]/60">
-                                Tools
-                              </p>
-                              <p className="mt-1 text-xs font-bold text-[#ffffff] sm:text-sm">
-                                Figma · Photoshop · Illustrator
-                              </p>
-                            </div>
-                            <div className="border border-[#f4f4f5]/30 bg-[#f4f4f5]/[0.04] p-3.5">
-                              <p className="text-[11px] font-bold uppercase tracking-wider text-[#f4f4f5]/60">
-                                My Focus
-                              </p>
-                              <p className="mt-1 text-xs font-bold text-[#ffffff] sm:text-sm">
-                                Creative Thinking · Problem Solving · User-Centered Design
-                              </p>
-                            </div>
+                          <div className="grid gap-3.5 sm:grid-cols-2">
+                            {ABOUT_PILLARS.map((pillar) => (
+                              <div
+                                key={pillar.id}
+                                className="flex flex-col justify-between rounded-none border border-[#f4f4f5]/35 bg-[#f4f4f5]/[0.03] p-4 transition-colors hover:border-[#f4f4f5]/80 hover:bg-[#f4f4f5]/[0.07]"
+                              >
+                                <div>
+                                  <div className="flex items-start justify-between gap-3 border-b border-[#f4f4f5]/20 pb-3">
+                                    <div className="flex items-center gap-2.5">
+                                      <div
+                                        style={{
+                                          boxShadow: "2px 2px 0 #52525b"
+                                        }}
+                                        className="grid h-8 w-8 shrink-0 place-items-center rounded-none border border-[#f4f4f5] bg-[#070709] text-[#f4f4f5]"
+                                      >
+                                        <AboutPillarIcon id={pillar.id} />
+                                      </div>
+                                      <div>
+                                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#f4f4f5]/60">
+                                          {pillar.num} // {pillar.title}
+                                        </p>
+                                        <h3 className="text-xs font-bold text-[#ffffff] sm:text-sm">
+                                          {pillar.headline}
+                                        </h3>
+                                      </div>
+                                    </div>
+                                    {pillar.meta && (
+                                      <span className="shrink-0 rounded-none border border-[#f4f4f5]/40 bg-[#f4f4f5] px-1.5 py-0.5 text-[10px] font-bold text-[#070709] [text-shadow:none]">
+                                        {pillar.meta}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <p className="mt-3 text-xs leading-relaxed text-[#f4f4f5]/85">
+                                    {pillar.desc}
+                                  </p>
+                                </div>
+
+                                <div className="mt-3.5 flex flex-wrap gap-1.5 border-t border-[#f4f4f5]/15 pt-3">
+                                  {pillar.tags.map((tag) => (
+                                    <span
+                                      key={tag}
+                                      className="rounded-none border border-[#f4f4f5]/35 bg-[#070709] px-2 py-0.5 text-[10px] font-semibold text-[#ffffff]"
+                                    >
+                                      {tag}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            ))}
                           </div>
 
                           <div className="border border-[#f4f4f5]/35 p-4 sm:p-5">
