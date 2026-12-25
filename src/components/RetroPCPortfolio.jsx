@@ -2643,7 +2643,7 @@ export default function RetroPCPortfolio() {
                 left: "74.554%",
                 top: "41.402%",
                 width: "10.417%",
-                height: "8.201%"
+                height: "5.820%"
               }}
               className="group pointer-events-none absolute"
             >
@@ -2663,7 +2663,7 @@ export default function RetroPCPortfolio() {
                     transform:
                       cdStage === "tray_open" || cdStage === "placing"
                         ? "translate3d(0, 0, 0)"
-                        : "translate3d(0, -56%, 0)",
+                        : "translate3d(0, -45.5%, 0)",
                     opacity:
                       cdStage === "tray_open" || cdStage === "placing" ? 1 : 0,
                     transition:
@@ -2672,11 +2672,10 @@ export default function RetroPCPortfolio() {
                         : "transform 620ms cubic-bezier(0.32, 0.72, 0.25, 1), opacity 110ms ease-in 510ms",
                     filter: nightLamp ? "brightness(0.68) contrast(1.06)" : "none"
                   }}
-                  className={`relative h-full w-full ${
-                    cdStage === "tray_open"
-                      ? "pointer-events-auto cursor-pointer"
-                      : "pointer-events-none"
-                  }`}
+                  className={`relative h-full w-full ${cdStage === "tray_open"
+                    ? "pointer-events-auto cursor-pointer"
+                    : "pointer-events-none"
+                    }`}
                 >
                   <img
                     src="/retro-pc/cd-tray-sprite.png"
@@ -2688,10 +2687,10 @@ export default function RetroPCPortfolio() {
                       src="/retro-pc/cd-desk-sprite.png"
                       alt=""
                       style={{
-                        left: "16.43%",
-                        top: "11.29%",
-                        width: "67.14%",
-                        height: "41.94%"
+                        left: "15.71%",
+                        top: "6.82%",
+                        width: "68.57%",
+                        height: "36.36%"
                       }}
                       className="pointer-events-none absolute max-w-none select-none"
                     />
@@ -2750,10 +2749,10 @@ export default function RetroPCPortfolio() {
                   }
                 }}
                 style={{
-                  left: cdStage === "placing" ? "76.26%" : "83.036%",
-                  top: cdStage === "placing" ? "42.33%" : "82.011%",
-                  width: cdStage === "placing" ? "6.99%" : "12.798%",
-                  height: cdStage === "placing" ? "3.44%" : "7.672%",
+                  left: cdStage === "placing" ? "76.19%" : "83.036%",
+                  top: cdStage === "placing" ? "41.80%" : "82.011%",
+                  width: cdStage === "placing" ? "7.14%" : "12.798%",
+                  height: cdStage === "placing" ? "2.12%" : "7.672%",
                   transform: cdDrag.active
                     ? `translate3d(${cdDrag.dx}px, ${cdDrag.dy}px, 0) scale(1.04)`
                     : cdStage === "tray_open"
