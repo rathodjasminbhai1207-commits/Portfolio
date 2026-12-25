@@ -551,6 +551,222 @@ function PixelPointerSvg({ pointer }) {
   );
 }
 
+const CD_REEL_DURATION = 20;
+
+const CD_REEL_CHAPTERS = [
+  { t: 0, title: "JASMIN RATHOD", sub: "UI/UX DESIGNER · KOKO STUDIO", img: "/about-jasmin.jpg" },
+  { t: 4, title: "MEANINGFUL JOURNEYS", sub: "BUSINESS GROWTH · DIGITAL INNOVATION", img: "/projects/aura.jpg" },
+  { t: 8, title: "INTERFACE SYSTEMS", sub: "WIREFRAMING · FIGMA · PROTOTYPING", img: "/projects/finpay.jpg" },
+  { t: 12, title: "VISUAL CRAFT", sub: "PHOTOSHOP · ILLUSTRATOR · FRAMER", img: "/projects/nomad.jpg" },
+  { t: 16, title: "CAPTURED MOMENTS", sub: "EXPLORE · CREATE · INSPIRE", img: "/memories/mem-5.jpg" }
+];
+
+function CdShowreelVideo({ onEject }) {
+  const canvasRef = useRef(null);
+  const imagesRef = useRef({});
+  const [playing, setPlaying] = useState(true);
+  const [elapsed, setElapsed] = useState(0);
+  const elapsedRef = useRef(0);
+
+  useEffect(() => {
+    CD_REEL_CHAPTERS.forEach((ch) => {
+      if (!imagesRef.current[ch.img]) {
+        const img = new Image();
+        img.src = ch.img;
+        imagesRef.current[ch.img] = img;
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    let rafId = 0;
+    let lastTs = performance.now();
+
+    const drawFrame = (now) => {
+      const dt = (now - lastTs) / 1000;
+      lastTs = now;
+      if (playing) {
+        elapsedRef.current = (elapsedRef.current + dt) % CD_REEL_DURATION;
+        setElapsed(elapsedRef.current);
+      }
+
+      const canvas = canvasRef.current;
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        const sec = elapsedRef.current;
+        const sceneIdx = Math.min(CD_REEL_CHAPTERS.length - 1, Math.floor(sec / 4));
+        const localT = (sec % 4) / 4;
+        const ch = CD_REEL_CHAPTERS[sceneIdx];
+
+        ctx.fillStyle = "#070709";
+        ctx.fillRect(0, 0, w, h);
+
+        // Background monochrome photo with slow Ken Burns zoom
+        const img = imagesRef.current[ch.img];
+        if (img && img.complete && img.naturalWidth > 0) {
+          ctx.save();
+          ctx.filter = "grayscale(100%) contrast(120%) brightness(58%)";
+          const scale = 1.04 + localT * 0.08;
+          const dw = w * scale;
+          const dh = (img.naturalHeight / img.naturalWidth) * dw;
+          const dx = (w - dw) / 2;
+          const dy = Math.min(0, (h - dh) * 0.35);
+          ctx.drawImage(img, dx, dy, dw, dh);
+          ctx.restore();
+        }
+
+        // Dark cinema vignette overlay
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, "rgba(7,7,9,0.55)");
+        grad.addColorStop(0.5, "rgba(7,7,9,0.28)");
+        grad.addColorStop(1, "rgba(7,7,9,0.92)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle CRT film horizontal scanlines
+        ctx.fillStyle = "rgba(0,0,0,0.22)";
+        for (let y = 0; y < h; y += 4) {
+          ctx.fillRect(0, y, w, 1);
+        }
+
+        // Minimalist geometric wireframe crosshair motif
+        ctx.strokeStyle = "rgba(244,244,245,0.28)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(20, 20, w - 40, h - 40);
+        const sweepX = 20 + (w - 40) * localT;
+        ctx.beginPath();
+        ctx.moveTo(sweepX, 20);
+        ctx.lineTo(sweepX, 30);
+        ctx.stroke();
+
+        // Top HUD bar
+        ctx.fillStyle = "#f4f4f5";
+        ctx.font = 'bold 12px "Chivo Mono", monospace';
+        ctx.fillText(`CD://JAZZ-OS/SHOWREEL.AVI`, 32, 42);
+        ctx.fillText(`REC ● 00:${String(Math.floor(sec)).padStart(2, "0")}`, w - 122, 42);
+
+        // Animated title reveal
+        const slideOffset = Math.max(0, 1 - localT * 6) * 18;
+        ctx.fillStyle = "#ffffff";
+        ctx.font = 'bold 40px "Jersey 10", sans-serif';
+        ctx.fillText(ch.title, 34, h - 66 + slideOffset);
+
+        ctx.fillStyle = "rgba(244,244,245,0.82)";
+        ctx.font = '600 13px "Chivo Mono", monospace';
+        ctx.fillText(ch.sub, 34, h - 42 + slideOffset);
+
+        // Subtle audio equalizer bars (bottom right)
+        for (let i = 0; i < 8; i += 1) {
+          const barH = playing ? 6 + Math.abs(Math.sin(sec * 7 + i * 0.9)) * 18 : 4;
+          ctx.fillStyle = "rgba(244,244,245,0.75)";
+          ctx.fillRect(w - 94 + i * 8, h - 38 - barH, 5, barH);
+        }
+      }
+
+      rafId = window.requestAnimationFrame(drawFrame);
+    };
+
+    rafId = window.requestAnimationFrame(drawFrame);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [playing]);
+
+  const seekTo = (sec) => {
+    elapsedRef.current = Math.max(0, Math.min(CD_REEL_DURATION - 0.05, sec));
+    setElapsed(elapsedRef.current);
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="relative overflow-hidden rounded-none border-2 border-[#f4f4f5] bg-[#070709]">
+        <canvas ref={canvasRef} width={640} height={360} className="block aspect-video w-full" />
+      </div>
+
+      {/* Scrubbable Progress Bar */}
+      <div className="space-y-2">
+        <div
+          role="slider"
+          aria-label="Video progress"
+          aria-valuemin={0}
+          aria-valuemax={CD_REEL_DURATION}
+          aria-valuenow={Math.floor(elapsed)}
+          tabIndex={0}
+          onClick={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            seekTo(ratio * CD_REEL_DURATION);
+          }}
+          className="relative h-3 w-full cursor-pointer border border-[#f4f4f5]/60 bg-[#070709]"
+        >
+          <div
+            style={{ width: `${(elapsed / CD_REEL_DURATION) * 100}%` }}
+            className="h-full bg-[#f4f4f5]"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPlaying((p) => !p)}
+              className="cursor-none border border-[#f4f4f5] bg-[#f4f4f5] px-3 py-1 font-bold text-[#070709] hover:opacity-90"
+            >
+              {playing ? "Pause" : "Play"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                seekTo(0);
+                setPlaying(true);
+              }}
+              className="cursor-none border border-[#f4f4f5]/60 px-2.5 py-1 text-[#f4f4f5] hover:bg-[#f4f4f5] hover:text-[#070709]"
+            >
+              Restart
+            </button>
+            {onEject && (
+              <button
+                type="button"
+                onClick={onEject}
+                className="cursor-none border border-[#f4f4f5]/60 px-2.5 py-1 text-[#f4f4f5] hover:bg-[#f4f4f5] hover:text-[#070709]"
+              >
+                Eject CD ⏏
+              </button>
+            )}
+          </div>
+          <span className="font-bold tabular-nums text-[#f4f4f5]">
+            00:{String(Math.floor(elapsed)).padStart(2, "0")} / 00:{CD_REEL_DURATION}
+          </span>
+        </div>
+      </div>
+
+      {/* Quick Chapter Jump */}
+      <div className="flex flex-wrap gap-1.5 border-t border-[#f4f4f5]/20 pt-3">
+        {CD_REEL_CHAPTERS.map((ch, idx) => {
+          const active = Math.floor(elapsed / 4) === idx;
+          return (
+            <button
+              key={ch.title}
+              type="button"
+              onClick={() => {
+                seekTo(ch.t);
+                setPlaying(true);
+              }}
+              className={`cursor-none border px-2 py-1 text-[10px] font-bold uppercase ${
+                active
+                  ? "border-[#f4f4f5] bg-[#f4f4f5] text-[#070709]"
+                  : "border-[#f4f4f5]/35 text-[#f4f4f5]/80 hover:border-[#f4f4f5]"
+              }`}
+            >
+              0{idx + 1}. {ch.title}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 const BIOS_BOOT_LINES = [
   "JAZZ-ROM BIOS v1.04 (C) 1996-2026",
   "CPU : 486DX2-66MHz // CREATIVE UI ENGINE OK",
@@ -878,7 +1094,7 @@ export default function RetroPCPortfolio() {
   const [cdStage, setCdStage] = useState(() => (isMobileStartup ? "inserted" : "desk"));
   const [cdHint, setCdHint] = useState("");
   const [cdDrag, setCdDrag] = useState({ active: false, dx: 0, dy: 0 });
-  const [poweredOn, setPoweredOn] = useState(() => isMobileStartup);
+  const [poweredOn, setPoweredOn] = useState(true);
   const [booting, setBooting] = useState(false);
   const [bootStep, setBootStep] = useState(0);
   const [hddBusy, setHddBusy] = useState(false);
@@ -1052,15 +1268,10 @@ export default function RetroPCPortfolio() {
     cdTimersRef.current.push(id);
   };
 
-  // Any key powers on CRT when CD is fitted and PC is off; Escape closes active window
+  // Any key powers on CRT when off; Escape closes active window
   useEffect(() => {
     const onKey = (e) => {
       if (!poweredOn) {
-        if (cdStage !== "inserted") {
-          playSynthBeep(soundOn, "bios");
-          showTemporaryCdHint("Insert JAZZ-OS CD into CPU drive first");
-          return;
-        }
         playSynthBeep(soundOn, "power_on");
         setActivePage(null);
         setSelectedWork(null);
@@ -1074,7 +1285,7 @@ export default function RetroPCPortfolio() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [poweredOn, soundOn, activePage, cdStage]);
+  }, [poweredOn, soundOn, activePage]);
 
   const bootComputer = (soundKind = "bios") => {
     playSynthBeep(soundOn, soundKind);
@@ -1087,11 +1298,6 @@ export default function RetroPCPortfolio() {
   };
 
   const triggerReboot = () => {
-    if (cdStage !== "inserted") {
-      playSynthBeep(soundOn, "bios");
-      showTemporaryCdHint("Insert JAZZ-OS CD into CPU drive first");
-      return;
-    }
     bootComputer("bios");
   };
 
@@ -1101,11 +1307,6 @@ export default function RetroPCPortfolio() {
       setBooting(false);
       setPoweredOn(false);
     } else {
-      if (cdStage !== "inserted") {
-        playSynthBeep(soundOn, "bios");
-        showTemporaryCdHint("Open CPU CD tray & insert CD to boot");
-        return;
-      }
       bootComputer("power_on");
     }
   };
@@ -1121,9 +1322,9 @@ export default function RetroPCPortfolio() {
       setCdStage("desk");
     } else if (cdStage === "inserted") {
       playSynthBeep(soundOn, "cd_eject");
-      setBooting(false);
-      setPoweredOn(false);
-      setActivePage(null);
+      if (activePage === "cd_video") {
+        setActivePage(null);
+      }
       setCdStage("tray_open");
       const id = window.setTimeout(() => {
         setCdStage("desk");
@@ -1135,7 +1336,7 @@ export default function RetroPCPortfolio() {
   const insertCdIntoTray = (skipFly = false) => {
     if (cdStage !== "tray_open") {
       playSynthBeep(soundOn, "click");
-      showTemporaryCdHint("Click CPU CD button first");
+      showTemporaryCdHint("Click CD Eject button on CPU first");
       return;
     }
     clearCdTimers();
@@ -1151,7 +1352,9 @@ export default function RetroPCPortfolio() {
     const t2 = window.setTimeout(() => {
       setCdStage("inserted");
       setHddBusy(true);
-      bootComputer("power_on");
+      setPoweredOn(true);
+      setBooting(false);
+      openPage("cd_video");
     }, skipFly ? 520 : 1020);
 
     const t3 = window.setTimeout(() => {
@@ -1235,10 +1438,10 @@ export default function RetroPCPortfolio() {
     setActivePage(pageId);
   };
 
-  const pageLabel = useMemo(
-    () => DESKTOP_PAGES.find((p) => p.id === activePage)?.label || "",
-    [activePage]
-  );
+  const pageLabel = useMemo(() => {
+    if (activePage === "cd_video") return "CD_VIDEO.AVI";
+    return DESKTOP_PAGES.find((p) => p.id === activePage)?.label || "";
+  }, [activePage]);
 
   const visibleJourneyPoint = HERO_JOURNEY_POINTS[journeyPointIdx].slice(0, journeyChars);
 
@@ -1421,15 +1624,14 @@ export default function RetroPCPortfolio() {
                   <div
                     role="dialog"
                     aria-label={pageLabel}
-                    className={`absolute z-30 flex flex-col overflow-hidden rounded-none border-2 border-[#f4f4f5] bg-[#070709]/98 shadow-[0_0_40px_rgba(7,7,9,0.95)] transition-all duration-300 ease-out ${
-                      windowMaximized
-                        ? geom.showRoom
-                          ? "inset-x-[48px] top-[34px] bottom-[24px]"
-                          : "inset-2.5 sm:inset-3.5"
-                        : geom.showRoom
-                          ? "inset-x-[136px] top-[64px] bottom-[52px]"
-                          : "inset-6 sm:inset-10"
-                    }`}
+                    className={`absolute z-30 flex flex-col overflow-hidden rounded-none border-2 border-[#f4f4f5] bg-[#070709]/98 shadow-[0_0_40px_rgba(7,7,9,0.95)] transition-all duration-300 ease-out ${windowMaximized
+                      ? geom.showRoom
+                        ? "inset-x-[48px] top-[34px] bottom-[24px]"
+                        : "inset-2.5 sm:inset-3.5"
+                      : geom.showRoom
+                        ? "inset-x-[136px] top-[64px] bottom-[52px]"
+                        : "inset-6 sm:inset-10"
+                      }`}
                   >
                     <div
                       onDoubleClick={() => {
@@ -2024,6 +2226,10 @@ export default function RetroPCPortfolio() {
                           </div>
                         </div>
                       )}
+                      {/* CD SHOWREEL VIDEO PLAYER */}
+                      {activePage === "cd_video" && (
+                        <CdShowreelVideo onEject={handleCdButtonClick} />
+                      )}
                     </div>
                   </div>
                 )}
@@ -2031,11 +2237,10 @@ export default function RetroPCPortfolio() {
 
               {/* EXACT BOTTOM CRT TASKBAR MATCHING SCREENSHOT 1:1 */}
               <footer
-                className={`relative z-20 flex shrink-0 items-center justify-between border-t border-[#f4f4f5]/35 bg-[#070709]/92 ${
-                  geom.showRoom
-                    ? "gap-4 px-[64px] pr-[80px] pt-[12px] pb-[18px]"
-                    : "gap-2 px-2.5 py-2 sm:px-4"
-                }`}
+                className={`relative z-20 flex shrink-0 items-center justify-between border-t border-[#f4f4f5]/35 bg-[#070709]/92 ${geom.showRoom
+                  ? "gap-4 px-[64px] pr-[80px] pt-[12px] pb-[18px]"
+                  : "gap-2 px-2.5 py-2 sm:px-4"
+                  }`}
               >
                 {/* Left: 5 Square Mechanical Keys + Vertical Rule + Now Status */}
                 <div className="flex min-w-0 items-center gap-2 sm:gap-4">
@@ -2058,9 +2263,8 @@ export default function RetroPCPortfolio() {
                             onMouseEnter={() => setHoveredTaskKey(p.id)}
                             onMouseLeave={() => setHoveredTaskKey(null)}
                             onClick={() => openPage(p.id)}
-                            className={`as-key touch-manipulation cursor-none ${
-                              geom.showRoom ? "h-[36px] w-[36px]" : "h-[30px] w-[30px]"
-                            } ${isLit ? "as-lit" : "text-[#f4f4f5]"}`}
+                            className={`as-key touch-manipulation cursor-none ${geom.showRoom ? "h-[36px] w-[36px]" : "h-[30px] w-[30px]"
+                              } ${isLit ? "as-lit" : "text-[#f4f4f5]"}`}
                           >
                             <PixelSvg
                               id={p.id}
@@ -2117,18 +2321,16 @@ export default function RetroPCPortfolio() {
                         setSoundOn(next);
                         if (next) playSynthBeep(true, "open");
                       }}
-                      className={`as-key touch-manipulation cursor-none ${
-                        geom.showRoom ? "h-[36px] w-[36px]" : "h-[30px] w-[30px]"
-                      } ${soundOn || hoveredTaskKey === "sound" ? "as-lit" : "text-[#f4f4f5]"}`}
+                      className={`as-key touch-manipulation cursor-none ${geom.showRoom ? "h-[36px] w-[36px]" : "h-[30px] w-[30px]"
+                        } ${soundOn || hoveredTaskKey === "sound" ? "as-lit" : "text-[#f4f4f5]"}`}
                     >
                       <SoundIcon on={soundOn} />
                     </button>
                   </div>
 
                   <span
-                    className={`font-semibold text-[#f4f4f5] tabular-nums ${
-                      geom.showRoom ? "text-[15px]" : "text-xs sm:text-sm"
-                    }`}
+                    className={`font-semibold text-[#f4f4f5] tabular-nums ${geom.showRoom ? "text-[15px]" : "text-xs sm:text-sm"
+                      }`}
                   >
                     {clockText}
                   </span>
@@ -2141,27 +2343,9 @@ export default function RetroPCPortfolio() {
             onClick={togglePower}
             className="grid h-full w-full cursor-pointer place-items-center bg-[#010306] px-6 text-center"
           >
-            {cdStage !== "inserted" ? (
-              <div className="flex flex-col items-center gap-3 font-chivo text-[#f4f4f5]">
-                <p className="text-xs font-bold tracking-widest uppercase text-[#f4f4f5]/85 sm:text-sm">
-                  {cdStage === "tray_open"
-                    ? "CD TRAY OPEN — INSERT DISC"
-                    : cdStage === "placing" || cdStage === "inserting"
-                      ? "READING JAZZ-OS DISC..."
-                      : "INSERT JAZZ-OS CD TO BOOT"}
-                </p>
-                <p className="max-w-xs text-[10px] leading-relaxed text-[#f4f4f5]/50 sm:text-xs">
-                  {cdHint ||
-                    (cdStage === "tray_open"
-                      ? "Click or drag the CD beside the mouse into the open CPU tray"
-                      : "1. Click CPU CD tray button  ·  2. Insert CD beside mouse")}
-                </p>
-              </div>
-            ) : (
-              <p className="font-sans text-sm font-medium text-white/35">
-                Press any key or the power button
-              </p>
-            )}
+            <p className="font-sans text-sm font-medium text-white/35">
+              Press any key or the power button
+            </p>
           </div>
         )}
       </div>
@@ -2415,15 +2599,15 @@ export default function RetroPCPortfolio() {
               </span>
             </button>
 
-            {/* 5) CPU CD-ROM Drive LED */}
+            {/* 5) CPU CD-ROM Drive #2 Activity LED (exact Drive #2 LED dot) */}
             <div
               style={{
-                left: "76.86%",
-                top: "44.58%",
+                left: "76.64%",
+                top: "44.05%",
                 width: `${Math.max(4, geom.k * 3.2)}px`,
                 height: `${Math.max(2.5, geom.k * 2)}px`,
                 background:
-                  cdStage === "placing" || cdStage === "inserting" || (poweredOn && booting)
+                  cdStage === "placing" || cdStage === "inserting"
                     ? "rgb(251, 146, 60)"
                     : cdStage === "tray_open" || cdStage === "inserted"
                       ? "rgb(74, 222, 128)"
@@ -2433,21 +2617,21 @@ export default function RetroPCPortfolio() {
               className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-150"
             />
 
-            {/* 6) Photorealistic Open CPU CD-ROM Tray Sprite (extracted directly from room photography) */}
+            {/* 6) Photorealistic Open CPU CD-ROM Tray Sprite aligned to exact Drive #2 door */}
             <div
               ref={cdTrayRef}
               onClick={() => {
                 if (cdStage === "tray_open") insertCdIntoTray(false);
               }}
               style={{
-                left: "74.777%",
-                top: "43.651%",
+                left: "74.702%",
+                top: "41.270%",
                 width: "12.946%",
-                height: "10.317%",
+                height: "8.466%",
                 transform:
                   cdStage === "tray_open" || cdStage === "placing"
                     ? "translate3d(0, 0, 0)"
-                    : "translate3d(10%, -24%, 0)",
+                    : "translate3d(10%, -22%, 0)",
                 opacity: cdStage === "tray_open" || cdStage === "placing" || cdStage === "inserting" ? 1 : 0,
                 transition:
                   "transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease-out",
@@ -2468,7 +2652,7 @@ export default function RetroPCPortfolio() {
                   alt=""
                   style={{
                     left: "21%",
-                    top: "17%",
+                    top: "14%",
                     width: "66%"
                   }}
                   className="pointer-events-none absolute max-w-none select-none"
@@ -2481,7 +2665,7 @@ export default function RetroPCPortfolio() {
               )}
             </div>
 
-            {/* 7) CPU CD-ROM Eject / Open Tray Button (exact position on CPU bay) */}
+            {/* 7) CPU CD-ROM Drive #2 Eject Button (exact physical button at bottom-right of Drive #2) */}
             <button
               type="button"
               onClick={handleCdButtonClick}
@@ -2489,14 +2673,14 @@ export default function RetroPCPortfolio() {
                 cdStage === "tray_open"
                   ? "Close CD tray"
                   : cdStage === "inserted"
-                    ? "Eject JAZZ-OS CD"
+                    ? "Eject CD"
                     : "Open CD tray"
               }
               style={{
-                left: "83.41%",
-                top: "44.71%",
-                width: "1.65%",
-                height: "1.65%"
+                left: "83.18%",
+                top: "44.44%",
+                width: "1.8%",
+                height: "1.5%"
               }}
               className="group pointer-events-auto absolute z-20 -translate-x-1/2 -translate-y-1/2 rounded-[2px] focus-visible:outline-2 focus-visible:outline-[#f4f4f5]"
             >
@@ -2526,8 +2710,8 @@ export default function RetroPCPortfolio() {
                   }
                 }}
                 style={{
-                  left: cdStage === "placing" ? "77.5%" : "83.036%",
-                  top: cdStage === "placing" ? "45.4%" : "82.011%",
+                  left: cdStage === "placing" ? "77.3%" : "83.036%",
+                  top: cdStage === "placing" ? "42.7%" : "82.011%",
                   width: cdStage === "placing" ? "8.5%" : "12.798%",
                   height: cdStage === "placing" ? "4.6%" : "7.672%",
                   transform: cdDrag.active
