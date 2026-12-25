@@ -1484,13 +1484,13 @@ export default function RetroPCPortfolio() {
                             </div>
                           </div>
 
-                          {/* 2. Everyday Tools I Rely On (Centered monochrome old pixel icon row) */}
+                          {/* 2. Tools I Design With (Centered monochrome old pixel icon row) */}
                           <div className="border border-[#f4f4f5]/30 bg-[#f4f4f5]/[0.03] px-4 py-6 text-center">
                             <p className="text-[10px] font-bold uppercase tracking-widest text-[#f4f4f5]/60">
                               Tools
                             </p>
                             <h3 className="crt-hero-glow mt-1 font-jersey text-3xl text-[#f4f4f5] sm:text-4xl">
-                              Everyday Tools I Rely On
+                              Tools I Design With
                             </h3>
 
                             <div className="mx-auto mt-6 flex max-w-2xl flex-wrap items-start justify-center gap-4 sm:gap-5">
@@ -1556,16 +1556,6 @@ export default function RetroPCPortfolio() {
                                 </button>
                               </div>
                             </div>
-                          </div>
-
-                          <div className="space-y-2 border-t border-[#f4f4f5]/25 pt-4">
-                            <p className="text-xs font-bold uppercase text-[#f4f4f5]/70">Timeline</p>
-                            {TIMELINE.map((t) => (
-                              <div key={t.year} className="flex gap-4 text-xs">
-                                <span className="font-bold text-[#f4f4f5]">{t.year}</span>
-                                <span className="text-[#ffffff]/90">{t.text}</span>
-                              </div>
-                            ))}
                           </div>
                         </div>
                       )}
