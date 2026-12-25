@@ -752,11 +752,10 @@ function CdShowreelVideo({ onEject }) {
                 seekTo(ch.t);
                 setPlaying(true);
               }}
-              className={`cursor-none border px-2 py-1 text-[10px] font-bold uppercase ${
-                active
-                  ? "border-[#f4f4f5] bg-[#f4f4f5] text-[#070709]"
-                  : "border-[#f4f4f5]/35 text-[#f4f4f5]/80 hover:border-[#f4f4f5]"
-              }`}
+              className={`cursor-none border px-2 py-1 text-[10px] font-bold uppercase ${active
+                ? "border-[#f4f4f5] bg-[#f4f4f5] text-[#070709]"
+                : "border-[#f4f4f5]/35 text-[#f4f4f5]/80 hover:border-[#f4f4f5]"
+                }`}
             >
               0{idx + 1}. {ch.title}
             </button>
@@ -1328,7 +1327,7 @@ export default function RetroPCPortfolio() {
       setCdStage("tray_open");
       const id = window.setTimeout(() => {
         setCdStage("desk");
-      }, 650);
+      }, 760);
       cdTimersRef.current.push(id);
     }
   };
@@ -1347,7 +1346,7 @@ export default function RetroPCPortfolio() {
 
     const t1 = window.setTimeout(() => {
       setCdStage("inserting");
-    }, skipFly ? 20 : 500);
+    }, skipFly ? 20 : 520);
 
     const t2 = window.setTimeout(() => {
       setCdStage("inserted");
@@ -1355,7 +1354,7 @@ export default function RetroPCPortfolio() {
       setPoweredOn(true);
       setBooting(false);
       openPage("cd_video");
-    }, skipFly ? 520 : 1020);
+    }, skipFly ? 660 : 1180);
 
     const t3 = window.setTimeout(() => {
       setHddBusy(false);
@@ -2633,22 +2632,28 @@ export default function RetroPCPortfolio() {
                     : 0,
                 transition:
                   cdStage === "tray_open"
-                    ? "opacity 180ms ease-out"
-                    : "opacity 220ms ease-in 180ms"
+                    ? "opacity 140ms ease-out"
+                    : "opacity 160ms ease-in 480ms"
               }}
               className="pointer-events-none absolute"
             />
 
             <div
               style={{
-                left: "74.851%",
+                left: "74.554%",
                 top: "41.402%",
-                width: "9.821%",
-                height: "5.688%"
+                width: "10.417%",
+                height: "8.201%"
               }}
               className="group pointer-events-none absolute"
             >
-              <div className="relative h-full w-full overflow-hidden">
+              <div
+                style={{
+                  clipPath: "inset(0 -12% -30% -12%)",
+                  WebkitClipPath: "inset(0 -12% -30% -12%)"
+                }}
+                className="relative h-full w-full"
+              >
                 <div
                   ref={cdTrayRef}
                   onClick={() => {
@@ -2658,15 +2663,13 @@ export default function RetroPCPortfolio() {
                     transform:
                       cdStage === "tray_open" || cdStage === "placing"
                         ? "translate3d(0, 0, 0)"
-                        : "translate3d(0, -104%, 0)",
+                        : "translate3d(0, -56%, 0)",
                     opacity:
-                      cdStage === "tray_open" || cdStage === "placing" || cdStage === "inserting"
-                        ? 1
-                        : 0,
+                      cdStage === "tray_open" || cdStage === "placing" ? 1 : 0,
                     transition:
                       cdStage === "tray_open" || cdStage === "placing"
-                        ? "transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease-out"
-                        : "transform 400ms cubic-bezier(0.4, 0, 0.2, 1), opacity 140ms ease-in 260ms",
+                        ? "transform 680ms cubic-bezier(0.22, 0.85, 0.28, 1), opacity 90ms ease-out"
+                        : "transform 620ms cubic-bezier(0.32, 0.72, 0.25, 1), opacity 110ms ease-in 510ms",
                     filter: nightLamp ? "brightness(0.68) contrast(1.06)" : "none"
                   }}
                   className={`relative h-full w-full ${
@@ -2685,10 +2688,10 @@ export default function RetroPCPortfolio() {
                       src="/retro-pc/cd-desk-sprite.png"
                       alt=""
                       style={{
-                        left: "13.5%",
-                        top: "4%",
-                        width: "73%",
-                        height: "44%"
+                        left: "16.43%",
+                        top: "11.29%",
+                        width: "67.14%",
+                        height: "41.94%"
                       }}
                       className="pointer-events-none absolute max-w-none select-none"
                     />
@@ -2747,10 +2750,10 @@ export default function RetroPCPortfolio() {
                   }
                 }}
                 style={{
-                  left: cdStage === "placing" ? "76.18%" : "83.036%",
-                  top: cdStage === "placing" ? "41.63%" : "82.011%",
-                  width: cdStage === "placing" ? "7.17%" : "12.798%",
-                  height: cdStage === "placing" ? "2.50%" : "7.672%",
+                  left: cdStage === "placing" ? "76.26%" : "83.036%",
+                  top: cdStage === "placing" ? "42.33%" : "82.011%",
+                  width: cdStage === "placing" ? "6.99%" : "12.798%",
+                  height: cdStage === "placing" ? "3.44%" : "7.672%",
                   transform: cdDrag.active
                     ? `translate3d(${cdDrag.dx}px, ${cdDrag.dy}px, 0) scale(1.04)`
                     : cdStage === "tray_open"
