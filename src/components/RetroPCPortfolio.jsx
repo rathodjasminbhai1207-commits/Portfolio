@@ -324,40 +324,31 @@ const HERO_JOURNEY_POINTS = [
   "User satisfaction"
 ];
 
-const ABOUT_PILLARS = [
+const EXPERIENCE_ROWS = [
   {
     id: "experience",
-    num: "01",
-    title: "Experience",
-    headline: "1+ Year of Experience",
-    meta: "KOKO STUDIO",
-    tags: ["Product UI", "Client Delivery"],
-    desc: "Designing web and mobile interfaces at KOKO STUDIO from concept exploration to developer handoff."
+    title: "KOKO STUDIO",
+    subtitle: "UI/UX Designer — Product & Web Interfaces",
+    period: "1+ Year"
   },
   {
     id: "expertise",
-    num: "02",
     title: "Expertise",
-    headline: "End-to-End Interface Craft",
-    tags: ["UI Design", "UX Design", "Wireframing", "Prototyping"],
-    desc: "Structuring clear user journeys, low-to-high fidelity wireframes, and interactive prototypes."
-  },
-  {
-    id: "tools",
-    num: "03",
-    title: "Tools",
-    headline: "Daily Design Stack",
-    tags: ["Figma", "Photoshop", "Illustrator"],
-    desc: "Component systems and prototypes in Figma, raster editing in Photoshop, and clean vectors in Illustrator."
+    subtitle: "UI Design · UX Design · Wireframing · Prototyping",
+    period: "Core Skills"
   },
   {
     id: "focus",
-    num: "04",
     title: "My Focus",
-    headline: "Clarity Over Complexity",
-    tags: ["Creative Thinking", "Problem Solving", "User-Centered Design"],
-    desc: "Turning messy workflows into simple, intuitive, and enjoyable digital experiences."
+    subtitle: "Creative Thinking · Problem Solving · User-Centered Design",
+    period: "Approach"
   }
+];
+
+const DAILY_TOOLS = [
+  { id: "figma", name: "Figma", role: "UI & Prototyping" },
+  { id: "photoshop", name: "Photoshop", role: "Visual Craft" },
+  { id: "illustrator", name: "Illustrator", role: "Vector Design" }
 ];
 
 function AboutPillarIcon({ id }) {
@@ -366,13 +357,17 @@ function AboutPillarIcon({ id }) {
       "M5 2h6v2h3v9H2V4h3V2Zm1.5 1.5V4h3v-.5h-3ZM3.5 5.5v2h9v-2h-9Zm0 3.5v2.5h9V9h-3v1h-3V9h-3Z",
     expertise:
       "M2 2h12v12H2V2Zm1.5 1.5v2.5h9V3.5h-9Zm0 4v5h4v-5h-4Zm5.5 0v2h3.5v-2H9Zm0 3.5v1.5h3.5V11H9Z",
-    tools:
-      "M7 2h2v2h1v2h2l-3 5H7L4 6h2V4h1V2Zm-.5 10h3v2h-3v-2Z",
     focus:
-      "M5 2h6v1h2v2h1v6h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2V2Zm1 2v1H4v2H3v2h1v2h2v1h4v-1h2V9h1V7h-1V5h-2V4H6Zm1 3h2v2H7V7Z"
+      "M5 2h6v1h2v2h1v6h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2V2Zm1 2v1H4v2H3v2h1v2h2v1h4v-1h2V9h1V7h-1V5h-2V4H6Zm1 3h2v2H7V7Z",
+    figma:
+      "M4 2h4v3H4V2Zm4 0h4v3H8V2ZM4 6h4v3H4V6Zm5 0h3v3H9V6ZM4 10h4v4H5v-1H4v-3Z",
+    photoshop:
+      "M1 1h14v14H1V1Zm1 1v12h12V2H2Zm2 3h3v1h1v2H7v1H5v2H4V5Zm1 1v2h2V6H5Zm4 1h3v1h-2v1h2v2H9v-1h2V9H9V7Z",
+    illustrator:
+      "M1 1h14v14H1V1Zm1 1v12h12V2H2Zm3 3h2v1h1v5H7V9H5v2H4V6h1V5Zm0 1v2h2V6H5Zm5-1h1v1h-1V5Zm0 2h1v4h-1V7Z"
   };
   return (
-    <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges" className="h-4 w-4">
+    <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges" className="h-full w-full">
       <path d={paths[id]} fill="currentColor" />
     </svg>
   );
@@ -1438,56 +1433,80 @@ export default function RetroPCPortfolio() {
                             </div>
                           </div>
 
-                          <div className="grid gap-3.5 sm:grid-cols-2">
-                            {ABOUT_PILLARS.map((pillar) => (
-                              <div
-                                key={pillar.id}
-                                className="flex flex-col justify-between rounded-none border border-[#f4f4f5]/35 bg-[#f4f4f5]/[0.03] p-4 transition-colors hover:border-[#f4f4f5]/80 hover:bg-[#f4f4f5]/[0.07]"
-                              >
-                                <div>
-                                  <div className="flex items-start justify-between gap-3 border-b border-[#f4f4f5]/20 pb-3">
-                                    <div className="flex items-center gap-2.5">
-                                      <div
-                                        style={{
-                                          boxShadow: "2px 2px 0 #52525b"
-                                        }}
-                                        className="grid h-8 w-8 shrink-0 place-items-center rounded-none border border-[#f4f4f5] bg-[#070709] text-[#f4f4f5]"
-                                      >
-                                        <AboutPillarIcon id={pillar.id} />
-                                      </div>
-                                      <div>
-                                        <p className="text-[10px] font-bold uppercase tracking-widest text-[#f4f4f5]/60">
-                                          {pillar.num} // {pillar.title}
-                                        </p>
-                                        <h3 className="text-xs font-bold text-[#ffffff] sm:text-sm">
-                                          {pillar.headline}
-                                        </h3>
-                                      </div>
+                          {/* 1. Experience / Expertise / My Focus (Two-column clean monochrome icon rows) */}
+                          <div className="grid items-start gap-5 border-t border-[#f4f4f5]/25 pt-6 md:grid-cols-12">
+                            <div className="md:col-span-4">
+                              <h3 className="crt-hero-glow font-jersey text-4xl text-[#f4f4f5]">
+                                Experience
+                              </h3>
+                              <p className="mt-1 text-xs text-[#f4f4f5]/65">
+                                1+ Year of Experience
+                              </p>
+                            </div>
+
+                            <div className="divide-y divide-[#f4f4f5]/20 rounded-none border border-[#f4f4f5]/35 bg-[#f4f4f5]/[0.02] md:col-span-8">
+                              {EXPERIENCE_ROWS.map((row) => (
+                                <div
+                                  key={row.id}
+                                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-[#f4f4f5]/[0.06]"
+                                >
+                                  <div className="flex min-w-0 items-center gap-3.5">
+                                    <div
+                                      style={{ boxShadow: "2px 2px 0 #52525b" }}
+                                      className="h-9 w-9 shrink-0 rounded-none border border-[#f4f4f5] bg-[#070709] p-2 text-[#f4f4f5]"
+                                    >
+                                      <AboutPillarIcon id={row.id} />
                                     </div>
-                                    {pillar.meta && (
-                                      <span className="shrink-0 rounded-none border border-[#f4f4f5]/40 bg-[#f4f4f5] px-1.5 py-0.5 text-[10px] font-bold text-[#070709] [text-shadow:none]">
-                                        {pillar.meta}
-                                      </span>
-                                    )}
+                                    <div className="min-w-0">
+                                      <p className="text-xs font-bold text-[#ffffff] sm:text-sm">
+                                        {row.title}
+                                      </p>
+                                      <p className="mt-0.5 text-[11px] leading-snug text-[#f4f4f5]/75">
+                                        {row.subtitle}
+                                      </p>
+                                    </div>
                                   </div>
 
-                                  <p className="mt-3 text-xs leading-relaxed text-[#f4f4f5]/85">
-                                    {pillar.desc}
-                                  </p>
+                                  <span className="shrink-0 rounded-none border border-[#f4f4f5]/35 bg-[#070709] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#f4f4f5]/85">
+                                    {row.period}
+                                  </span>
                                 </div>
+                              ))}
+                            </div>
+                          </div>
 
-                                <div className="mt-3.5 flex flex-wrap gap-1.5 border-t border-[#f4f4f5]/15 pt-3">
-                                  {pillar.tags.map((tag) => (
-                                    <span
-                                      key={tag}
-                                      className="rounded-none border border-[#f4f4f5]/35 bg-[#070709] px-2 py-0.5 text-[10px] font-semibold text-[#ffffff]"
-                                    >
-                                      {tag}
-                                    </span>
-                                  ))}
+                          {/* 2. Everyday Tools I Rely On (Centered monochrome old pixel icon row) */}
+                          <div className="border border-[#f4f4f5]/30 bg-[#f4f4f5]/[0.03] px-4 py-6 text-center">
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-[#f4f4f5]/60">
+                              Tools
+                            </p>
+                            <h3 className="crt-hero-glow mt-1 font-jersey text-3xl text-[#f4f4f5] sm:text-4xl">
+                              Everyday Tools I Rely On
+                            </h3>
+
+                            <div className="mx-auto mt-6 grid max-w-md grid-cols-3 gap-4 sm:gap-6">
+                              {DAILY_TOOLS.map((tool) => (
+                                <div
+                                  key={tool.id}
+                                  className="group flex flex-col items-center gap-2.5"
+                                >
+                                  <div
+                                    style={{ boxShadow: "3px 3px 0 #52525b" }}
+                                    className="h-12 w-12 rounded-none border border-[#f4f4f5] bg-[#070709] p-2.5 text-[#f4f4f5] transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:bg-[#f4f4f5] group-hover:text-[#070709]"
+                                  >
+                                    <AboutPillarIcon id={tool.id} />
+                                  </div>
+                                  <div>
+                                    <p className="text-xs font-bold text-[#ffffff]">
+                                      {tool.name}
+                                    </p>
+                                    <p className="text-[10px] text-[#f4f4f5]/65">
+                                      {tool.role}
+                                    </p>
+                                  </div>
                                 </div>
-                              </div>
-                            ))}
+                              ))}
+                            </div>
                           </div>
 
                           <div className="border border-[#f4f4f5]/35 p-4 sm:p-5">
