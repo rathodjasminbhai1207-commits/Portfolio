@@ -345,6 +345,13 @@ const EXPERIENCE_ROWS = [
   }
 ];
 
+const INITIAL_MEMORY_FRAMES = [
+  { id: "mem-1", label: "MEM_01.RAW", caption: "Jasmin — Moment #01", src: "/about-jasmin.jpg" },
+  { id: "mem-2", label: "MEM_02.RAW", caption: "Memory Frame #02", src: null },
+  { id: "mem-3", label: "MEM_03.RAW", caption: "Memory Frame #03", src: null },
+  { id: "mem-4", label: "MEM_04.RAW", caption: "Memory Frame #04", src: null }
+];
+
 const DAILY_TOOLS = [
   { id: "figma", name: "Figma" },
   { id: "xd", name: "Adobe XD" },
@@ -842,6 +849,8 @@ export default function RetroPCPortfolio() {
   const [windowMaximized, setWindowMaximized] = useState(false);
   const [selectedWork, setSelectedWork] = useState(null);
   const [selectedJournal, setSelectedJournal] = useState(null);
+  const [memoryFrames, setMemoryFrames] = useState(INITIAL_MEMORY_FRAMES);
+  const [selectedMemory, setSelectedMemory] = useState(null);
   const [processIdx, setProcessIdx] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
   const [clockText, setClockText] = useState("00:00");
@@ -1001,6 +1010,7 @@ export default function RetroPCPortfolio() {
     setActivePage(null);
     setSelectedWork(null);
     setSelectedJournal(null);
+    setSelectedMemory(null);
     setPoweredOn(true);
     setBooting(true);
     setWarmAnimKey((n) => n + 1);
@@ -1034,8 +1044,30 @@ export default function RetroPCPortfolio() {
     setHoveredTaskKey(null);
     setSelectedWork(null);
     setSelectedJournal(null);
+    setSelectedMemory(null);
     setWindowMaximized(false);
     setActivePage(pageId);
+  };
+
+  const handleMemoryUpload = (memId, file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === "string" ? reader.result : null;
+      if (!dataUrl) return;
+      setMemoryFrames((prev) =>
+        prev.map((item) =>
+          item.id === memId
+            ? {
+              ...item,
+              src: dataUrl,
+              caption: file.name.replace(/\.[^.]+$/, "")
+            }
+            : item
+        )
+      );
+    };
+    reader.readAsDataURL(file);
   };
 
   const pageLabel = useMemo(
@@ -1555,6 +1587,130 @@ export default function RetroPCPortfolio() {
                                   Next
                                 </button>
                               </div>
+                            </div>
+                          </div>
+
+                          {/* 3. Memory Archive (Black & White Rectangular Photo Frames at Bottom of About Me) */}
+                          <div className="space-y-4 border-t border-[#f4f4f5]/25 pt-6">
+                            <div className="flex flex-wrap items-end justify-between gap-2">
+                              <div className="flex items-center gap-3">
+                                <div
+                                  style={{ boxShadow: "2px 2px 0 #52525b" }}
+                                  className="grid h-8 w-8 shrink-0 place-items-center rounded-none border border-[#f4f4f5] bg-[#070709] text-[#f4f4f5]"
+                                >
+                                  <svg
+                                    viewBox="0 0 16 16"
+                                    aria-hidden="true"
+                                    shapeRendering="crispEdges"
+                                    className="h-4 w-4"
+                                  >
+                                    <path
+                                      d="M5 2h6v2h3v9H2V4h3V2ZM3.5 5.5v6h9v-6h-9ZM6 7h4v3H6V7Zm1 1v1h2V8H7Z"
+                                      fill="currentColor"
+                                    />
+                                  </svg>
+                                </div>
+                                <div>
+                                  <h3 className="crt-hero-glow font-jersey text-3xl leading-none text-[#f4f4f5] sm:text-4xl">
+                                    Memories
+                                  </h3>
+                                  <p className="mt-1 text-[11px] text-[#f4f4f5]/65">
+                                    Captured moments · Black &amp; White Archive
+                                  </p>
+                                </div>
+                              </div>
+                              <span className="rounded-none border border-[#f4f4f5]/35 bg-[#070709] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#f4f4f5]/75">
+                                {memoryFrames.filter((m) => m.src).length}/{memoryFrames.length} Loaded
+                              </span>
+                            </div>
+
+                            {selectedMemory && (
+                              <div className="space-y-3 rounded-none border border-[#f4f4f5] bg-[#070709] p-3.5">
+                                <div className="flex items-center justify-between gap-2 border-b border-[#f4f4f5]/25 pb-2 text-xs">
+                                  <span className="font-bold text-[#ffffff]">
+                                    {selectedMemory.label} — {selectedMemory.caption}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => setSelectedMemory(null)}
+                                    className="cursor-none border border-[#f4f4f5] px-2 py-0.5 text-[11px] font-bold text-[#f4f4f5] hover:bg-[#f4f4f5] hover:text-[#070709]"
+                                  >
+                                    Close
+                                  </button>
+                                </div>
+                                <div className="overflow-hidden border border-[#f4f4f5]/30 bg-[#070709]">
+                                  <img
+                                    src={selectedMemory.src}
+                                    alt={selectedMemory.caption}
+                                    className="max-h-[300px] w-full object-contain grayscale contrast-115"
+                                  />
+                                </div>
+                              </div>
+                            )}
+
+                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                              {memoryFrames.map((mem) => (
+                                <div
+                                  key={mem.id}
+                                  style={{ boxShadow: "2px 2px 0 #52525b" }}
+                                  className="group flex flex-col rounded-none border border-[#f4f4f5]/40 bg-[#070709] p-2 transition-colors hover:border-[#f4f4f5]"
+                                >
+                                  {mem.src ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        playSynthBeep(soundOn, "open");
+                                        setSelectedMemory(mem);
+                                      }}
+                                      className="relative aspect-[4/5] w-full cursor-none overflow-hidden border border-[#f4f4f5]/25 bg-[#070709] text-left"
+                                    >
+                                      <img
+                                        src={mem.src}
+                                        alt={mem.caption}
+                                        className="h-full w-full object-cover object-top grayscale contrast-115 transition-transform duration-300 group-hover:scale-[1.03]"
+                                      />
+                                    </button>
+                                  ) : (
+                                    <label className="relative flex aspect-[4/5] w-full cursor-none flex-col items-center justify-center gap-2 border border-dashed border-[#f4f4f5]/35 bg-[#f4f4f5]/[0.02] p-2 text-center transition-colors hover:border-[#f4f4f5] hover:bg-[#f4f4f5]/[0.07]">
+                                      <svg
+                                        viewBox="0 0 16 16"
+                                        aria-hidden="true"
+                                        shapeRendering="crispEdges"
+                                        className="h-6 w-6 text-[#f4f4f5]/55"
+                                      >
+                                        <path
+                                          d="M7 3h2v4h4v2H9v4H7V9H3V7h4V3Z"
+                                          fill="currentColor"
+                                        />
+                                      </svg>
+                                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#f4f4f5]/75">
+                                        Add Memory
+                                      </span>
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        className="sr-only"
+                                        onChange={(e) => handleMemoryUpload(mem.id, e.target.files?.[0])}
+                                      />
+                                    </label>
+                                  )}
+
+                                  <div className="mt-2 flex items-center justify-between gap-1 text-[10px]">
+                                    <span className="truncate font-bold text-[#ffffff]">
+                                      {mem.label}
+                                    </span>
+                                    <label className="shrink-0 cursor-none border border-[#f4f4f5]/35 px-1 py-0.5 text-[9px] font-semibold text-[#f4f4f5]/75 hover:bg-[#f4f4f5] hover:text-[#070709]">
+                                      {mem.src ? "Edit" : "Add"}
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        className="sr-only"
+                                        onChange={(e) => handleMemoryUpload(mem.id, e.target.files?.[0])}
+                                      />
+                                    </label>
+                                  </div>
+                                </div>
+                              ))}
                             </div>
                           </div>
                         </div>
