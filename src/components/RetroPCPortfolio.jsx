@@ -1352,19 +1352,28 @@ export default function RetroPCPortfolio() {
                                 }}
                                 className="group cursor-none text-left"
                               >
-                                <div className="relative aspect-[4/3] overflow-hidden border border-[#f4f4f5]/30 bg-[#070709]">
+                                <div className="relative aspect-[4/3] overflow-hidden rounded-none border border-[#f4f4f5]/35 bg-[#070709] transition-all duration-200 group-hover:border-[#ffffff] group-hover:shadow-[0_0_12px_rgba(244,244,245,0.38)]">
                                   <img
                                     src={proj.image}
                                     alt={proj.alt}
                                     loading="lazy"
-                                    className="h-full w-full object-cover grayscale contrast-125 brightness-95 transition-transform duration-300 group-hover:scale-[1.03]"
+                                    className="h-full w-full object-cover grayscale contrast-125 brightness-95 transition-all duration-300 group-hover:scale-[1.07] group-hover:brightness-105"
                                   />
                                 </div>
-                                <div className="mt-2.5 text-center">
-                                  <p className="text-base font-bold text-[#ffffff] group-hover:text-[#f4f4f5]">
-                                    {proj.name}
+                                <div className="mt-2.5 flex flex-col items-center text-center">
+                                  <span className="relative inline-flex items-center justify-center px-3 py-0.5 text-base font-bold leading-tight">
+                                    <span
+                                      aria-hidden="true"
+                                      style={{ filter: "drop-shadow(0 0 6px rgba(244, 244, 245, 0.55))" }}
+                                      className="pointer-events-none absolute inset-0 rounded-none bg-[#f4f4f5] opacity-0 transition-opacity duration-100 group-hover:opacity-100 group-focus-visible:opacity-100"
+                                    />
+                                    <span className="relative z-10 text-[#ffffff] transition-colors duration-100 group-hover:text-[#070709] group-hover:[text-shadow:none] group-focus-visible:text-[#070709] group-focus-visible:[text-shadow:none]">
+                                      {proj.name}
+                                    </span>
+                                  </span>
+                                  <p className="mt-1 text-xs text-[#f4f4f5]/60 transition-colors duration-100 group-hover:text-[#f4f4f5]/90">
+                                    {proj.year}
                                   </p>
-                                  <p className="text-xs text-[#f4f4f5]/60">{proj.year}</p>
                                 </div>
                               </button>
                             ))}
