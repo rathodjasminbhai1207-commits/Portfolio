@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 // Exact 16x16 two-tone pixel icon rect coordinates from retro-pc.framer.website
 const PIXEL_ICONS = {
@@ -555,11 +555,57 @@ const BIOS_BOOT_LINES = [
   "JAZZ-ROM BIOS v1.04 (C) 1996-2026",
   "CPU : 486DX2-66MHz // CREATIVE UI ENGINE OK",
   "RAM : 640K BASE + 16384K EXTENDED ... OK",
-  "HDD : MOUNTING PORTFOLIO_FS ... DONE",
+  "CD  : JAZZ-OS PORTFOLIO DISC ... MOUNTED",
   "CRT : MONOCHROME PHOSPHOR DISPLAY READY",
   "",
   "Starting JAZZ-OS Desktop..."
 ];
+
+function OpticalCdDisc({ spinning = false, className = "" }) {
+  return (
+    <div
+      className={`relative aspect-[2.15/1] w-full rounded-full ${className}`}
+      style={{
+        background:
+          "conic-gradient(from 32deg at 50% 50%, #e4e4e7 0deg, #9ca3af 38deg, #f8fafc 74deg, #cbd5e1 116deg, #71717a 162deg, #f4f4f5 210deg, #a1a1aa 255deg, #f8fafc 308deg, #e4e4e7 360deg)",
+        boxShadow:
+          "inset 0 0 0 1px rgba(255,255,255,0.75), inset 0 -2px 4px rgba(0,0,0,0.45), 0 3px 6px rgba(0,0,0,0.55)"
+      }}
+    >
+      {/* Optical iridescent shimmer band */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-[6%] rounded-full opacity-55 ${spinning ? "animate-spin" : ""}`}
+        style={{
+          background:
+            "conic-gradient(from 110deg, transparent 0deg, rgba(165,243,252,0.45) 36deg, rgba(255,255,255,0.65) 68deg, rgba(253,230,138,0.35) 104deg, transparent 150deg, rgba(196,181,253,0.4) 215deg, rgba(255,255,255,0.55) 260deg, transparent 320deg)"
+        }}
+      />
+      {/* Printed disc ring */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-[16%] rounded-full border border-[#18181b]/30"
+      />
+      {/* Crisp micro label printed on disc */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[18%] left-1/2 -translate-x-1/2 font-chivo text-[6px] font-bold tracking-[0.14em] whitespace-nowrap text-[#18181b]/80 select-none"
+      >
+        JAZZ-OS CD
+      </span>
+      {/* Clear polycarbonate hub ring */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-1/2 h-[34%] w-[34%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/65 bg-white/30"
+      />
+      {/* Center spindle hole */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-1/2 h-[15%] w-[15%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-black/45 bg-[#1a130e]/85 shadow-inner"
+      />
+    </div>
+  );
+}
 
 let sharedAudioCtx = null;
 
@@ -636,7 +682,9 @@ function playSynthBeep(soundOn, kind = "click") {
     kind === "power" ||
     kind === "bios" ||
     kind === "lamp_on" ||
-    kind === "lamp_off";
+    kind === "lamp_off" ||
+    kind === "cd_eject" ||
+    kind === "cd_insert";
 
   if (!isHardwareSwitch && !soundOn) return;
   try {
@@ -752,6 +800,39 @@ function playSynthBeep(soundOn, kind = "click") {
           lpFreq: 220
         });
       }
+    } else if (kind === "cd_eject") {
+      // Motorized optical tray slide + plastic latch click
+      playNoiseBurst(ctx, t, 0.015, 1200, 1.4, 0.14);
+      playTone(ctx, {
+        type: "triangle",
+        startFreq: 185,
+        endFreq: 265,
+        startTime: t + 0.015,
+        duration: 0.34,
+        peakGain: 0.055,
+        lpFreq: 420
+      });
+    } else if (kind === "cd_insert") {
+      // Disc snap onto spindle + motorized tray retract + optical drive spin-up
+      playNoiseBurst(ctx, t, 0.012, 1650, 1.5, 0.16);
+      playTone(ctx, {
+        type: "triangle",
+        startFreq: 265,
+        endFreq: 160,
+        startTime: t + 0.06,
+        duration: 0.38,
+        peakGain: 0.06,
+        lpFreq: 380
+      });
+      playTone(ctx, {
+        type: "sine",
+        startFreq: 130,
+        endFreq: 420,
+        startTime: t + 0.36,
+        duration: 0.45,
+        peakGain: 0.025,
+        lpFreq: 680
+      });
     } else if (kind === "bios") {
       // Tactile reset micro-switch click + crisp motherboard POST beep
       playNoiseBurst(ctx, t, 0.014, 1300, 1.6, 0.11);
@@ -839,8 +920,13 @@ function computeRoomGeom(mode = "room") {
 }
 
 export default function RetroPCPortfolio() {
+  const isMobileStartup =
+    typeof window !== "undefined" && (window.innerWidth < 640 || window.innerHeight < 480);
   const [viewMode, setViewMode] = useState("room"); // Starts in cozy Room View, then smoothly zooms into Close-Up CRT
-  const [poweredOn, setPoweredOn] = useState(true);
+  const [cdStage, setCdStage] = useState(() => (isMobileStartup ? "inserted" : "desk")); // "desk" -> "tray_open" -> "placing" -> "inserting" -> "inserted"
+  const [cdHint, setCdHint] = useState("");
+  const [cdDrag, setCdDrag] = useState({ active: false, dx: 0, dy: 0 });
+  const [poweredOn, setPoweredOn] = useState(() => isMobileStartup);
   const [booting, setBooting] = useState(false);
   const [bootStep, setBootStep] = useState(0);
   const [hddBusy, setHddBusy] = useState(false);
@@ -858,6 +944,9 @@ export default function RetroPCPortfolio() {
   const [journeyDeleting, setJourneyDeleting] = useState(false);
   const [hoveredIconId, setHoveredIconId] = useState(null);
   const [hoveredTaskKey, setHoveredTaskKey] = useState(null);
+  const cdTrayRef = useRef(null);
+  const cdTimersRef = useRef([]);
+  const cdDragStartRef = useRef(null);
 
   const [cursor, setCursor] = useState({ x: -100, y: -100, visible: false, pointer: false });
 
@@ -958,7 +1047,14 @@ export default function RetroPCPortfolio() {
   const [geom, setGeom] = useState(() => computeRoomGeom("room"));
 
   useEffect(() => {
-    const compute = () => setGeom(computeRoomGeom(viewMode));
+    const compute = () => {
+      const next = computeRoomGeom(viewMode);
+      setGeom(next);
+      if (!next.showRoom && cdStage !== "inserted") {
+        setCdStage("inserted");
+        setPoweredOn(true);
+      }
+    };
     compute();
     window.addEventListener("resize", compute);
     window.addEventListener("orientationchange", compute);
@@ -966,7 +1062,7 @@ export default function RetroPCPortfolio() {
       window.removeEventListener("resize", compute);
       window.removeEventListener("orientationchange", compute);
     };
-  }, [viewMode]);
+  }, [viewMode, cdStage]);
 
   // Live visitor clock matching 24h taskbar format in reference image
   useEffect(() => {
@@ -985,10 +1081,35 @@ export default function RetroPCPortfolio() {
     return () => window.clearInterval(id);
   }, []);
 
-  // Any key powers on CRT when off; Escape closes active window
+  // Cleanup pending CD drive timers on unmount
+  useEffect(() => {
+    return () => {
+      cdTimersRef.current.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
+
+  const clearCdTimers = () => {
+    cdTimersRef.current.forEach((id) => window.clearTimeout(id));
+    cdTimersRef.current = [];
+  };
+
+  const showTemporaryCdHint = (msg) => {
+    setCdHint(msg);
+    const id = window.setTimeout(() => {
+      setCdHint((cur) => (cur === msg ? "" : cur));
+    }, 2200);
+    cdTimersRef.current.push(id);
+  };
+
+  // Any key powers on CRT when CD is fitted and PC is off; Escape closes active window
   useEffect(() => {
     const onKey = (e) => {
       if (!poweredOn) {
+        if (cdStage !== "inserted") {
+          playSynthBeep(soundOn, "bios");
+          showTemporaryCdHint("Insert JAZZ-OS CD into CPU drive first");
+          return;
+        }
         playSynthBeep(soundOn, "power_on");
         setActivePage(null);
         setSelectedWork(null);
@@ -1002,7 +1123,7 @@ export default function RetroPCPortfolio() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [poweredOn, soundOn, activePage]);
+  }, [poweredOn, soundOn, activePage, cdStage]);
 
   const bootComputer = (soundKind = "bios") => {
     playSynthBeep(soundOn, soundKind);
@@ -1015,6 +1136,11 @@ export default function RetroPCPortfolio() {
   };
 
   const triggerReboot = () => {
+    if (cdStage !== "inserted") {
+      playSynthBeep(soundOn, "bios");
+      showTemporaryCdHint("Insert JAZZ-OS CD into CPU drive first");
+      return;
+    }
     bootComputer("bios");
   };
 
@@ -1024,7 +1150,119 @@ export default function RetroPCPortfolio() {
       setBooting(false);
       setPoweredOn(false);
     } else {
+      if (cdStage !== "inserted") {
+        playSynthBeep(soundOn, "bios");
+        showTemporaryCdHint("Open CPU CD tray & insert CD to boot");
+        return;
+      }
       bootComputer("power_on");
+    }
+  };
+
+  const handleCdButtonClick = () => {
+    clearCdTimers();
+    setCdHint("");
+    if (cdStage === "desk") {
+      playSynthBeep(soundOn, "cd_eject");
+      setCdStage("tray_open");
+    } else if (cdStage === "tray_open") {
+      playSynthBeep(soundOn, "cd_eject");
+      setCdStage("desk");
+    } else if (cdStage === "inserted") {
+      playSynthBeep(soundOn, "cd_eject");
+      setBooting(false);
+      setPoweredOn(false);
+      setActivePage(null);
+      setCdStage("tray_open");
+      const id = window.setTimeout(() => {
+        setCdStage("desk");
+      }, 650);
+      cdTimersRef.current.push(id);
+    }
+  };
+
+  const insertCdIntoTray = (skipFly = false) => {
+    if (cdStage !== "tray_open") {
+      playSynthBeep(soundOn, "click");
+      showTemporaryCdHint("Click CD Eject button on CPU first");
+      return;
+    }
+    clearCdTimers();
+    setCdHint("");
+    setCdDrag({ active: false, dx: 0, dy: 0 });
+    playSynthBeep(soundOn, "cd_insert");
+    setCdStage(skipFly ? "inserting" : "placing");
+
+    const t1 = window.setTimeout(() => {
+      setCdStage("inserting");
+    }, skipFly ? 20 : 520);
+
+    const t2 = window.setTimeout(() => {
+      setCdStage("inserted");
+      setHddBusy(true);
+      bootComputer("power_on");
+    }, skipFly ? 560 : 1080);
+
+    const t3 = window.setTimeout(() => {
+      setHddBusy(false);
+    }, skipFly ? 1800 : 2300);
+
+    cdTimersRef.current.push(t1, t2, t3);
+  };
+
+  const handleDeskCdPointerDown = (e) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    e.stopPropagation();
+    if (cdStage !== "tray_open") {
+      playSynthBeep(soundOn, "click");
+      showTemporaryCdHint("Click CPU CD button to open tray first");
+      return;
+    }
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    cdDragStartRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      moved: false
+    };
+    setCdDrag({ active: true, dx: 0, dy: 0 });
+  };
+
+  const handleDeskCdPointerMove = (e) => {
+    const start = cdDragStartRef.current;
+    if (!start || start.pointerId !== e.pointerId) return;
+    const dx = e.clientX - start.startX;
+    const dy = e.clientY - start.startY;
+    if (Math.hypot(dx, dy) > 6) {
+      start.moved = true;
+    }
+    setCdDrag({ active: true, dx, dy });
+  };
+
+  const handleDeskCdPointerUp = (e) => {
+    const start = cdDragStartRef.current;
+    if (!start || start.pointerId !== e.pointerId) return;
+    cdDragStartRef.current = null;
+    e.currentTarget.releasePointerCapture?.(e.pointerId);
+
+    if (!start.moved) {
+      insertCdIntoTray(false);
+      return;
+    }
+
+    const trayRect = cdTrayRef.current?.getBoundingClientRect();
+    const droppedNearTray =
+      trayRect &&
+      e.clientX >= trayRect.left - 90 &&
+      e.clientX <= trayRect.right + 90 &&
+      e.clientY >= trayRect.top - 90 &&
+      e.clientY <= trayRect.bottom + 90;
+
+    setCdDrag({ active: false, dx: 0, dy: 0 });
+    if (droppedNearTray) {
+      insertCdIntoTray(true);
+    } else {
+      showTemporaryCdHint("Drop the CD onto the open CPU tray");
     }
   };
 
@@ -1952,9 +2190,35 @@ export default function RetroPCPortfolio() {
             onClick={togglePower}
             className="grid h-full w-full cursor-pointer place-items-center bg-[#010306] px-6 text-center"
           >
-            <p className="font-sans text-sm font-medium text-white/35">
-              Press any key or the power button
-            </p>
+            {cdStage !== "inserted" ? (
+              <div className="flex flex-col items-center gap-3 font-chivo text-[#f4f4f5]">
+                <div className="h-9 w-9 border border-[#f4f4f5]/45 bg-[#070709] p-1.5 text-[#f4f4f5]/85">
+                  <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges" className="h-full w-full">
+                    <path
+                      d="M5 1h6v1h2v2h1v2h1v4h-1v2h-1v2h-2v1H5v-1H3v-2H2v-2H1V6h1V4h1V2h2V1Zm1 2v1H4v2H3v4h1v2h2v1h4v-1h2v-2h1V6h-1V4h-2V3H6Zm1 3h2v1h1v2H9v1H7V9H6V7h1V6Z"
+                      fill="currentColor"
+                    />
+                  </svg>
+                </div>
+                <p className="text-xs font-bold tracking-widest uppercase text-[#f4f4f5]/90 sm:text-sm">
+                  {cdStage === "tray_open"
+                    ? "CD TRAY OPEN — PLACE DISC"
+                    : cdStage === "placing" || cdStage === "inserting"
+                      ? "READING JAZZ-OS DISC..."
+                      : "INSERT JAZZ-OS CD TO BOOT"}
+                </p>
+                <p className="max-w-xs text-[10px] leading-relaxed text-[#f4f4f5]/55 sm:text-xs">
+                  {cdHint ||
+                    (cdStage === "tray_open"
+                      ? "Click or drag the CD next to the mouse into the open CPU tray"
+                      : "1. Click the CD Eject button on the CPU tower  ·  2. Insert CD")}
+                </p>
+              </div>
+            ) : (
+              <p className="font-sans text-sm font-medium text-white/35">
+                Press any key or the power button
+              </p>
+            )}
           </div>
         )}
       </div>
@@ -2207,6 +2471,190 @@ export default function RetroPCPortfolio() {
                 Reboot BIOS
               </span>
             </button>
+
+            {/* 5) CPU CD-ROM Drive LED (Lights up on tray open & disc read) */}
+            <div
+              style={{
+                left: "76.86%",
+                top: "44.58%",
+                width: `${Math.max(4, geom.k * 3.2)}px`,
+                height: `${Math.max(2.5, geom.k * 2)}px`,
+                background:
+                  cdStage === "placing" || cdStage === "inserting" || (poweredOn && booting)
+                    ? "rgb(251, 146, 60)"
+                    : cdStage === "tray_open" || cdStage === "inserted"
+                      ? "rgb(74, 222, 128)"
+                      : "rgba(74, 222, 128, 0.14)",
+                boxShadow:
+                  cdStage !== "desk"
+                    ? "0 0 6px currentColor"
+                    : "none"
+              }}
+              className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-150"
+            />
+
+            {/* 6) Slide-Out 3D Motorized CD-ROM Tray (Below CPU CD Bay) */}
+            <div
+              ref={cdTrayRef}
+              style={{
+                left: "73.2%",
+                top: "42.75%",
+                width: "11.2%",
+                height: "16%"
+              }}
+              className="pointer-events-none absolute overflow-hidden"
+            >
+              <div
+                onClick={() => {
+                  if (cdStage === "tray_open") insertCdIntoTray(false);
+                }}
+                style={{
+                  transform:
+                    cdStage === "tray_open" || cdStage === "placing"
+                      ? "translate3d(2%, 10%, 0)"
+                      : "translate3d(18%, -125%, 0)",
+                  transition: "transform 480ms cubic-bezier(0.22, 1, 0.36, 1)",
+                  filter: nightLamp ? "brightness(0.86)" : "none"
+                }}
+                className={`relative mx-auto mt-[4%] w-[82%] ${
+                  cdStage === "tray_open" ? "pointer-events-auto cursor-pointer" : "pointer-events-none"
+                }`}
+              >
+                {/* Perspective beige ABS CD tray deck */}
+                <div
+                  className="relative w-full border border-[#5c5346] bg-gradient-to-b from-[#d5cab4] via-[#c7bba4] to-[#a79b84] p-[7%] shadow-[0_10px_18px_rgba(0,0,0,0.65)]"
+                  style={{
+                    aspectRatio: "2.15 / 1",
+                    clipPath: "polygon(9% 0%, 91% 0%, 100% 100%, 0% 100%)"
+                  }}
+                >
+                  {/* Circular disc recess well */}
+                  <div className="relative h-full w-full rounded-full border border-[#7c7160]/70 bg-[#9b8f79]/75 shadow-inner">
+                    {/* Center plastic spindle hub */}
+                    <div className="absolute top-1/2 left-1/2 h-[22%] w-[16%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#52493d] bg-[#2a2520] shadow-inner" />
+                  </div>
+
+                  {/* Seated optical CD inside tray during inserting */}
+                  {cdStage === "inserting" && (
+                    <div className="pointer-events-none absolute inset-[6%] flex items-center justify-center">
+                      <OpticalCdDisc />
+                    </div>
+                  )}
+                </div>
+
+                {/* Front molded tray lip */}
+                <div className="h-[5px] w-full border-x border-b border-[#5c5346] bg-gradient-to-r from-[#8f836e] via-[#c9bea7] to-[#7c715d]" />
+
+                {cdStage === "tray_open" && (
+                  <span className="click-hint-bob pointer-events-none absolute top-[155%] left-1/2 rounded-[2px] border border-[#f4f4f5]/70 bg-[#070709]/95 px-1.5 py-[1px] font-chivo text-[8px] font-bold whitespace-nowrap text-[#f4f4f5]">
+                    Drop CD here
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* 7) CPU CD-ROM Eject / Open Tray Button */}
+            <button
+              type="button"
+              onClick={handleCdButtonClick}
+              aria-label={
+                cdStage === "tray_open"
+                  ? "Close CD tray"
+                  : cdStage === "inserted"
+                    ? "Eject JAZZ-OS CD"
+                    : "Open CD tray"
+              }
+              style={{
+                left: "83.41%",
+                top: "44.71%",
+                width: "1.65%",
+                height: "1.65%"
+              }}
+              className="group pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 rounded-[2px] focus-visible:outline-2 focus-visible:outline-[#f4f4f5]"
+            >
+              {cdStage === "desk" && (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-[-3px] animate-ping rounded-full border border-[#f4f4f5]/75"
+                  />
+                  <span
+                    style={{ left: "50%", top: "-8px" }}
+                    className="click-hint-bob pointer-events-none absolute rounded-[2px] border border-[#f4f4f5]/80 bg-[#070709]/95 px-1.5 py-[1px] font-chivo text-[8px] font-bold whitespace-nowrap text-[#f4f4f5] shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
+                  >
+                    Open CD ⏏
+                  </span>
+                </>
+              )}
+              <span className="pointer-events-none absolute top-1/2 right-[145%] -translate-y-1/2 rounded-[2px] border border-[#f4f4f5]/60 bg-[#070709]/92 px-1.5 py-[1px] font-chivo text-[9px] font-medium whitespace-nowrap text-[#f4f4f5] opacity-0 shadow-[0_2px_6px_rgba(0,0,0,0.8)] transition-opacity duration-150 group-hover:opacity-100">
+                {cdStage === "tray_open"
+                  ? "Close Tray"
+                  : cdStage === "inserted"
+                    ? "Eject CD"
+                    : "Open CD Tray"}
+              </span>
+            </button>
+
+            {/* 8) Real Physical JAZZ-OS CD Lying on Wooden Desk Next to Mouse */}
+            {(cdStage === "desk" || cdStage === "tray_open" || cdStage === "placing") && (
+              <div
+                onPointerDown={handleDeskCdPointerDown}
+                onPointerMove={handleDeskCdPointerMove}
+                onPointerUp={handleDeskCdPointerUp}
+                onPointerCancel={handleDeskCdPointerUp}
+                role="button"
+                tabIndex={0}
+                aria-label="JAZZ-OS Portfolio CD"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    insertCdIntoTray(false);
+                  }
+                }}
+                style={{
+                  left: cdStage === "placing" ? "77.8%" : "87.5%",
+                  top: cdStage === "placing" ? "46.8%" : "86.0%",
+                  width: cdStage === "placing" ? "6.6%" : "8.3%",
+                  transform: cdDrag.active
+                    ? `translate(calc(-50% + ${cdDrag.dx}px), calc(-50% + ${cdDrag.dy}px)) scale(1.06)`
+                    : cdStage === "tray_open"
+                      ? "translate(-50%, calc(-50% - 4px))"
+                      : "translate(-50%, -50%)",
+                  transition: cdDrag.active
+                    ? "none"
+                    : "left 500ms cubic-bezier(0.22, 1, 0.36, 1), top 500ms cubic-bezier(0.22, 1, 0.36, 1), width 500ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms ease-out",
+                  filter: nightLamp ? "brightness(0.82)" : "none"
+                }}
+                className="group pointer-events-auto absolute z-20 cursor-pointer touch-none select-none focus-visible:outline-2 focus-visible:outline-[#f4f4f5]"
+              >
+                {/* Desk cast shadow underneath real CD */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-[12%] left-[6%] h-[42%] w-[88%] rounded-full bg-black/55 blur-[4px]"
+                />
+                <OpticalCdDisc
+                  spinning={cdStage === "placing"}
+                  className={
+                    cdStage === "tray_open"
+                      ? "ring-1 ring-[#f4f4f5]/80 transition-transform duration-150 group-hover:scale-105"
+                      : "transition-transform duration-150 group-hover:scale-[1.03]"
+                  }
+                />
+                {cdStage === "tray_open" && !cdDrag.active && (
+                  <span
+                    style={{ left: "50%", top: "-6px" }}
+                    className="click-hint-bob pointer-events-none absolute rounded-[2px] border border-[#f4f4f5]/85 bg-[#070709]/95 px-1.5 py-[1px] font-chivo text-[8px] font-bold whitespace-nowrap text-[#f4f4f5] shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
+                  >
+                    Click / Drag CD
+                  </span>
+                )}
+                {cdHint && cdStage === "desk" && (
+                  <span className="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 rounded-[2px] border border-[#f4f4f5]/80 bg-[#070709]/95 px-1.5 py-[1px] font-chivo text-[8px] font-bold whitespace-nowrap text-[#f4f4f5]">
+                    {cdHint}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
 
           {poweredOn && (
