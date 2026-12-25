@@ -1166,9 +1166,7 @@ export default function RetroPCPortfolio() {
                   <div
                     role="dialog"
                     aria-label={pageLabel}
-                    className={`absolute z-30 flex flex-col overflow-hidden border border-[#f4f4f5] bg-[#070709]/98 shadow-[0_0_40px_rgba(7,7,9,0.95)] transition-all duration-300 ease-out ${
-                      geom.showRoom ? "rounded-[10px]" : "rounded-[6px]"
-                    } ${
+                    className={`absolute z-30 flex flex-col overflow-hidden rounded-none border-2 border-[#f4f4f5] bg-[#070709]/98 shadow-[0_0_40px_rgba(7,7,9,0.95)] transition-all duration-300 ease-out ${
                       windowMaximized
                         ? geom.showRoom
                           ? "inset-x-[48px] top-[34px] bottom-[24px]"
@@ -1183,9 +1181,9 @@ export default function RetroPCPortfolio() {
                         playSynthBeep(soundOn, "click");
                         setWindowMaximized((v) => !v);
                       }}
-                      className="flex shrink-0 items-center justify-between border-b border-[#f4f4f5]/35 bg-[#f4f4f5]/10 px-4 py-2"
+                      className="flex shrink-0 items-center justify-between border-b-2 border-[#070709] bg-[#f4f4f5] px-3.5 py-1.5 text-[#070709] [text-shadow:none]"
                     >
-                      <div className="flex items-center gap-2 text-xs text-[#f4f4f5]/85 sm:text-[14px]">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-[#070709] sm:text-[14px]">
                         <button
                           type="button"
                           onClick={() => setActivePage(null)}
@@ -1194,10 +1192,10 @@ export default function RetroPCPortfolio() {
                           Desktop
                         </button>
                         <span>/</span>
-                        <span className="font-bold text-[#f4f4f5]">{pageLabel}</span>
+                        <span className="font-bold text-[#070709]">{pageLabel}</span>
                       </div>
 
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         <button
                           type="button"
                           aria-label={windowMaximized ? "Restore small screen" : "Maximize full screen"}
@@ -1206,34 +1204,61 @@ export default function RetroPCPortfolio() {
                             playSynthBeep(soundOn, "click");
                             setWindowMaximized((v) => !v);
                           }}
-                          className="flex h-8 w-8 touch-manipulation cursor-none items-center justify-center border border-[#f4f4f5] text-[#f4f4f5] transition-colors hover:bg-[#f4f4f5] hover:text-[#070709] sm:h-7 sm:w-7"
+                          style={{
+                            boxShadow: "inset 1px 1px 0 #ffffff, 2px 2px 0 rgba(0, 0, 0, 0.55)"
+                          }}
+                          className="flex h-7 w-7 touch-manipulation cursor-none items-center justify-center rounded-none border border-[#e4e4e7] bg-[#141418] text-[#f4f4f5] transition-transform duration-75 hover:bg-[#27272a] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none sm:h-[26px] sm:w-[26px]"
                         >
                           {windowMaximized ? (
-                            <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3.5 w-3.5">
+                            <svg
+                              viewBox="0 0 12 12"
+                              aria-hidden="true"
+                              shapeRendering="crispEdges"
+                              className="h-3.5 w-3.5"
+                            >
                               <path
-                                d="M5 2h9v9h-2V4H5V2Zm-3 3h9v9H2V5Zm1.5 2.5v5h6v-5h-6Z"
+                                d="M4 1h7v7H9V3H4V1ZM1 4h7v7H1V4Zm1.5 2v3.5h4V6h-4Z"
                                 fill="currentColor"
                               />
                             </svg>
                           ) : (
-                            <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3.5 w-3.5">
-                              <path
-                                d="M2 2h12v12H2V2Zm1.5 3v7.5h9V5h-9Z"
-                                fill="currentColor"
-                              />
+                            <svg
+                              viewBox="0 0 12 12"
+                              aria-hidden="true"
+                              shapeRendering="crispEdges"
+                              className="h-3.5 w-3.5"
+                            >
+                              <rect x="2" y="2" width="8" height="2" fill="currentColor" />
+                              <rect x="2" y="8" width="8" height="2" fill="currentColor" />
+                              <rect x="2" y="2" width="2" height="8" fill="currentColor" />
+                              <rect x="8" y="2" width="2" height="8" fill="currentColor" />
                             </svg>
                           )}
                         </button>
                         <button
                           type="button"
                           aria-label={`Close ${pageLabel}`}
+                          title="Close"
                           onClick={() => {
                             playSynthBeep(soundOn, "click");
                             setActivePage(null);
                           }}
-                          className="flex h-8 w-8 touch-manipulation cursor-none items-center justify-center border border-[#f4f4f5] text-xs font-bold text-[#f4f4f5] transition-colors hover:bg-[#f4f4f5] hover:text-[#070709] sm:h-7 sm:w-7"
+                          style={{
+                            boxShadow: "inset 1px 1px 0 #ffffff, 2px 2px 0 rgba(0, 0, 0, 0.55)"
+                          }}
+                          className="flex h-7 w-7 touch-manipulation cursor-none items-center justify-center rounded-none border border-[#e4e4e7] bg-[#141418] text-[#f4f4f5] transition-transform duration-75 hover:bg-[#27272a] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none sm:h-[26px] sm:w-[26px]"
                         >
-                          ✕
+                          <svg
+                            viewBox="0 0 12 12"
+                            aria-hidden="true"
+                            shapeRendering="crispEdges"
+                            className="h-3.5 w-3.5"
+                          >
+                            <path
+                              d="M2 2h2v1h1v1h2V3h1V2h2v2H9v1H8v2h1v1h1v2H8V9H7V8H5v1H4v1H2V8h1V7h1V5H3V4H2V2Z"
+                              fill="currentColor"
+                            />
+                          </svg>
                         </button>
                       </div>
                     </div>
@@ -1264,7 +1289,7 @@ export default function RetroPCPortfolio() {
                                     src={proj.image}
                                     alt={proj.alt}
                                     loading="lazy"
-                                    className="h-full w-full object-cover sepia-[0.75] hue-rotate-[-12deg] contrast-125 brightness-95 transition-all duration-300 group-hover:scale-[1.03] group-hover:sepia-0 group-hover:hue-rotate-0"
+                                    className="h-full w-full object-cover grayscale contrast-125 brightness-95 transition-transform duration-300 group-hover:scale-[1.03]"
                                   />
                                 </div>
                                 <div className="mt-2.5 text-center">
@@ -1294,7 +1319,7 @@ export default function RetroPCPortfolio() {
                               <img
                                 src={selectedWork.image}
                                 alt={selectedWork.alt}
-                                className="aspect-[4/3] w-full object-cover"
+                                className="aspect-[4/3] w-full object-cover grayscale contrast-115"
                               />
                             </div>
                             <div className="space-y-4 md:col-span-5">
