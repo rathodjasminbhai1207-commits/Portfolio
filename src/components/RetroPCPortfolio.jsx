@@ -347,8 +347,12 @@ const EXPERIENCE_ROWS = [
 
 const DAILY_TOOLS = [
   { id: "figma", name: "Figma", role: "UI & Prototyping" },
+  { id: "xd", name: "Adobe XD", role: "Wireframes" },
+  { id: "framer", name: "Framer", role: "Web & Motion" },
+  { id: "notion", name: "Notion", role: "Docs & Systems" },
   { id: "photoshop", name: "Photoshop", role: "Visual Craft" },
-  { id: "illustrator", name: "Illustrator", role: "Vector Design" }
+  { id: "illustrator", name: "Illustrator", role: "Vector Design" },
+  { id: "webflow", name: "Webflow", role: "No-Code Web" }
 ];
 
 function AboutPillarIcon({ id }) {
@@ -361,10 +365,18 @@ function AboutPillarIcon({ id }) {
       "M5 2h6v1h2v2h1v6h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2V2Zm1 2v1H4v2H3v2h1v2h2v1h4v-1h2V9h1V7h-1V5h-2V4H6Zm1 3h2v2H7V7Z",
     figma:
       "M4 2h4v3H4V2Zm4 0h4v3H8V2ZM4 6h4v3H4V6Zm5 0h3v3H9V6ZM4 10h4v4H5v-1H4v-3Z",
+    xd:
+      "M1 1h14v14H1V1ZM2 2v12h12V2H2ZM3 5h1v1H3ZM4 6h1v1H4ZM5 7h1v2H5ZM6 6h1v1H6ZM7 5h1v1H7ZM3 10h1v1H3ZM4 9h1v1H4ZM6 9h1v1H6ZM7 10h1v1H7ZM11 5h1v6H9V7h2V5ZM10 8v2h1V8h-1Z",
+    framer:
+      "M3 2h10v1H3ZM5 3h8v1H5ZM7 4h6v1H7ZM9 5h4v1H9ZM3 6h6v1H3ZM3 7h8v1H3ZM3 8h10v2H3ZM3 10h5v1H3ZM4 11h4v1H4ZM5 12h3v1H5ZM6 13h2v1H6Z",
+    notion:
+      "M4 2h8v1H4ZM3 3h1v1H3ZM12 3h2v1h-2ZM2 4h12v10H2V4ZM3 5v8h10V5H3ZM5 6h1v6H5ZM6 7h1v1H6ZM7 8h1v1H7ZM8 9h1v1H8ZM9 6h2v6H9V6Z",
     photoshop:
-      "M1 1h14v14H1V1Zm1 1v12h12V2H2Zm2 3h3v1h1v2H7v1H5v2H4V5Zm1 1v2h2V6H5Zm4 1h3v1h-2v1h2v2H9v-1h2V9H9V7Z",
+      "M1 1h14v14H1V1ZM2 2v12h12V2H2ZM4 5h3v1h1v2H7v1H5v2H4V5ZM5 6v2h2V6H5ZM9 7h3v1h-2v1h2v2H9v-1h2V9H9V7Z",
     illustrator:
-      "M1 1h14v14H1V1Zm1 1v12h12V2H2Zm3 3h2v1h1v5H7V9H5v2H4V6h1V5Zm0 1v2h2V6H5Zm5-1h1v1h-1V5Zm0 2h1v4h-1V7Z"
+      "M1 1h14v14H1V1ZM2 2v12h12V2H2ZM5 5h2v1h1v5H7V9H5v2H4V6h1V5ZM5 6v2h2V6H5ZM10 5h1v1h-1V5ZM10 7h1v4h-1V7Z",
+    webflow:
+      "M1 4h2v2H1ZM2 6h2v3H2ZM3 9h2v3H3ZM5 8h2v3H5ZM6 5h2v3H6ZM8 7h2v4H8ZM9 9h2v3H9ZM11 6h2v3h-2ZM12 4h3v2h-3Z"
   };
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges" className="h-full w-full">
@@ -1484,23 +1496,23 @@ export default function RetroPCPortfolio() {
                               Everyday Tools I Rely On
                             </h3>
 
-                            <div className="mx-auto mt-6 grid max-w-md grid-cols-3 gap-4 sm:gap-6">
+                            <div className="mx-auto mt-6 flex max-w-2xl flex-wrap items-start justify-center gap-4 sm:gap-5">
                               {DAILY_TOOLS.map((tool) => (
                                 <div
                                   key={tool.id}
-                                  className="group flex flex-col items-center gap-2.5"
+                                  className="group flex w-[84px] flex-col items-center gap-2 sm:w-[92px]"
                                 >
                                   <div
                                     style={{ boxShadow: "3px 3px 0 #52525b" }}
-                                    className="h-12 w-12 rounded-none border border-[#f4f4f5] bg-[#070709] p-2.5 text-[#f4f4f5] transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:bg-[#f4f4f5] group-hover:text-[#070709]"
+                                    className="h-11 w-11 rounded-none border border-[#f4f4f5] bg-[#070709] p-2 text-[#f4f4f5] transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:bg-[#f4f4f5] group-hover:text-[#070709]"
                                   >
                                     <AboutPillarIcon id={tool.id} />
                                   </div>
                                   <div>
-                                    <p className="text-xs font-bold text-[#ffffff]">
+                                    <p className="text-[11px] font-bold text-[#ffffff]">
                                       {tool.name}
                                     </p>
-                                    <p className="text-[10px] text-[#f4f4f5]/65">
+                                    <p className="text-[10px] text-[#f4f4f5]/60">
                                       {tool.role}
                                     </p>
                                   </div>
