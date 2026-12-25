@@ -346,13 +346,12 @@ const EXPERIENCE_ROWS = [
 ];
 
 const DAILY_TOOLS = [
-  { id: "figma", name: "Figma", role: "UI & Prototyping" },
-  { id: "xd", name: "Adobe XD", role: "Wireframes" },
-  { id: "framer", name: "Framer", role: "Web & Motion" },
-  { id: "notion", name: "Notion", role: "Docs & Systems" },
-  { id: "photoshop", name: "Photoshop", role: "Visual Craft" },
-  { id: "illustrator", name: "Illustrator", role: "Vector Design" },
-  { id: "webflow", name: "Webflow", role: "No-Code Web" }
+  { id: "figma", name: "Figma" },
+  { id: "xd", name: "Adobe XD" },
+  { id: "framer", name: "Framer" },
+  { id: "notion", name: "Notion" },
+  { id: "photoshop", name: "Photoshop" },
+  { id: "illustrator", name: "Illustrator" }
 ];
 
 function AboutPillarIcon({ id }) {
@@ -374,9 +373,7 @@ function AboutPillarIcon({ id }) {
     photoshop:
       "M1 1h14v14H1V1ZM2 2v12h12V2H2ZM4 5h3v1h1v2H7v1H5v2H4V5ZM5 6v2h2V6H5ZM9 7h3v1h-2v1h2v2H9v-1h2V9H9V7Z",
     illustrator:
-      "M1 1h14v14H1V1ZM2 2v12h12V2H2ZM5 5h2v1h1v5H7V9H5v2H4V6h1V5ZM5 6v2h2V6H5ZM10 5h1v1h-1V5ZM10 7h1v4h-1V7Z",
-    webflow:
-      "M1 4h2v2H1ZM2 6h2v3H2ZM3 9h2v3H3ZM5 8h2v3H5ZM6 5h2v3H6ZM8 7h2v4H8ZM9 9h2v3H9ZM11 6h2v3h-2ZM12 4h3v2h-3Z"
+      "M1 1h14v14H1V1ZM2 2v12h12V2H2ZM5 5h2v1h1v5H7V9H5v2H4V6h1V5ZM5 6v2h2V6H5ZM10 5h1v1h-1V5ZM10 7h1v4h-1V7Z"
   };
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges" className="h-full w-full">
@@ -1508,14 +1505,9 @@ export default function RetroPCPortfolio() {
                                   >
                                     <AboutPillarIcon id={tool.id} />
                                   </div>
-                                  <div>
-                                    <p className="text-[11px] font-bold text-[#ffffff]">
-                                      {tool.name}
-                                    </p>
-                                    <p className="text-[10px] text-[#f4f4f5]/60">
-                                      {tool.role}
-                                    </p>
-                                  </div>
+                                  <p className="text-[11px] font-bold text-[#ffffff]">
+                                    {tool.name}
+                                  </p>
                                 </div>
                               ))}
                             </div>
