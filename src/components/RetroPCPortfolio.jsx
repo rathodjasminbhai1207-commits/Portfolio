@@ -2617,47 +2617,84 @@ export default function RetroPCPortfolio() {
               className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-150"
             />
 
-            {/* 6) Photorealistic Open CPU CD-ROM Tray Sprite aligned to exact Drive #2 door */}
+            {/* 6) Recessed Drive #2 Dark Bay Cavity + Photorealistic Sliding CD-ROM Tray */}
             <div
-              ref={cdTrayRef}
-              onClick={() => {
-                if (cdStage === "tray_open") insertCdIntoTray(false);
-              }}
               style={{
-                left: "74.702%",
-                top: "41.270%",
-                width: "12.946%",
-                height: "8.466%",
-                transform:
-                  cdStage === "tray_open" || cdStage === "placing"
-                    ? "translate3d(0, 0, 0)"
-                    : "translate3d(10%, -22%, 0)",
-                opacity: cdStage === "tray_open" || cdStage === "placing" || cdStage === "inserting" ? 1 : 0,
+                left: "75.372%",
+                top: "41.402%",
+                width: "8.780%",
+                height: "1.852%",
+                background:
+                  "linear-gradient(180deg, rgba(10, 8, 6, 0.98) 0%, rgba(22, 18, 14, 0.94) 100%)",
+                boxShadow: "inset 0 2px 4px rgba(0, 0, 0, 0.85)",
+                opacity:
+                  cdStage === "tray_open" || cdStage === "placing" || cdStage === "inserting"
+                    ? 1
+                    : 0,
                 transition:
-                  "transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease-out",
-                filter: nightLamp ? "brightness(0.68) contrast(1.06)" : "none"
+                  cdStage === "tray_open"
+                    ? "opacity 180ms ease-out"
+                    : "opacity 220ms ease-in 180ms"
               }}
-              className={`group absolute ${
-                cdStage === "tray_open" ? "pointer-events-auto cursor-pointer" : "pointer-events-none"
-              }`}
+              className="pointer-events-none absolute"
+            />
+
+            <div
+              style={{
+                left: "74.851%",
+                top: "41.402%",
+                width: "9.821%",
+                height: "5.688%"
+              }}
+              className="group pointer-events-none absolute"
             >
-              <img
-                src="/retro-pc/cd-tray-sprite.png"
-                alt=""
-                className="h-full w-full max-w-none select-none"
-              />
-              {cdStage === "inserting" && (
-                <img
-                  src="/retro-pc/cd-desk-sprite.png"
-                  alt=""
-                  style={{
-                    left: "21%",
-                    top: "14%",
-                    width: "66%"
+              <div className="relative h-full w-full overflow-hidden">
+                <div
+                  ref={cdTrayRef}
+                  onClick={() => {
+                    if (cdStage === "tray_open") insertCdIntoTray(false);
                   }}
-                  className="pointer-events-none absolute max-w-none select-none"
-                />
-              )}
+                  style={{
+                    transform:
+                      cdStage === "tray_open" || cdStage === "placing"
+                        ? "translate3d(0, 0, 0)"
+                        : "translate3d(0, -104%, 0)",
+                    opacity:
+                      cdStage === "tray_open" || cdStage === "placing" || cdStage === "inserting"
+                        ? 1
+                        : 0,
+                    transition:
+                      cdStage === "tray_open" || cdStage === "placing"
+                        ? "transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease-out"
+                        : "transform 400ms cubic-bezier(0.4, 0, 0.2, 1), opacity 140ms ease-in 260ms",
+                    filter: nightLamp ? "brightness(0.68) contrast(1.06)" : "none"
+                  }}
+                  className={`relative h-full w-full ${
+                    cdStage === "tray_open"
+                      ? "pointer-events-auto cursor-pointer"
+                      : "pointer-events-none"
+                  }`}
+                >
+                  <img
+                    src="/retro-pc/cd-tray-sprite.png"
+                    alt=""
+                    className="h-full w-full max-w-none select-none"
+                  />
+                  {cdStage === "inserting" && (
+                    <img
+                      src="/retro-pc/cd-desk-sprite.png"
+                      alt=""
+                      style={{
+                        left: "13.5%",
+                        top: "4%",
+                        width: "73%",
+                        height: "44%"
+                      }}
+                      className="pointer-events-none absolute max-w-none select-none"
+                    />
+                  )}
+                </div>
+              </div>
               {cdStage === "tray_open" && (
                 <span className="pointer-events-none absolute top-[12%] right-[104%] rounded-[2px] border border-[#f4f4f5]/60 bg-[#070709]/92 px-1.5 py-[1px] font-chivo text-[9px] font-medium whitespace-nowrap text-[#f4f4f5] opacity-0 shadow-[0_2px_6px_rgba(0,0,0,0.8)] transition-opacity duration-150 group-hover:opacity-100">
                   Place CD here
@@ -2710,10 +2747,10 @@ export default function RetroPCPortfolio() {
                   }
                 }}
                 style={{
-                  left: cdStage === "placing" ? "77.3%" : "83.036%",
-                  top: cdStage === "placing" ? "42.7%" : "82.011%",
-                  width: cdStage === "placing" ? "8.5%" : "12.798%",
-                  height: cdStage === "placing" ? "4.6%" : "7.672%",
+                  left: cdStage === "placing" ? "76.18%" : "83.036%",
+                  top: cdStage === "placing" ? "41.63%" : "82.011%",
+                  width: cdStage === "placing" ? "7.17%" : "12.798%",
+                  height: cdStage === "placing" ? "2.50%" : "7.672%",
                   transform: cdDrag.active
                     ? `translate3d(${cdDrag.dx}px, ${cdDrag.dy}px, 0) scale(1.04)`
                     : cdStage === "tray_open"
