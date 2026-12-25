@@ -850,7 +850,6 @@ export default function RetroPCPortfolio() {
   const [windowMaximized, setWindowMaximized] = useState(false);
   const [selectedWork, setSelectedWork] = useState(null);
   const [selectedJournal, setSelectedJournal] = useState(null);
-  const [activeColorPhoto, setActiveColorPhoto] = useState(null);
   const [processIdx, setProcessIdx] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
   const [clockText, setClockText] = useState("00:00");
@@ -1010,7 +1009,6 @@ export default function RetroPCPortfolio() {
     setActivePage(null);
     setSelectedWork(null);
     setSelectedJournal(null);
-    setActiveColorPhoto(null);
     setPoweredOn(true);
     setBooting(true);
     setWarmAnimKey((n) => n + 1);
@@ -1044,14 +1042,8 @@ export default function RetroPCPortfolio() {
     setHoveredTaskKey(null);
     setSelectedWork(null);
     setSelectedJournal(null);
-    setActiveColorPhoto(null);
     setWindowMaximized(false);
     setActivePage(pageId);
-  };
-
-  const toggleColorPhoto = (photoKey) => {
-    playSynthBeep(soundOn, "open");
-    setActiveColorPhoto((prev) => (prev === photoKey ? null : photoKey));
   };
 
   const pageLabel = useMemo(
@@ -1444,22 +1436,13 @@ export default function RetroPCPortfolio() {
                               </p>
                             </div>
                             <div className="border border-[#f4f4f5]/35 bg-[#f4f4f5]/5 p-2.5 md:col-span-5">
-                              <button
-                                type="button"
-                                onClick={() => toggleColorPhoto("about-portrait")}
-                                aria-label="Toggle portrait color"
-                                className="block w-full cursor-none touch-manipulation overflow-hidden border border-[#f4f4f5]/25 bg-[#070709]"
-                              >
+                              <div className="overflow-hidden border border-[#f4f4f5]/25 bg-[#070709]">
                                 <img
                                   src="/about-jasmin.jpg"
                                   alt="Jasmin Rathod — UI/UX Designer"
-                                  className={`aspect-[4/5] w-full object-cover object-top transition-all duration-300 hover:scale-[1.02] ${
-                                    activeColorPhoto === "about-portrait"
-                                      ? "grayscale-0 contrast-100"
-                                      : "grayscale contrast-115"
-                                  }`}
+                                  className="aspect-[4/5] w-full object-cover object-top grayscale contrast-115 transition-all duration-300 hover:scale-[1.02] hover:grayscale-0 hover:contrast-100"
                                 />
-                              </button>
+                              </div>
                               <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] text-[#f4f4f5]/80">
                                 <span className="font-bold text-[#ffffff]">Jasmin Rathod</span>
                                 <span>1+ Yr · KOKO STUDIO</span>
@@ -1588,32 +1571,20 @@ export default function RetroPCPortfolio() {
                             <div className="animate-memory-scroll">
                               {[0, 1].map((dupIdx) => (
                                 <div key={dupIdx} className="flex shrink-0 gap-3 pr-3">
-                                  {MEMORY_IMAGES.map((src, idx) => {
-                                    const isColored = activeColorPhoto === src;
-                                    return (
-                                      <button
-                                        key={`${dupIdx}-${idx}`}
-                                        type="button"
-                                        onClick={() => toggleColorPhoto(src)}
-                                        aria-label={`Toggle color for memory ${idx + 1}`}
-                                        style={{ boxShadow: "2px 2px 0 #52525b" }}
-                                        className={`h-[148px] w-[138px] shrink-0 cursor-none touch-manipulation overflow-hidden rounded-none border bg-[#070709] p-1 transition-colors duration-200 sm:h-[172px] sm:w-[168px] ${
-                                          isColored ? "border-[#ffffff]" : "border-[#f4f4f5]/40"
-                                        }`}
-                                      >
-                                        <img
-                                          src={src}
-                                          alt=""
-                                          loading="lazy"
-                                          className={`h-full w-full object-cover object-center transition-all duration-300 ${
-                                            isColored
-                                              ? "grayscale-0 contrast-100"
-                                              : "grayscale contrast-115"
-                                          }`}
-                                        />
-                                      </button>
-                                    );
-                                  })}
+                                  {MEMORY_IMAGES.map((src, idx) => (
+                                    <div
+                                      key={`${dupIdx}-${idx}`}
+                                      style={{ boxShadow: "2px 2px 0 #52525b" }}
+                                      className="group h-[148px] w-[138px] shrink-0 overflow-hidden rounded-none border border-[#f4f4f5]/40 bg-[#070709] p-1 transition-colors duration-200 hover:border-[#ffffff] sm:h-[172px] sm:w-[168px]"
+                                    >
+                                      <img
+                                        src={src}
+                                        alt=""
+                                        loading="lazy"
+                                        className="h-full w-full object-cover object-center grayscale contrast-115 transition-all duration-300 group-hover:scale-[1.03] group-hover:grayscale-0 group-hover:contrast-100"
+                                      />
+                                    </div>
+                                  ))}
                                 </div>
                               ))}
                             </div>
