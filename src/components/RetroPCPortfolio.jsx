@@ -1271,9 +1271,10 @@ export default function RetroPCPortfolio() {
                             setWindowMaximized((v) => !v);
                           }}
                           style={{
+                            borderRadius: 0,
                             boxShadow: "inset 1px 1px 0 #ffffff, 2px 2px 0 rgba(0, 0, 0, 0.55)"
                           }}
-                          className="flex h-7 w-7 touch-manipulation cursor-none items-center justify-center rounded-none border border-[#e4e4e7] bg-[#141418] text-[#f4f4f5] transition-transform duration-75 hover:bg-[#27272a] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none sm:h-[26px] sm:w-[26px]"
+                          className="flex h-7 w-7 touch-manipulation cursor-none items-center justify-center rounded-none border border-[#e4e4e7] bg-[#141418] text-[#f4f4f5] outline-none transition-transform duration-75 hover:bg-[#27272a] focus:outline-none active:translate-x-[1px] active:translate-y-[1px] active:shadow-none sm:h-[26px] sm:w-[26px]"
                         >
                           {windowMaximized ? (
                             <svg
@@ -1310,9 +1311,10 @@ export default function RetroPCPortfolio() {
                             setActivePage(null);
                           }}
                           style={{
+                            borderRadius: 0,
                             boxShadow: "inset 1px 1px 0 #ffffff, 2px 2px 0 rgba(0, 0, 0, 0.55)"
                           }}
-                          className="flex h-7 w-7 touch-manipulation cursor-none items-center justify-center rounded-none border border-[#e4e4e7] bg-[#141418] text-[#f4f4f5] transition-transform duration-75 hover:bg-[#27272a] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none sm:h-[26px] sm:w-[26px]"
+                          className="flex h-7 w-7 touch-manipulation cursor-none items-center justify-center rounded-none border border-[#e4e4e7] bg-[#141418] text-[#f4f4f5] outline-none transition-transform duration-75 hover:bg-[#27272a] focus:outline-none active:translate-x-[1px] active:translate-y-[1px] active:shadow-none sm:h-[26px] sm:w-[26px]"
                         >
                           <svg
                             viewBox="0 0 12 12"
