@@ -324,6 +324,26 @@ body {
   animation-play-state: paused;
 }
 
+@keyframes memory-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-memory-scroll {
+  display: flex;
+  width: max-content;
+  animation: memory-scroll 38s linear infinite;
+}
+
+.animate-memory-scroll:hover {
+  animation-play-state: paused;
+}
+
 .ed-cursor {
   width: 18px;
   height: 18px;
