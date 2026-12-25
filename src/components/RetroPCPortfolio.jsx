@@ -346,12 +346,11 @@ const EXPERIENCE_ROWS = [
 ];
 
 const MEMORY_IMAGES = [
-  "/about-jasmin.jpg",
-  "/about-jasmin.jpg",
-  "/about-jasmin.jpg",
-  "/about-jasmin.jpg",
-  "/about-jasmin.jpg",
-  "/about-jasmin.jpg"
+  "/memories/mem-1.jpg",
+  "/memories/mem-2.jpg",
+  "/memories/mem-3.jpg",
+  "/memories/mem-4.jpg",
+  "/memories/mem-5.jpg"
 ];
 
 const DAILY_TOOLS = [
@@ -1576,13 +1575,13 @@ export default function RetroPCPortfolio() {
                                     <div
                                       key={`${dupIdx}-${idx}`}
                                       style={{ boxShadow: "2px 2px 0 #52525b" }}
-                                      className="h-[150px] w-[120px] shrink-0 overflow-hidden rounded-none border border-[#f4f4f5]/40 bg-[#070709] p-1 sm:h-[180px] sm:w-[144px]"
+                                      className="h-[148px] w-[138px] shrink-0 overflow-hidden rounded-none border border-[#f4f4f5]/40 bg-[#070709] p-1 sm:h-[172px] sm:w-[168px]"
                                     >
                                       <img
                                         src={src}
                                         alt=""
                                         loading="lazy"
-                                        className="h-full w-full object-cover object-top grayscale contrast-115"
+                                        className="h-full w-full object-cover object-center grayscale contrast-115"
                                       />
                                     </div>
                                   ))}
