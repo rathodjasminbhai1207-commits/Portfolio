@@ -1115,22 +1115,105 @@ export default function RetroPCPortfolio() {
   const cdTimersRef = useRef([]);
   const cdDragStartRef = useRef(null);
 
-  const [cursor, setCursor] = useState({ x: -100, y: -100, visible: false, pointer: false });
+  const cursorElRef = useRef(null);
+  const cursorTargetRef = useRef({ x: -100, y: -100 });
+  const cursorPosRef = useRef({ x: -100, y: -100 });
+  const cursorVisibleRef = useRef(false);
+  const cursorPointerRef = useRef(false);
+  const [cursorVisible, setCursorVisible] = useState(false);
+  const [cursorPointer, setCursorPointer] = useState(false);
 
-  // Track single unified custom arrow cursor across the entire viewport
+  // Track single unified custom arrow cursor smoothly via RAF (zero React re-renders per mouse move)
   useEffect(() => {
-    const onMove = (e) => {
-      if (e.pointerType === "touch") {
-        setCursor((c) => (c.visible ? { ...c, visible: false } : c));
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const applyTransform = () => {
+      const el = cursorElRef.current;
+      if (!el) return;
+      const offsetX = cursorPointerRef.current ? -8 : 0;
+      const { x, y } = cursorPosRef.current;
+      el.style.transform = `translate3d(${(x + offsetX).toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+    };
+
+    const tick = (now) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
+      if (cursorVisibleRef.current) {
+        const target = cursorTargetRef.current;
+        const pos = cursorPosRef.current;
+        const dx = target.x - pos.x;
+        const dy = target.y - pos.y;
+        const alpha = 1 - Math.exp(-34 * dt);
+
+        if (Math.abs(dx) < 0.08 && Math.abs(dy) < 0.08) {
+          pos.x = target.x;
+          pos.y = target.y;
+          applyTransform();
+          rafId = 0;
+          return;
+        }
+
+        pos.x += dx * alpha;
+        pos.y += dy * alpha;
+        applyTransform();
+        rafId = window.requestAnimationFrame(tick);
         return;
       }
-      const hit = e.target?.closest?.('button, a, input, textarea, select, [role="button"], label');
+
+      rafId = 0;
+    };
+
+    const startLoop = () => {
+      if (!rafId) {
+        lastTime = performance.now();
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const onMove = (e) => {
+      if (e.pointerType === "touch") {
+        if (cursorVisibleRef.current) {
+          cursorVisibleRef.current = false;
+          setCursorVisible(false);
+        }
+        return;
+      }
+      const hit = e.target?.closest?.(
+        'button, a, input, textarea, select, [role="button"], label, .cursor-pointer'
+      );
       const interactive = !!hit && !hit.disabled;
-      setCursor({ x: e.clientX, y: e.clientY, visible: true, pointer: interactive });
+
+      cursorTargetRef.current.x = e.clientX;
+      cursorTargetRef.current.y = e.clientY;
+
+      if (!cursorVisibleRef.current) {
+        cursorPosRef.current.x = e.clientX;
+        cursorPosRef.current.y = e.clientY;
+        cursorVisibleRef.current = true;
+        setCursorVisible(true);
+      }
+      if (cursorPointerRef.current !== interactive) {
+        cursorPointerRef.current = interactive;
+        setCursorPointer(interactive);
+      }
+
+      applyTransform();
+      startLoop();
     };
+
     const onLeave = () => {
-      setCursor((c) => (c.visible ? { ...c, visible: false } : c));
+      if (cursorVisibleRef.current) {
+        cursorVisibleRef.current = false;
+        setCursorVisible(false);
+      }
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
     };
+
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("mouseleave", onLeave);
     window.addEventListener("blur", onLeave);
@@ -1138,6 +1221,7 @@ export default function RetroPCPortfolio() {
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("mouseleave", onLeave);
       window.removeEventListener("blur", onLeave);
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);
 
@@ -2826,19 +2910,18 @@ export default function RetroPCPortfolio() {
       )}
 
       {/* Single Unified Beveled Pixel Amber Cursor (Arrow + Clickable Hand, No Back Glow) */}
-      {cursor.visible && (
-        <div
-          aria-hidden="true"
-          style={{
-            transform: cursor.pointer
-              ? `translate3d(${cursor.x - 8}px, ${cursor.y}px, 0)`
-              : `translate3d(${cursor.x}px, ${cursor.y}px, 0)`
-          }}
-          className="pointer-events-none fixed top-0 left-0 z-[50]"
-        >
-          <PixelPointerSvg pointer={cursor.pointer} />
-        </div>
-      )}
+      <div
+        ref={cursorElRef}
+        aria-hidden="true"
+        style={{
+          transform: `translate3d(${(cursorPosRef.current.x + (cursorPointer ? -8 : 0)).toFixed(2)}px, ${cursorPosRef.current.y.toFixed(2)}px, 0)`,
+          opacity: cursorVisible ? 1 : 0,
+          willChange: "transform"
+        }}
+        className="pointer-events-none fixed top-0 left-0 z-[50] transition-opacity duration-100"
+      >
+        <PixelPointerSvg pointer={cursorPointer} />
+      </div>
 
       {/* BOTTOM-LEFT PIXEL CAMERA ZOOM CONTROLS (Room <-> Close-up) */}
       {geom.showRoom && (
