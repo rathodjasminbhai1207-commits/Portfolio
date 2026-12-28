@@ -818,11 +818,10 @@ function computeRoomGeom(mode = "room") {
   const showRoom = vw >= 640 && vh >= 480;
 
   if (!showRoom) {
-    const padX = 8;
-    const padTop = 8;
-    const barBottom = 46;
+    const padX = 12;
+    const padY = 14;
     const sw = Math.max(240, vw - padX * 2);
-    const sh = Math.max(240, vh - padTop - barBottom);
+    const sh = Math.max(240, vh - padY * 2);
     return {
       showRoom: false,
       iw: vw,
@@ -830,11 +829,8 @@ function computeRoomGeom(mode = "room") {
       k: 1,
       ix: 0,
       iy: 0,
-      padX,
-      padTop,
-      barBottom,
       x: padX,
-      y: padTop,
+      y: padY,
       w: sw,
       h: sh,
       scale: Math.min(1, sw / 800)
@@ -1371,21 +1367,21 @@ export default function RetroPCPortfolio() {
       className={`crt-env crt-custom-cursor relative h-[100dvh] w-screen overflow-hidden bg-[#121215] select-none ${viewMode === "room" ? "crt-view-room" : "crt-view-close"
         }`}
     >
-      {/* MOBILE BLURRED RETRO ROOM BACKDROP BEHIND ROUNDED CRT */}
+      {/* MOBILE BLURRED DESKTOP ROOM BACKGROUND BEHIND CURVED CRT SCREEN */}
       {!geom.showRoom && (
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0c0b0a]">
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#141210]">
           <img
             src="/retro-pc/room-old-day.png"
             alt=""
-            className="absolute inset-0 h-full w-full scale-110 object-cover blur-[14px] brightness-[0.52] saturate-[0.95]"
+            className="absolute inset-0 h-full w-full scale-105 object-cover object-center blur-[7px] brightness-[0.8] saturate-[0.98]"
           />
           <img
             src="/retro-pc/room-old-night.png"
             alt=""
             style={{ opacity: nightLamp ? 1 : 0 }}
-            className="absolute inset-0 h-full w-full scale-110 object-cover blur-[14px] brightness-[0.48] saturate-[0.95] transition-opacity duration-700"
+            className="absolute inset-0 h-full w-full scale-105 object-cover object-center blur-[7px] brightness-[0.76] saturate-[0.98] transition-opacity duration-700"
           />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.12)_0%,rgba(0,0,0,0.62)_100%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.06)_0%,rgba(0,0,0,0.34)_100%)]" />
         </div>
       )}
 
@@ -1399,7 +1395,7 @@ export default function RetroPCPortfolio() {
           height: `${geom.h}px`,
           clipPath: geom.showRoom
             ? "inset(2px round 36px)"
-            : "inset(0px round 24px)"
+            : "inset(0px round 28px)"
         }}
         className={`fixed z-10 overflow-hidden bg-[#070709] text-[#f4f4f5] transition-all duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)] ${poweredOn ? "crt-warm-enter" : ""
           }`}
@@ -1457,7 +1453,7 @@ export default function RetroPCPortfolio() {
                   className={
                     geom.showRoom
                       ? "relative block h-full p-0"
-                      : "flex min-h-full flex-col justify-between px-3.5 py-4 sm:px-5 sm:py-5"
+                      : "flex min-h-full flex-col justify-between px-4 py-4 sm:px-5 sm:py-5"
                   }
                 >
                   {/* Left 2x3 Pixel Icons Grid (3x2 portrait / 6x1 landscape on mobile) */}
@@ -2188,7 +2184,7 @@ export default function RetroPCPortfolio() {
               <footer
                 className={`relative z-20 flex shrink-0 items-center justify-between border-t border-[#f4f4f5]/35 bg-[#070709]/92 ${geom.showRoom
                   ? "gap-4 px-[64px] pr-[80px] pt-[12px] pb-[18px]"
-                  : "gap-2 px-3 py-2 sm:px-4"
+                  : "gap-2 px-4 pt-2 pb-3 sm:px-5"
                   }`}
               >
                 {/* Left: 5 Square Mechanical Keys + Vertical Rule + Now Status */}
@@ -2307,7 +2303,7 @@ export default function RetroPCPortfolio() {
           top: `${geom.y}px`,
           width: `${geom.w}px`,
           height: `${geom.h}px`,
-          clipPath: geom.showRoom ? "inset(2px round 36px)" : "inset(0px round 24px)"
+          clipPath: geom.showRoom ? "inset(2px round 36px)" : "inset(0px round 28px)"
         }}
         className="pointer-events-none fixed z-20 overflow-hidden transition-all duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)]"
       >
@@ -2820,86 +2816,17 @@ export default function RetroPCPortfolio() {
           )}
         </div>
       ) : (
-        /* Curved Dark CRT Screen Frame Only (No White Bezel) + Bottom Controls over Blurred Room */
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-30">
-          {/* Subtle dark glass rim & depth shadow following only the curved CRT screen */}
-          <div
-            style={{
-              left: `${geom.x}px`,
-              top: `${geom.y}px`,
-              width: `${geom.w}px`,
-              height: `${geom.h}px`
-            }}
-            className="pointer-events-none fixed rounded-[24px] shadow-[0_18px_50px_rgba(0,0,0,0.88),inset_0_0_22px_rgba(0,0,0,0.92)] ring-1 ring-white/15"
-          />
-
-          {/* Clean Dark Control Bar Below Curved Screen (Zero Overlap) */}
-          <div
-            style={{
-              left: `${geom.padX ?? 8}px`,
-              right: `${geom.padX ?? 8}px`,
-              bottom: "6px",
-              height: `${(geom.barBottom ?? 46) - 10}px`
-            }}
-            className="pointer-events-none fixed flex items-center justify-between rounded-full border border-white/15 bg-[#09090b]/78 px-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.6)] backdrop-blur-md min-[380px]:px-4"
-          >
-            <span className="hidden font-chivo text-[10px] font-bold tracking-[0.16em] text-[#a1a1aa] uppercase min-[350px]:inline">
-              JAZZ CRT-98
-            </span>
-            <div className="pointer-events-auto ml-auto flex items-center gap-2.5 min-[380px]:gap-3">
-              <button
-                type="button"
-                onClick={toggleLamp}
-                aria-pressed={nightLamp}
-                aria-label={nightLamp ? "Lamp ON - Click to turn OFF" : "Lamp OFF - Click to turn ON"}
-                title={nightLamp ? "Day Room" : "Night Lamp"}
-                className="flex h-6 touch-manipulation cursor-pointer items-center rounded-full border border-white/20 bg-white/10 px-2.5 text-[10px] font-semibold tracking-wide text-[#f4f4f5] transition-colors hover:bg-white/20 active:translate-y-[0.5px]"
-              >
-                {nightLamp ? "NIGHT" : "DAY"}
-              </button>
-              <button
-                type="button"
-                onClick={triggerReboot}
-                aria-label="Reboot BIOS"
-                title="Reboot BIOS"
-                className="flex h-6 touch-manipulation cursor-pointer items-center rounded-[4px] border border-white/20 bg-white/10 px-2 text-[10px] font-semibold tracking-wide text-[#f4f4f5] transition-colors hover:bg-white/20 active:translate-y-[0.5px]"
-              >
-                RST
-              </button>
-              <span
-                aria-hidden="true"
-                className="h-2 w-2 rounded-full transition-all"
-                style={{
-                  background: poweredOn ? "rgb(93, 255, 155)" : "rgba(93, 255, 155, 0.2)",
-                  boxShadow: poweredOn ? "0 0 8px rgb(93, 255, 155)" : "0 0 1px rgba(0,0,0,0.5)"
-                }}
-              />
-              <button
-                type="button"
-                onClick={togglePower}
-                aria-label="Screen power"
-                title="Power"
-                className="flex h-6 w-6 touch-manipulation cursor-pointer items-center justify-center rounded-full border border-white/25 bg-[#18181b] text-[#f4f4f5] shadow-[0_1px_3px_rgba(0,0,0,0.6)] transition-colors hover:bg-[#27272a] active:translate-y-[0.5px]"
-              >
-                <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true">
-                  <path
-                    d="M8 2v4.8"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M4.8 4.4A5 5 0 1 0 11.2 4.4"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
+        /* Curved CRT Screen Rim & Tube Depth Only (No Bezel Border or Bottom Bar) */
+        <div
+          aria-hidden="true"
+          style={{
+            left: `${geom.x}px`,
+            top: `${geom.y}px`,
+            width: `${geom.w}px`,
+            height: `${geom.h}px`
+          }}
+          className="pointer-events-none fixed z-30 rounded-[28px] shadow-[0_22px_55px_rgba(0,0,0,0.85),inset_0_0_32px_rgba(0,0,0,0.94)] ring-1 ring-white/10"
+        />
       )}
 
       {/* Single Unified Beveled Pixel Amber Cursor (Arrow + Clickable Hand, No Back Glow) */}
