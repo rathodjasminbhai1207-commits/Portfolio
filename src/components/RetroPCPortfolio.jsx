@@ -2804,22 +2804,33 @@ export default function RetroPCPortfolio() {
               </div>
             </div>
 
-            {/* Slow Floating Prompt Locked Directly Above CPU CD-ROM Drive #2 / Tray (Same Style as Lamp) */}
+            {/* Slow Floating Prompt + Small Pointer Arrow Locked Directly Above CPU Eject Button */}
             {(cdStage === "desk" || cdStage === "tray_open" || cdStage === "inserted") && (
-              <span
+              <div
                 aria-hidden="true"
                 style={{
-                  left: "80.06%",
-                  top: "40.2%"
+                  left: "83.18%",
+                  top: "43.1%"
                 }}
-                className="click-hint-bob pointer-events-none absolute rounded-[2px] border border-[#ffb648]/75 bg-[#020b14]/92 px-1.5 py-[1px] font-chivo text-[9px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#ffb648]"
+                className="click-hint-bob pointer-events-none absolute z-20 flex flex-col items-center gap-[1px]"
               >
-                {cdStage === "tray_open"
-                  ? "Place CD"
-                  : cdStage === "inserted"
-                    ? "Eject CD"
-                    : "Open Tray"}
-              </span>
+                <span className="rounded-[2px] border border-[#ffb648]/75 bg-[#020b14]/92 px-1.5 py-[1px] font-chivo text-[9px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#ffb648]">
+                  {cdStage === "tray_open"
+                    ? "Close Tray"
+                    : cdStage === "inserted"
+                      ? "Eject CD"
+                      : "Open Tray"}
+                </span>
+                <svg
+                  viewBox="0 0 10 6"
+                  width="8"
+                  height="5"
+                  aria-hidden="true"
+                  className="text-[#ffb648] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+                >
+                  <path d="M1 1 L5 5 L9 1 Z" fill="currentColor" />
+                </svg>
+              </div>
             )}
 
             {/* 7) CPU CD-ROM Drive #2 Eject Button (exact physical button at bottom-right of Drive #2) */}
