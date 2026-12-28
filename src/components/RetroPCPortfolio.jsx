@@ -2753,8 +2753,7 @@ export default function RetroPCPortfolio() {
                     transition:
                       cdStage === "tray_open" || cdStage === "placing"
                         ? "transform 680ms cubic-bezier(0.22, 0.85, 0.28, 1), opacity 90ms ease-out"
-                        : "transform 620ms cubic-bezier(0.32, 0.72, 0.25, 1), opacity 110ms ease-in 510ms",
-                    filter: nightLamp ? "brightness(0.68) contrast(1.06)" : "none"
+                        : "transform 620ms cubic-bezier(0.32, 0.72, 0.25, 1), opacity 110ms ease-in 510ms"
                   }}
                   className={`relative h-full w-full ${cdStage === "tray_open"
                     ? "pointer-events-auto cursor-pointer"
@@ -2764,20 +2763,42 @@ export default function RetroPCPortfolio() {
                   <img
                     src="/retro-pc/cd-tray-sprite.png"
                     alt=""
-                    className="h-full w-full max-w-none select-none"
+                    style={{ opacity: nightLamp ? 0 : 1 }}
+                    className="h-full w-full max-w-none select-none transition-opacity duration-700 ease-in-out"
+                  />
+                  <img
+                    src="/retro-pc/cd-tray-sprite-night.png"
+                    alt=""
+                    style={{ opacity: nightLamp ? 1 : 0 }}
+                    className="pointer-events-none absolute inset-0 h-full w-full max-w-none select-none transition-opacity duration-700 ease-in-out"
                   />
                   {cdStage === "inserting" && (
-                    <img
-                      src="/retro-pc/cd-desk-sprite.png"
-                      alt=""
-                      style={{
-                        left: "16.67%",
-                        top: "6.67%",
-                        width: "66.67%",
-                        height: "33.33%"
-                      }}
-                      className="pointer-events-none absolute max-w-none select-none"
-                    />
+                    <>
+                      <img
+                        src="/retro-pc/cd-desk-sprite.png"
+                        alt=""
+                        style={{
+                          left: "16.67%",
+                          top: "6.67%",
+                          width: "66.67%",
+                          height: "33.33%",
+                          opacity: nightLamp ? 0 : 1
+                        }}
+                        className="pointer-events-none absolute max-w-none select-none transition-opacity duration-700 ease-in-out"
+                      />
+                      <img
+                        src="/retro-pc/cd-desk-sprite-night.png"
+                        alt=""
+                        style={{
+                          left: "16.67%",
+                          top: "6.67%",
+                          width: "66.67%",
+                          height: "33.33%",
+                          opacity: nightLamp ? 1 : 0
+                        }}
+                        className="pointer-events-none absolute max-w-none select-none transition-opacity duration-700 ease-in-out"
+                      />
+                    </>
                   )}
                 </div>
               </div>
@@ -2844,8 +2865,7 @@ export default function RetroPCPortfolio() {
                       : "translate3d(0, 0, 0)",
                   transition: cdDrag.active
                     ? "none"
-                    : "left 500ms cubic-bezier(0.22, 1, 0.36, 1), top 500ms cubic-bezier(0.22, 1, 0.36, 1), width 500ms cubic-bezier(0.22, 1, 0.36, 1), height 500ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms ease-out",
-                  filter: nightLamp ? "brightness(0.66) contrast(1.06)" : "none"
+                    : "left 500ms cubic-bezier(0.22, 1, 0.36, 1), top 500ms cubic-bezier(0.22, 1, 0.36, 1), width 500ms cubic-bezier(0.22, 1, 0.36, 1), height 500ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms ease-out"
                 }}
                 className="group pointer-events-auto absolute z-20 cursor-pointer touch-none select-none focus-visible:outline-2 focus-visible:outline-[#f4f4f5]"
               >
@@ -2853,7 +2873,15 @@ export default function RetroPCPortfolio() {
                   src="/retro-pc/cd-desk-sprite.png"
                   alt="JAZZ-OS Portfolio CD"
                   draggable={false}
-                  className="h-full w-full max-w-none select-none"
+                  style={{ opacity: nightLamp ? 0 : 1 }}
+                  className="h-full w-full max-w-none select-none transition-opacity duration-700 ease-in-out"
+                />
+                <img
+                  src="/retro-pc/cd-desk-sprite-night.png"
+                  alt=""
+                  draggable={false}
+                  style={{ opacity: nightLamp ? 1 : 0 }}
+                  className="pointer-events-none absolute inset-0 h-full w-full max-w-none select-none transition-opacity duration-700 ease-in-out"
                 />
                 <span className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 rounded-[2px] border border-[#f4f4f5]/60 bg-[#070709]/92 px-1.5 py-[1px] font-chivo text-[9px] font-medium whitespace-nowrap text-[#f4f4f5] opacity-0 shadow-[0_2px_6px_rgba(0,0,0,0.8)] transition-opacity duration-150 group-hover:opacity-100">
                   {cdStage === "tray_open" ? "Click / Drag to Tray" : "Open CPU CD Tray First"}
