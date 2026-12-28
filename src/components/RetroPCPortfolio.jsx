@@ -818,10 +818,15 @@ function computeRoomGeom(mode = "room") {
   const showRoom = vw >= 640 && vh >= 480;
 
   if (!showRoom) {
-    const padX = 12;
-    const padY = 14;
-    const sw = Math.max(240, vw - padX * 2);
-    const sh = Math.max(240, vh - padY * 2);
+    const isPortrait = vw <= vh;
+    const sw = isPortrait
+      ? Math.max(280, Math.min(vw - 28, 460))
+      : Math.max(300, Math.min(vw - 32, Math.round((vh - 24) * 1.48)));
+    const sh = isPortrait
+      ? Math.max(430, Math.min(vh - 96, Math.round(sw * 1.52)))
+      : Math.max(260, vh - 24);
+    const padX = Math.round((vw - sw) / 2);
+    const padY = Math.round((vh - sh) / 2);
     return {
       showRoom: false,
       iw: vw,
@@ -1520,15 +1525,15 @@ export default function RetroPCPortfolio() {
                   <div
                     className={
                       geom.showRoom
-                        ? "absolute right-[84px] bottom-[68px] flex w-[860px] flex-col items-end gap-[20px]"
-                        : "mt-3 mb-1 flex flex-col gap-2"
+                        ? "absolute right-[76px] bottom-[68px] flex w-[880px] flex-col items-end gap-[16px]"
+                        : "mt-3 mb-1 flex flex-col gap-1.5"
                     }
                   >
                     <p
                       className={
                         geom.showRoom
-                          ? "min-h-[88px] w-[390px] text-[18px] leading-[1.28] text-[#f4f4f5]"
-                          : "min-h-[52px] max-w-[420px] text-[13.5px] leading-[1.35] text-[#f4f4f5]"
+                          ? "min-h-[76px] w-[390px] text-[15px] leading-[1.32] text-[#f4f4f5]/90"
+                          : "min-h-[42px] max-w-[420px] text-[11.5px] leading-[1.35] text-[#f4f4f5]/90"
                       }
                     >
                       <span>{STATIC_HERO_BIO} </span>
@@ -1538,8 +1543,8 @@ export default function RetroPCPortfolio() {
                     <h1
                       className={
                         geom.showRoom
-                          ? "crt-hero-glow whitespace-nowrap font-jersey text-[132px] leading-[0.78] font-normal tracking-normal text-[#f4f4f5]"
-                          : "crt-hero-glow whitespace-nowrap font-jersey text-[clamp(2rem,10.5vw,3.5rem)] leading-[0.82] font-normal tracking-normal text-[#f4f4f5]"
+                          ? "crt-hero-glow whitespace-nowrap font-jersey text-[148px] leading-[0.78] font-normal tracking-normal text-[#f4f4f5]"
+                          : "crt-hero-glow whitespace-nowrap font-jersey text-[clamp(2.5rem,14vw,4.25rem)] leading-[0.82] font-normal tracking-normal text-[#f4f4f5]"
                       }
                     >
                       Hey, I'am Jazz
