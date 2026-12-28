@@ -2804,23 +2804,16 @@ export default function RetroPCPortfolio() {
               </div>
             </div>
 
-            {/* Slow Floating Prompt + Small Pointer Arrow Locked Directly Above CPU Eject Button */}
+            {/* Slow Floating Prompt + Small Upward Arrow Below CPU Eject Button (stays clear of open tray) */}
             {(cdStage === "desk" || cdStage === "tray_open" || cdStage === "inserted") && (
               <div
                 aria-hidden="true"
                 style={{
                   left: "83.18%",
-                  top: "43.1%"
+                  top: "46.1%"
                 }}
-                className="click-hint-bob pointer-events-none absolute z-20 flex flex-col items-center gap-[1px]"
+                className="click-hint-bob-below pointer-events-none absolute z-20 flex flex-col items-center gap-[1px]"
               >
-                <span className="rounded-[2px] border border-[#ffb648]/75 bg-[#020b14]/92 px-1.5 py-[1px] font-chivo text-[9px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#ffb648]">
-                  {cdStage === "tray_open"
-                    ? "Close Tray"
-                    : cdStage === "inserted"
-                      ? "Eject CD"
-                      : "Open Tray"}
-                </span>
                 <svg
                   viewBox="0 0 10 6"
                   width="8"
@@ -2828,8 +2821,15 @@ export default function RetroPCPortfolio() {
                   aria-hidden="true"
                   className="text-[#ffb648] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
                 >
-                  <path d="M1 1 L5 5 L9 1 Z" fill="currentColor" />
+                  <path d="M1 5 L5 1 L9 5 Z" fill="currentColor" />
                 </svg>
+                <span className="rounded-[2px] border border-[#ffb648]/75 bg-[#020b14]/92 px-1.5 py-[1px] font-chivo text-[9px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#ffb648]">
+                  {cdStage === "tray_open"
+                    ? "Close Tray"
+                    : cdStage === "inserted"
+                      ? "Eject CD"
+                      : "Open Tray"}
+                </span>
               </div>
             )}
 

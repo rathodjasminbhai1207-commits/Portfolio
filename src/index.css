@@ -233,6 +233,20 @@ body {
   animation: click-hint-bob 2.8s ease-in-out infinite;
 }
 
+@keyframes click-hint-bob-below {
+  0%,
+  100% {
+    transform: translate(-50%, 0);
+  }
+  50% {
+    transform: translate(-50%, 4px);
+  }
+}
+
+.click-hint-bob-below {
+  animation: click-hint-bob-below 2.8s ease-in-out infinite;
+}
+
 .font-mono-code {
   font-family: "JetBrains Mono", ui-monospace, monospace;
 }
