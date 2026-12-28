@@ -818,9 +818,12 @@ function computeRoomGeom(mode = "room") {
   const showRoom = vw >= 640 && vh >= 480;
 
   if (!showRoom) {
-    const bz = 14;
-    const sw = vw - bz * 2;
-    const sh = vh - bz * 2;
+    const outerPad = 8;
+    const bezelSide = 10;
+    const bezelTop = 10;
+    const bezelBottom = 42;
+    const sw = Math.max(240, vw - (outerPad + bezelSide) * 2);
+    const sh = Math.max(240, vh - outerPad * 2 - bezelTop - bezelBottom);
     return {
       showRoom: false,
       iw: vw,
@@ -828,8 +831,12 @@ function computeRoomGeom(mode = "room") {
       k: 1,
       ix: 0,
       iy: 0,
-      x: bz,
-      y: bz,
+      outerPad,
+      bezelSide,
+      bezelTop,
+      bezelBottom,
+      x: outerPad + bezelSide,
+      y: outerPad + bezelTop,
       w: sw,
       h: sh,
       scale: Math.min(1, sw / 800)
@@ -1366,6 +1373,24 @@ export default function RetroPCPortfolio() {
       className={`crt-env crt-custom-cursor relative h-[100dvh] w-screen overflow-hidden bg-[#121215] select-none ${viewMode === "room" ? "crt-view-room" : "crt-view-close"
         }`}
     >
+      {/* MOBILE BLURRED RETRO ROOM BACKDROP BEHIND ROUNDED CRT */}
+      {!geom.showRoom && (
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#0c0b0a]">
+          <img
+            src="/retro-pc/room-old-day.png"
+            alt=""
+            className="absolute inset-0 h-full w-full scale-110 object-cover blur-[14px] brightness-[0.52] saturate-[0.95]"
+          />
+          <img
+            src="/retro-pc/room-old-night.png"
+            alt=""
+            style={{ opacity: nightLamp ? 1 : 0 }}
+            className="absolute inset-0 h-full w-full scale-110 object-cover blur-[14px] brightness-[0.48] saturate-[0.95] transition-opacity duration-700"
+          />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.12)_0%,rgba(0,0,0,0.62)_100%)]" />
+        </div>
+      )}
+
       {/* LAYER 1 (z-10): CURVED CRT SCREEN REGION (BEHIND REAL MONITOR BEZEL & GLASS REFLECTION) */}
       <div
         key={warmAnimKey}
@@ -1376,7 +1401,7 @@ export default function RetroPCPortfolio() {
           height: `${geom.h}px`,
           clipPath: geom.showRoom
             ? "inset(2px round 36px)"
-            : "inset(0px round 28px)"
+            : "inset(0px round 22px)"
         }}
         className={`fixed z-10 overflow-hidden bg-[#070709] text-[#f4f4f5] transition-all duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)] ${poweredOn ? "crt-warm-enter" : ""
           }`}
@@ -1434,7 +1459,7 @@ export default function RetroPCPortfolio() {
                   className={
                     geom.showRoom
                       ? "relative block h-full p-0"
-                      : "flex min-h-full flex-col justify-between p-4 sm:p-5"
+                      : "flex min-h-full flex-col justify-between px-3.5 py-4 sm:px-5 sm:py-5"
                   }
                 >
                   {/* Left 2x3 Pixel Icons Grid (3x2 portrait / 6x1 landscape on mobile) */}
@@ -1443,7 +1468,7 @@ export default function RetroPCPortfolio() {
                     className={
                       geom.showRoom
                         ? "absolute top-[62px] left-[64px] grid grid-cols-2 gap-x-[48px] gap-y-[22px]"
-                        : "grid grid-cols-3 gap-2.5 sm:grid-cols-6 sm:gap-3"
+                        : "grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-6 sm:gap-3"
                     }
                   >
                     {DESKTOP_PAGES.map((page) => {
@@ -1502,14 +1527,14 @@ export default function RetroPCPortfolio() {
                     className={
                       geom.showRoom
                         ? "absolute right-[84px] bottom-[68px] flex w-[860px] flex-col items-end gap-[20px]"
-                        : "mt-4 mb-1 flex flex-col gap-2.5"
+                        : "mt-3 mb-1 flex flex-col gap-2"
                     }
                   >
                     <p
                       className={
                         geom.showRoom
                           ? "min-h-[88px] w-[390px] text-[18px] leading-[1.28] text-[#f4f4f5]"
-                          : "min-h-[56px] max-w-[420px] text-[14px] leading-[1.35] text-[#f4f4f5]"
+                          : "min-h-[52px] max-w-[420px] text-[13.5px] leading-[1.35] text-[#f4f4f5]"
                       }
                     >
                       <span>{STATIC_HERO_BIO} </span>
@@ -1520,7 +1545,7 @@ export default function RetroPCPortfolio() {
                       className={
                         geom.showRoom
                           ? "crt-hero-glow whitespace-nowrap font-jersey text-[132px] leading-[0.78] font-normal tracking-normal text-[#f4f4f5]"
-                          : "crt-hero-glow whitespace-nowrap font-jersey text-[clamp(2.25rem,11.5vw,4rem)] leading-[0.82] font-normal tracking-normal text-[#f4f4f5]"
+                          : "crt-hero-glow whitespace-nowrap font-jersey text-[clamp(2rem,10.5vw,3.5rem)] leading-[0.82] font-normal tracking-normal text-[#f4f4f5]"
                       }
                     >
                       Hey, I'am Jazz
@@ -1543,10 +1568,10 @@ export default function RetroPCPortfolio() {
                     className={`absolute z-30 flex flex-col overflow-hidden rounded-none border-2 border-[#f4f4f5] bg-[#070709]/98 shadow-[0_0_40px_rgba(7,7,9,0.95)] transition-all duration-300 ease-out ${windowMaximized
                       ? geom.showRoom
                         ? "inset-x-[48px] top-[34px] bottom-[24px]"
-                        : "inset-2.5 sm:inset-3.5"
+                        : "inset-1.5 sm:inset-2.5"
                       : geom.showRoom
                         ? "inset-x-[136px] top-[64px] bottom-[52px]"
-                        : "inset-6 sm:inset-10"
+                        : "inset-3.5 sm:inset-6"
                       }`}
                   >
                     <div
@@ -1554,21 +1579,21 @@ export default function RetroPCPortfolio() {
                         playSynthBeep(soundOn, "click");
                         setWindowMaximized((v) => !v);
                       }}
-                      className="flex shrink-0 items-center justify-between border-b-2 border-[#070709] bg-[#f4f4f5] px-3.5 py-1.5 text-[#070709] [text-shadow:none]"
+                      className="flex shrink-0 items-center justify-between gap-2 border-b-2 border-[#070709] bg-[#f4f4f5] px-3 py-1.5 text-[#070709] [text-shadow:none] sm:px-3.5"
                     >
-                      <div className="flex items-center gap-2 text-xs font-semibold text-[#070709] sm:text-[14px]">
+                      <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-[#070709] sm:text-[14px]">
                         <button
                           type="button"
                           onClick={() => setActivePage(null)}
-                          className="cursor-none hover:underline"
+                          className="shrink-0 cursor-none hover:underline"
                         >
                           Desktop
                         </button>
-                        <span>/</span>
-                        <span className="font-bold text-[#070709]">{pageLabel}</span>
+                        <span className="shrink-0">/</span>
+                        <span className="truncate font-bold text-[#070709]">{pageLabel}</span>
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex shrink-0 items-center gap-2">
                         <button
                           type="button"
                           aria-label={windowMaximized ? "Restore small screen" : "Maximize full screen"}
@@ -2165,12 +2190,12 @@ export default function RetroPCPortfolio() {
               <footer
                 className={`relative z-20 flex shrink-0 items-center justify-between border-t border-[#f4f4f5]/35 bg-[#070709]/92 ${geom.showRoom
                   ? "gap-4 px-[64px] pr-[80px] pt-[12px] pb-[18px]"
-                  : "gap-2 px-2.5 py-2 sm:px-4"
+                  : "gap-2 px-3 py-2 sm:px-4"
                   }`}
               >
                 {/* Left: 5 Square Mechanical Keys + Vertical Rule + Now Status */}
                 <div className="flex min-w-0 items-center gap-2 sm:gap-4">
-                  <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+                  <div className="flex shrink-0 items-center gap-1.5">
                     {DESKTOP_PAGES.slice(0, 5).map((p) => {
                       const isLit = activePage === p.id || hoveredTaskKey === p.id;
                       return (
@@ -2284,7 +2309,7 @@ export default function RetroPCPortfolio() {
           top: `${geom.y}px`,
           width: `${geom.w}px`,
           height: `${geom.h}px`,
-          clipPath: geom.showRoom ? "inset(2px round 36px)" : "inset(0px round 28px)"
+          clipPath: geom.showRoom ? "inset(2px round 36px)" : "inset(0px round 22px)"
         }}
         className="pointer-events-none fixed z-20 overflow-hidden transition-all duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)]"
       >
@@ -2797,33 +2822,97 @@ export default function RetroPCPortfolio() {
           )}
         </div>
       ) : (
-        /* Sculpted Curved Monitor Bezel Frame for Mobile & Landscape Phone Viewports */
+        /* Sculpted Rounded Full-Screen Monitor Bezel & Chin Bar over Blurred Room Backdrop */
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-30 border-[14px] border-[#dfd8ca] shadow-[inset_0_0_24px_rgba(0,0,0,0.85)]"
+          style={{
+            top: `${geom.outerPad ?? 8}px`,
+            left: `${geom.outerPad ?? 8}px`,
+            right: `${geom.outerPad ?? 8}px`,
+            bottom: `${geom.outerPad ?? 8}px`
+          }}
+          className="pointer-events-none fixed z-30 rounded-[30px] shadow-[0_20px_50px_rgba(0,0,0,0.78),0_0_0_1px_rgba(255,255,255,0.12)]"
         >
-          <div className="fixed right-5 bottom-1 z-40 flex items-center gap-3">
-            <button
-              type="button"
-              onClick={triggerReboot}
-              aria-label="Reboot BIOS"
-              title="Reboot BIOS"
-              className="pointer-events-auto relative h-2.5 w-4 touch-manipulation cursor-pointer rounded-[2px] border border-[#52525b]/70 bg-[#b8b0a0] shadow-inner before:absolute before:-inset-2.5"
-            />
-            <span
-              className="h-1.5 w-1.5 rounded-full transition-all"
-              style={{
-                background: poweredOn ? "rgb(93, 255, 155)" : "rgba(93, 255, 155, 0.15)",
-                boxShadow: poweredOn ? "0 0 6px rgb(93, 255, 155)" : "none"
-              }}
-            />
-            <button
-              type="button"
-              onClick={togglePower}
-              aria-label="Screen power"
-              title="Power"
-              className="pointer-events-auto relative h-3.5 w-3.5 touch-manipulation cursor-pointer rounded-full bg-gradient-to-br from-[#3a3b40] to-[#121216] shadow-inner before:absolute before:-inset-3"
-            />
+          {/* Beige outer bezel ring framing rounded full-screen display */}
+          <div
+            style={{
+              borderTopWidth: `${geom.bezelTop ?? 10}px`,
+              borderLeftWidth: `${geom.bezelSide ?? 10}px`,
+              borderRightWidth: `${geom.bezelSide ?? 10}px`,
+              borderBottomWidth: `${geom.bezelBottom ?? 42}px`
+            }}
+            className="h-full w-full rounded-[30px] border-solid border-[#dfd8ca] shadow-[inset_0_2px_4px_rgba(255,255,255,0.65),inset_0_0_16px_rgba(0,0,0,0.42)]"
+          />
+          {/* Inner recessed CRT lip matching round 22px glass */}
+          <div
+            style={{
+              top: `${geom.bezelTop ?? 10}px`,
+              left: `${geom.bezelSide ?? 10}px`,
+              right: `${geom.bezelSide ?? 10}px`,
+              bottom: `${geom.bezelBottom ?? 42}px`
+            }}
+            className="pointer-events-none absolute rounded-[22px] shadow-[inset_0_0_14px_rgba(0,0,0,0.85)] ring-1 ring-[#3d3932]/50"
+          />
+          {/* Bottom Chin Hardware Bar with Clean Spaced Alignment (No Overlap) */}
+          <div
+            style={{ height: `${geom.bezelBottom ?? 42}px` }}
+            className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between px-4 min-[380px]:px-5"
+          >
+            <span className="hidden font-chivo text-[10px] font-bold tracking-[0.16em] text-[#524c42] uppercase min-[350px]:inline">
+              JAZZ CRT-98
+            </span>
+            <div className="pointer-events-auto ml-auto flex items-center gap-2.5 min-[380px]:gap-3">
+              <button
+                type="button"
+                onClick={toggleLamp}
+                aria-pressed={nightLamp}
+                aria-label={nightLamp ? "Lamp ON - Click to turn OFF" : "Lamp OFF - Click to turn ON"}
+                title={nightLamp ? "Day Room" : "Night Lamp"}
+                className="flex h-6 touch-manipulation cursor-pointer items-center rounded-full border border-[#6e6759]/70 bg-[#c8c0b0] px-2.5 text-[10px] font-bold tracking-wide text-[#2d2923] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_1px_2px_rgba(0,0,0,0.2)] active:translate-y-[0.5px]"
+              >
+                {nightLamp ? "NIGHT" : "DAY"}
+              </button>
+              <button
+                type="button"
+                onClick={triggerReboot}
+                aria-label="Reboot BIOS"
+                title="Reboot BIOS"
+                className="flex h-6 touch-manipulation cursor-pointer items-center rounded-[4px] border border-[#6e6759]/80 bg-[#bcb4a4] px-2 text-[10px] font-bold tracking-wide text-[#2d2923] shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_1px_2px_rgba(0,0,0,0.2)] active:translate-y-[0.5px]"
+              >
+                RST
+              </button>
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 rounded-full transition-all"
+                style={{
+                  background: poweredOn ? "rgb(93, 255, 155)" : "rgba(93, 255, 155, 0.2)",
+                  boxShadow: poweredOn ? "0 0 8px rgb(93, 255, 155)" : "0 0 1px rgba(0,0,0,0.5)"
+                }}
+              />
+              <button
+                type="button"
+                onClick={togglePower}
+                aria-label="Screen power"
+                title="Power"
+                className="flex h-6 w-6 touch-manipulation cursor-pointer items-center justify-center rounded-full border border-[#3a3b40] bg-gradient-to-br from-[#3f4046] to-[#141418] text-[#dfd8ca] shadow-[0_1px_3px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.2)] active:translate-y-[0.5px]"
+              >
+                <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true">
+                  <path
+                    d="M8 2v4.8"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M4.8 4.4A5 5 0 1 0 11.2 4.4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       )}
