@@ -2802,12 +2802,25 @@ export default function RetroPCPortfolio() {
                   )}
                 </div>
               </div>
-              {cdStage === "tray_open" && (
-                <span className="pointer-events-none absolute top-[12%] right-[104%] rounded-[2px] border border-[#f4f4f5]/60 bg-[#070709]/92 px-1.5 py-[1px] font-chivo text-[9px] font-medium whitespace-nowrap text-[#f4f4f5] opacity-0 shadow-[0_2px_6px_rgba(0,0,0,0.8)] transition-opacity duration-150 group-hover:opacity-100">
-                  Place CD here
-                </span>
-              )}
             </div>
+
+            {/* Slow Floating Prompt Locked Directly Above CPU CD-ROM Drive #2 / Tray (Same Style as Lamp) */}
+            {(cdStage === "desk" || cdStage === "tray_open" || cdStage === "inserted") && (
+              <span
+                aria-hidden="true"
+                style={{
+                  left: "80.06%",
+                  top: "40.2%"
+                }}
+                className="click-hint-bob pointer-events-none absolute rounded-[2px] border border-[#ffb648]/75 bg-[#020b14]/92 px-1.5 py-[1px] font-chivo text-[9px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#ffb648]"
+              >
+                {cdStage === "tray_open"
+                  ? "Place CD"
+                  : cdStage === "inserted"
+                    ? "Eject CD"
+                    : "Open Tray"}
+              </span>
+            )}
 
             {/* 7) CPU CD-ROM Drive #2 Eject Button (exact physical button at bottom-right of Drive #2) */}
             <button
@@ -2883,15 +2896,25 @@ export default function RetroPCPortfolio() {
                   style={{ opacity: nightLamp ? 1 : 0 }}
                   className="pointer-events-none absolute inset-0 h-full w-full max-w-none select-none transition-opacity duration-700 ease-in-out"
                 />
-                <span className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 rounded-[2px] border border-[#f4f4f5]/60 bg-[#070709]/92 px-1.5 py-[1px] font-chivo text-[9px] font-medium whitespace-nowrap text-[#f4f4f5] opacity-0 shadow-[0_2px_6px_rgba(0,0,0,0.8)] transition-opacity duration-150 group-hover:opacity-100">
-                  {cdStage === "tray_open" ? "Click / Drag to Tray" : "Open CPU CD Tray First"}
-                </span>
-                {cdHint && cdStage === "desk" && (
-                  <span className="pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 rounded-[2px] border border-[#f4f4f5]/75 bg-[#070709]/95 px-1.5 py-[1px] font-chivo text-[9px] font-medium whitespace-nowrap text-[#f4f4f5]">
-                    {cdHint}
-                  </span>
-                )}
               </div>
+            )}
+
+            {/* Slow Floating Prompt Locked Directly Above Desk CD (Same Style as Lamp) */}
+            {(cdStage === "desk" || cdStage === "tray_open") && !cdDrag.active && (
+              <span
+                aria-hidden="true"
+                style={{
+                  left: "89.435%",
+                  top: "81.1%"
+                }}
+                className="click-hint-bob pointer-events-none absolute rounded-[2px] border border-[#ffb648]/75 bg-[#020b14]/92 px-1.5 py-[1px] font-chivo text-[9px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#ffb648]"
+              >
+                {cdHint && cdStage === "desk"
+                  ? cdHint
+                  : cdStage === "tray_open"
+                    ? "Click / Drag CD"
+                    : "Portfolio CD"}
+              </span>
             )}
           </div>
 
