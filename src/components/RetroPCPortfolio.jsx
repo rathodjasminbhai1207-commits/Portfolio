@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import CdAutoRunLauncher, { CD_TRACKS } from "./CdAutoRunLauncher";
-import RetroArcadeSuite from "./RetroArcadeSuite";
 
 // Exact 16x16 two-tone pixel icon rect coordinates from retro-pc.framer.website
 const PIXEL_ICONS = {
@@ -109,24 +108,6 @@ const PIXEL_ICONS = {
       [1, 11], [3, 11], [5, 11], [6, 11], [7, 11], [8, 11], [12, 11], [14, 11], [1, 12], [3, 12], [4, 12], [5, 12], [6, 12], [7, 12], [8, 12], [9, 12], [10, 12], [11, 12], [12, 12], [14, 12],
       [1, 13], [14, 13], [1, 14], [2, 14], [3, 14], [4, 14], [5, 14], [6, 14], [7, 14], [8, 14], [9, 14], [10, 14], [11, 14], [12, 14], [13, 14], [14, 14]
     ]
-  },
-  arcade: {
-    fill0: [
-      [2, 5], [3, 5], [4, 5], [5, 5], [6, 5], [7, 5], [8, 5], [9, 5], [10, 5], [11, 5], [12, 5], [13, 5],
-      [2, 6], [3, 6], [5, 6], [6, 6], [7, 6], [8, 6], [9, 6], [10, 6], [11, 6], [13, 6],
-      [2, 7], [6, 7], [7, 7], [8, 7], [9, 7], [11, 7], [12, 7], [13, 7],
-      [2, 8], [3, 8], [5, 8], [6, 8], [7, 8], [8, 8], [9, 8], [10, 8], [12, 8], [13, 8],
-      [2, 9], [3, 9], [4, 9], [5, 9], [6, 9], [7, 9], [8, 9], [9, 9], [10, 9], [11, 9], [12, 9], [13, 9],
-      [2, 10], [3, 10], [4, 10], [11, 10], [12, 10], [13, 10]
-    ],
-    fill1: [
-      [2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [8, 4], [9, 4], [10, 4], [11, 4], [12, 4], [13, 4],
-      [1, 5], [14, 5], [1, 6], [4, 6], [12, 6], [14, 6],
-      [1, 7], [3, 7], [4, 7], [5, 7], [10, 7], [14, 7],
-      [1, 8], [4, 8], [11, 8], [14, 8],
-      [1, 9], [14, 9], [1, 10], [5, 10], [6, 10], [7, 10], [8, 10], [9, 10], [10, 10], [14, 10],
-      [2, 11], [3, 11], [4, 11], [11, 11], [12, 11], [13, 11]
-    ]
   }
 };
 
@@ -136,8 +117,7 @@ const DESKTOP_PAGES = [
   { id: "services", label: "Services" },
   { id: "journal", label: "Journal" },
   { id: "contact", label: "Contact" },
-  { id: "cv", label: "CV" },
-  { id: "arcade", label: "Arcade" }
+  { id: "cv", label: "CV" }
 ];
 
 const WORK_PROJECTS = [
@@ -1457,13 +1437,13 @@ export default function RetroPCPortfolio() {
                       : "flex min-h-full flex-col justify-between p-4 sm:p-5"
                   }
                 >
-                  {/* Left Pixel Icons Grid (2x4 desktop / 4x2 mobile) */}
+                  {/* Left 2x3 Pixel Icons Grid (3x2 portrait / 6x1 landscape on mobile) */}
                   <nav
                     aria-label="Pages"
                     className={
                       geom.showRoom
-                        ? "absolute top-[56px] left-[64px] grid grid-cols-2 gap-x-[48px] gap-y-[18px]"
-                        : "grid grid-cols-4 gap-2.5 sm:grid-cols-7 sm:gap-3"
+                        ? "absolute top-[62px] left-[64px] grid grid-cols-2 gap-x-[48px] gap-y-[22px]"
+                        : "grid grid-cols-3 gap-2.5 sm:grid-cols-6 sm:gap-3"
                     }
                   >
                     {DESKTOP_PAGES.map((page) => {
@@ -2162,10 +2142,6 @@ export default function RetroPCPortfolio() {
                           </div>
                         </div>
                       )}
-                      {/* OLD PC BUILT-IN RETRO ARCADE SUITE (SNAKE / BRICK SMASH / RUNNER) */}
-                      {activePage === "arcade" && (
-                        <RetroArcadeSuite onPlayClick={() => playSynthBeep(soundOn, "click")} />
-                      )}
                       {/* CD-ROM AUTORUN LAUNCHER SUITE */}
                       {activePage === "cd_video" && (
                         <CdAutoRunLauncher
@@ -2195,7 +2171,7 @@ export default function RetroPCPortfolio() {
                 {/* Left: 5 Square Mechanical Keys + Vertical Rule + Now Status */}
                 <div className="flex min-w-0 items-center gap-2 sm:gap-4">
                   <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-                    {[...DESKTOP_PAGES.slice(0, 5), DESKTOP_PAGES[6]].map((p) => {
+                    {DESKTOP_PAGES.slice(0, 5).map((p) => {
                       const isLit = activePage === p.id || hoveredTaskKey === p.id;
                       return (
                         <div key={p.id} className="relative">
