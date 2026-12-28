@@ -1458,7 +1458,7 @@ export default function RetroPCPortfolio() {
                   className={
                     geom.showRoom
                       ? "relative block h-full p-0"
-                      : "flex min-h-full flex-col justify-between px-4 py-4 sm:px-5 sm:py-5"
+                      : "flex min-h-full flex-col justify-between px-4 pt-8 pb-7 sm:px-5 sm:pt-7 sm:pb-6"
                   }
                 >
                   {/* Left 2x3 Pixel Icons Grid (3x2 portrait / 6x1 landscape on mobile) */}
@@ -1526,7 +1526,7 @@ export default function RetroPCPortfolio() {
                     className={
                       geom.showRoom
                         ? "absolute right-[76px] bottom-[68px] flex w-[880px] flex-col items-end gap-[16px]"
-                        : "mt-3 mb-1 flex flex-col gap-1.5"
+                        : "mt-3 mb-2 flex flex-col gap-1.5"
                     }
                   >
                     <p
