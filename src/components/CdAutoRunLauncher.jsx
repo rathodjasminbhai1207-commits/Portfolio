@@ -285,6 +285,384 @@ function ShowreelCanvasPlayer({ onEject }) {
   );
 }
 
+function playArcadeTone(freqStart, freqEnd, dur = 0.08, type = "square", gainPeak = 0.045) {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!window.__jazzArcadeCtx || window.__jazzArcadeCtx.state === "closed") {
+      window.__jazzArcadeCtx = new Ctx();
+    }
+    const ctx = window.__jazzArcadeCtx;
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freqStart, t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t + dur);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(gainPeak, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  } catch {
+    // ignore audio block
+  }
+}
+
+const OBSTACLE_LABELS = ["404 BUG", "COMIC SANS", "LATE EDIT", "PIXEL GAP"];
+
+function DeadlineRunnerGame() {
+  const canvasRef = useRef(null);
+  const [phase, setPhase] = useState("ready"); // ready | playing | gameover
+  const [score, setScore] = useState(0);
+  const [highScore, setHighScore] = useState(() => {
+    try {
+      return Number(window.localStorage.getItem("jazz_cd_hi") || 0);
+    } catch {
+      return 0;
+    }
+  });
+
+  const gameRef = useRef({
+    phase: "ready",
+    playerY: 0,
+    vy: 0,
+    grounded: true,
+    speed: 310,
+    dist: 0,
+    bonus: 0,
+    hi: 0,
+    obstacles: [],
+    pickups: [],
+    particles: [],
+    spawnTimer: 0.9,
+    pickupTimer: 1.5,
+    runFrame: 0
+  });
+
+  useEffect(() => {
+    gameRef.current.hi = highScore;
+  }, [highScore]);
+
+  const startOrJump = () => {
+    const g = gameRef.current;
+    if (g.phase === "ready" || g.phase === "gameover") {
+      g.phase = "playing";
+      g.playerY = 0;
+      g.vy = 0;
+      g.grounded = true;
+      g.speed = 310;
+      g.dist = 0;
+      g.bonus = 0;
+      g.obstacles = [];
+      g.pickups = [];
+      g.particles = [];
+      g.spawnTimer = 0.85;
+      g.pickupTimer = 1.25;
+      setScore(0);
+      setPhase("playing");
+      playArcadeTone(440, 660, 0.09, "square", 0.04);
+      return;
+    }
+    if (g.grounded) {
+      g.vy = -515;
+      g.grounded = false;
+      playArcadeTone(320, 640, 0.09, "square", 0.04);
+      for (let i = 0; i < 5; i++) {
+        g.particles.push({
+          x: 78 + Math.random() * 10,
+          y: 214,
+          vx: -40 - Math.random() * 60,
+          vy: -20 - Math.random() * 50,
+          life: 0.32
+        });
+      }
+    }
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+        e.preventDefault();
+        startOrJump();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    let rafId = 0;
+    let lastTs = performance.now();
+
+    const groundY = 216;
+    const playerX = 74;
+    const playerW = 22;
+    const playerH = 28;
+
+    const frame = (now) => {
+      const dt = Math.min(0.04, (now - lastTs) / 1000);
+      lastTs = now;
+      const g = gameRef.current;
+
+      if (g.phase === "playing") {
+        g.dist += dt * 16;
+        g.speed = Math.min(620, 310 + g.dist * 0.45);
+        g.runFrame += dt * 13;
+
+        // Player jump physics
+        if (!g.grounded) {
+          g.vy += 1550 * dt;
+          g.playerY += g.vy * dt;
+          if (g.playerY >= 0) {
+            g.playerY = 0;
+            g.vy = 0;
+            g.grounded = true;
+          }
+        }
+
+        // Spawn obstacles
+        g.spawnTimer -= dt;
+        if (g.spawnTimer <= 0) {
+          const fly = g.dist > 110 && Math.random() < 0.24;
+          const label = OBSTACLE_LABELS[Math.floor(Math.random() * OBSTACLE_LABELS.length)];
+          const w = fly ? 30 : 22 + Math.floor(Math.random() * 14);
+          const h = fly ? 18 : 26 + Math.floor(Math.random() * 14);
+          const y = fly ? groundY - 56 : groundY - h;
+          g.obstacles.push({ x: 660, y, w, h, label, fly });
+          const minGap = Math.max(0.68, 1.35 - g.dist * 0.0014);
+          g.spawnTimer = minGap + Math.random() * 0.72;
+        }
+
+        // Spawn designer collectibles (+25 pts)
+        g.pickupTimer -= dt;
+        if (g.pickupTimer <= 0) {
+          g.pickups.push({
+            x: 665,
+            y: groundY - (38 + Math.random() * 44),
+            taken: false
+          });
+          g.pickupTimer = 1.9 + Math.random() * 1.4;
+        }
+
+        // Move & collide obstacles
+        const px0 = playerX + 4;
+        const px1 = playerX + playerW - 4;
+        const py0 = groundY - playerH + g.playerY + 4;
+        const py1 = groundY + g.playerY - 2;
+
+        for (let i = g.obstacles.length - 1; i >= 0; i--) {
+          const ob = g.obstacles[i];
+          ob.x -= g.speed * dt;
+          if (ob.x + ob.w < -20) {
+            g.obstacles.splice(i, 1);
+            continue;
+          }
+          if (px1 > ob.x + 2 && px0 < ob.x + ob.w - 2 && py1 > ob.y + 2 && py0 < ob.y + ob.h - 2) {
+            g.phase = "gameover";
+            setPhase("gameover");
+            const finalScore = Math.floor(g.dist) + g.bonus;
+            setScore(finalScore);
+            if (finalScore > g.hi) {
+              g.hi = finalScore;
+              setHighScore(finalScore);
+              try {
+                window.localStorage.setItem("jazz_cd_hi", String(finalScore));
+              } catch {
+                // ignore storage error
+              }
+            }
+            playArcadeTone(210, 75, 0.24, "sawtooth", 0.055);
+            break;
+          }
+        }
+
+        // Move & collect Figma tokens
+        for (let i = g.pickups.length - 1; i >= 0; i--) {
+          const pk = g.pickups[i];
+          pk.x -= g.speed * dt;
+          if (pk.x < -20 || pk.taken) {
+            g.pickups.splice(i, 1);
+            continue;
+          }
+          if (px1 > pk.x - 8 && px0 < pk.x + 12 && py1 > pk.y - 8 && py0 < pk.y + 12) {
+            pk.taken = true;
+            g.bonus += 25;
+            playArcadeTone(660, 990, 0.09, "triangle", 0.05);
+            for (let p = 0; p < 8; p++) {
+              g.particles.push({
+                x: pk.x,
+                y: pk.y,
+                vx: (Math.random() - 0.5) * 140,
+                vy: (Math.random() - 0.5) * 140,
+                life: 0.35
+              });
+            }
+          }
+        }
+
+        // Update particles & UI score
+        for (let i = g.particles.length - 1; i >= 0; i--) {
+          const pt = g.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) g.particles.splice(i, 1);
+        }
+
+        const total = Math.floor(g.dist) + g.bonus;
+        setScore(total);
+      }
+
+      // Draw CRT monochrome arcade scene
+      const canvas = canvasRef.current;
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.fillStyle = "#070709";
+        ctx.fillRect(0, 0, w, h);
+
+        // Moving subtle horizon stars / pixel ticks
+        ctx.fillStyle = "rgba(244,244,245,0.22)";
+        for (let i = 0; i < 16; i++) {
+          const sx = ((i * 97 - g.dist * 6) % w + w) % w;
+          const sy = 36 + ((i * 31) % 110);
+          ctx.fillRect(sx, sy, 2, 2);
+        }
+
+        // Ground baseline + scrolling dashes
+        ctx.fillStyle = "#f4f4f5";
+        ctx.fillRect(0, groundY, w, 2);
+        for (let i = 0; i < 24; i++) {
+          const gx = ((i * 38 - g.dist * 19) % (w + 40) + w + 40) % (w + 40) - 20;
+          ctx.fillStyle = "rgba(244,244,245,0.45)";
+          ctx.fillRect(gx, groundY + 8, 12, 2);
+        }
+
+        // Collectibles (Figma Diamond Icon)
+        g.pickups.forEach((pk) => {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(pk.x - 5, pk.y - 5, 10, 10);
+          ctx.fillStyle = "#070709";
+          ctx.fillRect(pk.x - 2, pk.y - 2, 4, 4);
+          ctx.fillStyle = "rgba(244,244,245,0.8)";
+          ctx.font = 'bold 9px "Chivo Mono", monospace';
+          ctx.fillText("+25", pk.x - 8, pk.y - 10);
+        });
+
+        // Obstacles
+        g.obstacles.forEach((ob) => {
+          ctx.fillStyle = "#f4f4f5";
+          ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
+          ctx.fillStyle = "#070709";
+          ctx.fillRect(ob.x + 3, ob.y + 3, Math.max(2, ob.w - 6), Math.max(2, ob.h - 6));
+          ctx.fillStyle = "#f4f4f5";
+          ctx.font = 'bold 8px "Chivo Mono", monospace';
+          ctx.fillText(ob.fly ? "SCOPE!" : ob.label, ob.x - 4, ob.y - 5);
+        });
+
+        // Pixel Designer Sprite
+        const pyTop = groundY - playerH + g.playerY;
+        ctx.fillStyle = "#f4f4f5";
+        // Head + visor
+        ctx.fillRect(playerX + 4, pyTop, 14, 10);
+        ctx.fillStyle = "#070709";
+        ctx.fillRect(playerX + 12, pyTop + 3, 4, 3);
+        // Body
+        ctx.fillStyle = "#f4f4f5";
+        ctx.fillRect(playerX + 2, pyTop + 11, 16, 10);
+        // Animated legs
+        const legStep = !g.grounded ? 1 : Math.floor(g.runFrame) % 2;
+        if (legStep === 0) {
+          ctx.fillRect(playerX + 3, pyTop + 21, 5, 7);
+          ctx.fillRect(playerX + 12, pyTop + 21, 5, 4);
+        } else {
+          ctx.fillRect(playerX + 3, pyTop + 21, 5, 4);
+          ctx.fillRect(playerX + 12, pyTop + 21, 5, 7);
+        }
+
+        // Particles
+        ctx.fillStyle = "#ffffff";
+        g.particles.forEach((pt) => {
+          ctx.fillRect(pt.x, pt.y, 3, 3);
+        });
+
+        // Top Arcade Score HUD inside Canvas
+        ctx.fillStyle = "rgba(244,244,245,0.75)";
+        ctx.font = 'bold 11px "Chivo Mono", monospace';
+        ctx.fillText("DEADLINE_RUNNER.EXE", 16, 22);
+        const curStr = String(Math.floor(g.dist) + g.bonus).padStart(5, "0");
+        const hiStr = String(g.hi).padStart(5, "0");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(`HI ${hiStr}   ${curStr}`, w - 165, 22);
+
+        // Scanline overlay
+        ctx.fillStyle = "rgba(0,0,0,0.18)";
+        for (let y = 0; y < h; y += 4) {
+          ctx.fillRect(0, y, w, 1);
+        }
+      }
+
+      rafId = window.requestAnimationFrame(frame);
+    };
+
+    rafId = window.requestAnimationFrame(frame);
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
+  return (
+    <div className="space-y-3">
+      <div className="relative overflow-hidden border-2 border-[#f4f4f5] bg-[#070709]">
+        <canvas
+          ref={canvasRef}
+          width={640}
+          height={260}
+          onClick={startOrJump}
+          className="block w-full cursor-pointer"
+        />
+
+        {phase !== "playing" && (
+          <div
+            onClick={startOrJump}
+            className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center bg-[#070709]/72 px-4 text-center"
+          >
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#f4f4f5]/75">
+              {phase === "gameover" ? "DEADLINE MISSED — CRASH!" : "JAZZ-OS CD ARCADE"}
+            </p>
+            <h3 className="crt-hero-glow mt-1 font-jersey text-4xl text-[#ffffff]">
+              {phase === "gameover" ? `SCORE: ${score}` : "DEADLINE RUNNER"}
+            </h3>
+            <p className="mt-1 text-[11px] text-[#f4f4f5]/80">
+              Jump over Bugs &amp; Comic Sans · Collect +25 Figma Nodes
+            </p>
+            <span className="mt-3 border border-[#f4f4f5] bg-[#f4f4f5] px-4 py-1 text-[11px] font-bold uppercase text-[#070709]">
+              {phase === "gameover" ? "Play Again [Space / Click]" : "Start Game [Space / Click]"}
+            </span>
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#f4f4f5]/80">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={startOrJump}
+            className="cursor-none border border-[#f4f4f5] bg-[#f4f4f5] px-3 py-1 font-bold text-[#070709] hover:opacity-90"
+          >
+            {phase === "playing" ? "Jump ↑" : phase === "gameover" ? "Retry ↺" : "Start ▶"}
+          </button>
+          <span>Controls: Space / ↑ Arrow / Click</span>
+        </div>
+        <span className="font-bold tabular-nums text-[#ffffff]">Best Score: {highScore}</span>
+      </div>
+    </div>
+  );
+}
+
 export default function CdAutoRunLauncher({
   onEject,
   onOpenPortfolioPage,
@@ -303,6 +681,7 @@ export default function CdAutoRunLauncher({
 
   const tabs = [
     { id: "autorun", label: "AUTORUN.EXE" },
+    { id: "game", label: "ARCADE.EXE" },
     { id: "showreel", label: "SHOWREEL.AVI" },
     { id: "resume", label: "RESUME.PDF" },
     { id: "vault", label: "FIGMA_ARCHIVE" },
@@ -433,8 +812,27 @@ export default function CdAutoRunLauncher({
             </div>
           </div>
 
-          {/* Right 4 AutoRun Launcher Items */}
+          {/* Right Launcher Programs Grid + Featured Arcade Game */}
           <div className="grid gap-2.5 sm:grid-cols-2 md:col-span-7">
+            <button
+              type="button"
+              onClick={() => selectTab("game")}
+              className="group flex cursor-none flex-wrap items-center justify-between gap-2 border-2 border-[#f4f4f5] bg-[#f4f4f5]/[0.08] p-3.5 text-left transition-all hover:bg-[#f4f4f5] hover:text-[#070709] sm:col-span-2"
+            >
+              <div>
+                <span className="inline-block border border-current px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider">
+                  ARCADE.EXE · PLAYABLE GAME
+                </span>
+                <h3 className="mt-1.5 text-sm font-bold">Deadline Runner (Retro Mini-Game)</h3>
+                <p className="mt-0.5 text-[11px] opacity-85">
+                  Jump over 404 Bugs &amp; Comic Sans, collect +25 Figma Nodes and beat your High Score.
+                </p>
+              </div>
+              <span className="border border-current px-3 py-1 text-[10px] font-bold uppercase tracking-wider">
+                Play Now ▶
+              </span>
+            </button>
+
             {[
               {
                 id: "showreel",
@@ -465,16 +863,16 @@ export default function CdAutoRunLauncher({
                 key={item.id}
                 type="button"
                 onClick={() => selectTab(item.id)}
-                className="group flex cursor-none flex-col justify-between border border-[#f4f4f5]/40 bg-[#070709] p-3.5 text-left transition-all hover:border-[#ffffff] hover:bg-[#f4f4f5] hover:text-[#070709]"
+                className="group flex cursor-none flex-col justify-between border border-[#f4f4f5]/40 bg-[#070709] p-3 text-left transition-all hover:border-[#ffffff] hover:bg-[#f4f4f5] hover:text-[#070709]"
               >
                 <div>
                   <span className="inline-block border border-current px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider opacity-75">
                     {item.exe}
                   </span>
-                  <h3 className="mt-2 text-sm font-bold">{item.title}</h3>
-                  <p className="mt-1 text-[11px] leading-snug opacity-80">{item.desc}</p>
+                  <h3 className="mt-1.5 text-sm font-bold">{item.title}</h3>
+                  <p className="mt-0.5 text-[11px] leading-snug opacity-80">{item.desc}</p>
                 </div>
-                <span className="mt-3 text-[10px] font-bold uppercase tracking-wider">
+                <span className="mt-2.5 text-[10px] font-bold uppercase tracking-wider">
                   Launch Program →
                 </span>
               </button>
@@ -482,6 +880,9 @@ export default function CdAutoRunLauncher({
           </div>
         </div>
       )}
+
+      {/* TAB: ARCADE.EXE (DEADLINE RUNNER GAME) */}
+      {activeTab === "game" && <DeadlineRunnerGame />}
 
       {/* TAB 1: SHOWREEL.AVI */}
       {activeTab === "showreel" && <ShowreelCanvasPlayer onEject={onEject} />}
