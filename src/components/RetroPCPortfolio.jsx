@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import DesignerSketchbookModal from "./DesignerSketchbookModal";
 
 // Exact 16x16 two-tone pixel icon rect coordinates from retro-pc.framer.website
 const PIXEL_ICONS = {
@@ -1098,6 +1099,7 @@ export default function RetroPCPortfolio() {
   const [bootStep, setBootStep] = useState(0);
   const [hddBusy, setHddBusy] = useState(false);
   const [nightLamp, setNightLamp] = useState(false); // Day sunlight (false) <-> Nighttime with Left Desk Lamp ON (true)
+  const [notebookOpen, setNotebookOpen] = useState(false);
   const [warmAnimKey, setWarmAnimKey] = useState(1);
   const [activePage, setActivePage] = useState(null);
   const [windowMaximized, setWindowMaximized] = useState(false);
@@ -2949,6 +2951,45 @@ export default function RetroPCPortfolio() {
                 </svg>
               </div>
             )}
+
+            {/* 9) Clickable Desk UI/UX Designer Sketchbook Hotspot + Floating B&W Pointer Badge */}
+            <div
+              aria-hidden="true"
+              style={{
+                left: "19.085%",
+                top: "79.3%"
+              }}
+              className="click-hint-bob pointer-events-none absolute flex flex-col items-center gap-[1px]"
+            >
+              <span className="rounded-[2px] border border-[#f4f4f5]/75 bg-[#070709]/92 px-1.5 py-[1px] font-chivo text-[9px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#f4f4f5]">
+                UI/UX Book
+              </span>
+              <svg
+                viewBox="0 0 10 6"
+                width="8"
+                height="5"
+                aria-hidden="true"
+                className="text-[#f4f4f5] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+              >
+                <path d="M1 1 L5 5 L9 1 Z" fill="currentColor" />
+              </svg>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                playSynthBeep(soundOn, "open");
+                setNotebookOpen(true);
+              }}
+              aria-label="Open UI/UX Designer Sketchbook"
+              style={{
+                left: "3.943%",
+                top: "80.159%",
+                width: "30.283%",
+                height: "10.185%"
+              }}
+              className="pointer-events-auto absolute z-20 cursor-pointer rounded-[4px] transition-colors duration-200 hover:bg-[#fff8e6]/[0.06] focus-visible:outline-2 focus-visible:outline-[#f4f4f5]"
+            />
           </div>
 
           {poweredOn && (
@@ -2992,6 +3033,21 @@ export default function RetroPCPortfolio() {
           </div>
         </div>
       )}
+
+      {/* Skeuomorphic UI/UX Designer Sketchbook Overlay (Full Desk Book View, Separate from PC Screen) */}
+      <DesignerSketchbookModal
+        open={notebookOpen}
+        onClose={() => setNotebookOpen(false)}
+        projects={WORK_PROJECTS}
+        services={SERVICES_LIST}
+        processSteps={PROCESS_STEPS}
+        experienceRows={EXPERIENCE_ROWS}
+        tools={DAILY_TOOLS}
+        memories={MEMORY_IMAGES}
+        heroBio={STATIC_HERO_BIO}
+        heroPoints={HERO_JOURNEY_POINTS}
+        onPlaySound={(kind) => playSynthBeep(soundOn, kind)}
+      />
 
       {/* Single Unified Beveled Pixel Amber Cursor (Arrow + Clickable Hand, No Back Glow) */}
       <div
