@@ -823,8 +823,8 @@ function computeRoomGeom(mode = "room") {
       ? Math.max(280, Math.min(vw - 28, 460))
       : Math.max(300, Math.min(vw - 32, Math.round((vh - 24) * 1.48)));
     const sh = isPortrait
-      ? Math.max(430, Math.min(vh - 96, Math.round(sw * 1.52)))
-      : Math.max(260, vh - 24);
+      ? Math.max(480, Math.min(vh - 56, Math.round(sw * 1.82)))
+      : Math.max(260, vh - 20);
     const padX = Math.round((vw - sw) / 2);
     const padY = Math.round((vh - sh) / 2);
     return {
