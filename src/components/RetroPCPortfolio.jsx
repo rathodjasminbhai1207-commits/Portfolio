@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import CdAutoRunLauncher, { CD_TRACKS } from "./CdAutoRunLauncher";
 
 // Exact 16x16 two-tone pixel icon rect coordinates from retro-pc.framer.website
 const PIXEL_ICONS = {
@@ -551,221 +552,6 @@ function PixelPointerSvg({ pointer }) {
   );
 }
 
-const CD_REEL_DURATION = 20;
-
-const CD_REEL_CHAPTERS = [
-  { t: 0, title: "JASMIN RATHOD", sub: "UI/UX DESIGNER · KOKO STUDIO", img: "/about-jasmin.jpg" },
-  { t: 4, title: "MEANINGFUL JOURNEYS", sub: "BUSINESS GROWTH · DIGITAL INNOVATION", img: "/projects/aura.jpg" },
-  { t: 8, title: "INTERFACE SYSTEMS", sub: "WIREFRAMING · FIGMA · PROTOTYPING", img: "/projects/finpay.jpg" },
-  { t: 12, title: "VISUAL CRAFT", sub: "PHOTOSHOP · ILLUSTRATOR · FRAMER", img: "/projects/nomad.jpg" },
-  { t: 16, title: "CAPTURED MOMENTS", sub: "EXPLORE · CREATE · INSPIRE", img: "/memories/mem-5.jpg" }
-];
-
-function CdShowreelVideo({ onEject }) {
-  const canvasRef = useRef(null);
-  const imagesRef = useRef({});
-  const [playing, setPlaying] = useState(true);
-  const [elapsed, setElapsed] = useState(0);
-  const elapsedRef = useRef(0);
-
-  useEffect(() => {
-    CD_REEL_CHAPTERS.forEach((ch) => {
-      if (!imagesRef.current[ch.img]) {
-        const img = new Image();
-        img.src = ch.img;
-        imagesRef.current[ch.img] = img;
-      }
-    });
-  }, []);
-
-  useEffect(() => {
-    let rafId = 0;
-    let lastTs = performance.now();
-
-    const drawFrame = (now) => {
-      const dt = (now - lastTs) / 1000;
-      lastTs = now;
-      if (playing) {
-        elapsedRef.current = (elapsedRef.current + dt) % CD_REEL_DURATION;
-        setElapsed(elapsedRef.current);
-      }
-
-      const canvas = canvasRef.current;
-      if (canvas) {
-        const ctx = canvas.getContext("2d");
-        const w = canvas.width;
-        const h = canvas.height;
-        const sec = elapsedRef.current;
-        const sceneIdx = Math.min(CD_REEL_CHAPTERS.length - 1, Math.floor(sec / 4));
-        const localT = (sec % 4) / 4;
-        const ch = CD_REEL_CHAPTERS[sceneIdx];
-
-        ctx.fillStyle = "#070709";
-        ctx.fillRect(0, 0, w, h);
-
-        // Background monochrome photo with slow Ken Burns zoom
-        const img = imagesRef.current[ch.img];
-        if (img && img.complete && img.naturalWidth > 0) {
-          ctx.save();
-          ctx.filter = "grayscale(100%) contrast(120%) brightness(58%)";
-          const scale = 1.04 + localT * 0.08;
-          const dw = w * scale;
-          const dh = (img.naturalHeight / img.naturalWidth) * dw;
-          const dx = (w - dw) / 2;
-          const dy = Math.min(0, (h - dh) * 0.35);
-          ctx.drawImage(img, dx, dy, dw, dh);
-          ctx.restore();
-        }
-
-        // Dark cinema vignette overlay
-        const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, "rgba(7,7,9,0.55)");
-        grad.addColorStop(0.5, "rgba(7,7,9,0.28)");
-        grad.addColorStop(1, "rgba(7,7,9,0.92)");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-
-        // Subtle CRT film horizontal scanlines
-        ctx.fillStyle = "rgba(0,0,0,0.22)";
-        for (let y = 0; y < h; y += 4) {
-          ctx.fillRect(0, y, w, 1);
-        }
-
-        // Minimalist geometric wireframe crosshair motif
-        ctx.strokeStyle = "rgba(244,244,245,0.28)";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(20, 20, w - 40, h - 40);
-        const sweepX = 20 + (w - 40) * localT;
-        ctx.beginPath();
-        ctx.moveTo(sweepX, 20);
-        ctx.lineTo(sweepX, 30);
-        ctx.stroke();
-
-        // Top HUD bar
-        ctx.fillStyle = "#f4f4f5";
-        ctx.font = 'bold 12px "Chivo Mono", monospace';
-        ctx.fillText(`CD://JAZZ-OS/SHOWREEL.AVI`, 32, 42);
-        ctx.fillText(`REC ● 00:${String(Math.floor(sec)).padStart(2, "0")}`, w - 122, 42);
-
-        // Animated title reveal
-        const slideOffset = Math.max(0, 1 - localT * 6) * 18;
-        ctx.fillStyle = "#ffffff";
-        ctx.font = 'bold 40px "Jersey 10", sans-serif';
-        ctx.fillText(ch.title, 34, h - 66 + slideOffset);
-
-        ctx.fillStyle = "rgba(244,244,245,0.82)";
-        ctx.font = '600 13px "Chivo Mono", monospace';
-        ctx.fillText(ch.sub, 34, h - 42 + slideOffset);
-
-        // Subtle audio equalizer bars (bottom right)
-        for (let i = 0; i < 8; i += 1) {
-          const barH = playing ? 6 + Math.abs(Math.sin(sec * 7 + i * 0.9)) * 18 : 4;
-          ctx.fillStyle = "rgba(244,244,245,0.75)";
-          ctx.fillRect(w - 94 + i * 8, h - 38 - barH, 5, barH);
-        }
-      }
-
-      rafId = window.requestAnimationFrame(drawFrame);
-    };
-
-    rafId = window.requestAnimationFrame(drawFrame);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [playing]);
-
-  const seekTo = (sec) => {
-    elapsedRef.current = Math.max(0, Math.min(CD_REEL_DURATION - 0.05, sec));
-    setElapsed(elapsedRef.current);
-  };
-
-  return (
-    <div className="space-y-4">
-      <div className="relative overflow-hidden rounded-none border-2 border-[#f4f4f5] bg-[#070709]">
-        <canvas ref={canvasRef} width={640} height={360} className="block aspect-video w-full" />
-      </div>
-
-      {/* Scrubbable Progress Bar */}
-      <div className="space-y-2">
-        <div
-          role="slider"
-          aria-label="Video progress"
-          aria-valuemin={0}
-          aria-valuemax={CD_REEL_DURATION}
-          aria-valuenow={Math.floor(elapsed)}
-          tabIndex={0}
-          onClick={(e) => {
-            const rect = e.currentTarget.getBoundingClientRect();
-            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-            seekTo(ratio * CD_REEL_DURATION);
-          }}
-          className="relative h-3 w-full cursor-pointer border border-[#f4f4f5]/60 bg-[#070709]"
-        >
-          <div
-            style={{ width: `${(elapsed / CD_REEL_DURATION) * 100}%` }}
-            className="h-full bg-[#f4f4f5]"
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setPlaying((p) => !p)}
-              className="cursor-none border border-[#f4f4f5] bg-[#f4f4f5] px-3 py-1 font-bold text-[#070709] hover:opacity-90"
-            >
-              {playing ? "Pause" : "Play"}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                seekTo(0);
-                setPlaying(true);
-              }}
-              className="cursor-none border border-[#f4f4f5]/60 px-2.5 py-1 text-[#f4f4f5] hover:bg-[#f4f4f5] hover:text-[#070709]"
-            >
-              Restart
-            </button>
-            {onEject && (
-              <button
-                type="button"
-                onClick={onEject}
-                className="cursor-none border border-[#f4f4f5]/60 px-2.5 py-1 text-[#f4f4f5] hover:bg-[#f4f4f5] hover:text-[#070709]"
-              >
-                Eject CD ⏏
-              </button>
-            )}
-          </div>
-          <span className="font-bold tabular-nums text-[#f4f4f5]">
-            00:{String(Math.floor(elapsed)).padStart(2, "0")} / 00:{CD_REEL_DURATION}
-          </span>
-        </div>
-      </div>
-
-      {/* Quick Chapter Jump */}
-      <div className="flex flex-wrap gap-1.5 border-t border-[#f4f4f5]/20 pt-3">
-        {CD_REEL_CHAPTERS.map((ch, idx) => {
-          const active = Math.floor(elapsed / 4) === idx;
-          return (
-            <button
-              key={ch.title}
-              type="button"
-              onClick={() => {
-                seekTo(ch.t);
-                setPlaying(true);
-              }}
-              className={`cursor-none border px-2 py-1 text-[10px] font-bold uppercase ${active
-                ? "border-[#f4f4f5] bg-[#f4f4f5] text-[#070709]"
-                : "border-[#f4f4f5]/35 text-[#f4f4f5]/80 hover:border-[#f4f4f5]"
-                }`}
-            >
-              0{idx + 1}. {ch.title}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 const BIOS_BOOT_LINES = [
   "JAZZ-ROM BIOS v1.04 (C) 1996-2026",
   "CPU : 486DX2-66MHz // CREATIVE UI ENGINE OK",
@@ -1105,7 +891,53 @@ export default function RetroPCPortfolio() {
   const [selectedJournal, setSelectedJournal] = useState(null);
   const [processIdx, setProcessIdx] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
+  const [cdMusicPlaying, setCdMusicPlaying] = useState(false);
+  const [cdTrackIdx, setCdTrackIdx] = useState(0);
   const [clockText, setClockText] = useState("00:00");
+
+  // Persistent Lo-Fi / Synth CD Soundtrack sequencer while CD is mounted & powered ON
+  useEffect(() => {
+    if (!cdMusicPlaying || cdStage !== "inserted" || !poweredOn) return;
+    let step = 0;
+    const track = CD_TRACKS[cdTrackIdx] || CD_TRACKS[0];
+    const intervalMs = track.id === 1 ? 520 : track.id === 2 ? 420 : 460;
+
+    const tick = () => {
+      try {
+        const ctx = getSharedAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const freq = track.notes[step % track.notes.length];
+        playTone(ctx, {
+          type: "triangle",
+          startFreq: freq,
+          endFreq: freq,
+          startTime: now,
+          duration: 0.36,
+          peakGain: 0.032,
+          lpFreq: 950
+        });
+        if (step % 2 === 0) {
+          playTone(ctx, {
+            type: "sine",
+            startFreq: freq * 0.5,
+            endFreq: freq * 0.5,
+            startTime: now,
+            duration: 0.52,
+            peakGain: 0.025,
+            lpFreq: 320
+          });
+        }
+        step += 1;
+      } catch {
+        // ignore audio errors
+      }
+    };
+
+    tick();
+    const id = window.setInterval(tick, intervalMs);
+    return () => window.clearInterval(id);
+  }, [cdMusicPlaying, cdTrackIdx, cdStage, poweredOn]);
   const [journeyPointIdx, setJourneyPointIdx] = useState(0);
   const [journeyChars, setJourneyChars] = useState(HERO_JOURNEY_POINTS[0].length);
   const [journeyDeleting, setJourneyDeleting] = useState(false);
@@ -1405,6 +1237,7 @@ export default function RetroPCPortfolio() {
       setCdStage("desk");
     } else if (cdStage === "inserted") {
       playSynthBeep(soundOn, "cd_eject");
+      setCdMusicPlaying(false);
       if (activePage === "cd_video") {
         setActivePage(null);
       }
@@ -1522,7 +1355,7 @@ export default function RetroPCPortfolio() {
   };
 
   const pageLabel = useMemo(() => {
-    if (activePage === "cd_video") return "CD_VIDEO.AVI";
+    if (activePage === "cd_video") return "AUTORUN.EXE";
     return DESKTOP_PAGES.find((p) => p.id === activePage)?.label || "";
   }, [activePage]);
 
@@ -2309,9 +2142,19 @@ export default function RetroPCPortfolio() {
                           </div>
                         </div>
                       )}
-                      {/* CD SHOWREEL VIDEO PLAYER */}
+                      {/* CD-ROM AUTORUN LAUNCHER SUITE */}
                       {activePage === "cd_video" && (
-                        <CdShowreelVideo onEject={handleCdButtonClick} />
+                        <CdAutoRunLauncher
+                          onEject={handleCdButtonClick}
+                          onOpenPortfolioPage={openPage}
+                          experienceRows={EXPERIENCE_ROWS}
+                          tools={DAILY_TOOLS}
+                          musicPlaying={cdMusicPlaying}
+                          setMusicPlaying={setCdMusicPlaying}
+                          trackIdx={cdTrackIdx}
+                          setTrackIdx={setCdTrackIdx}
+                          onPlayClick={() => playSynthBeep(soundOn, "click")}
+                        />
                       )}
                     </div>
                   </div>
