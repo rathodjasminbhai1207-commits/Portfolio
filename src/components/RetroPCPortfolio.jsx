@@ -2529,17 +2529,28 @@ export default function RetroPCPortfolio() {
               className="absolute inset-0 h-full w-full max-w-none transition-opacity duration-700"
             />
 
-            {/* Slow Floating "Click here" Prompt Locked Directly Above Static Lamp Power Button */}
-            <span
+            {/* Slow Floating "Click here" Prompt + Small Downward Arrow Locked Above Lamp Power Button */}
+            <div
               aria-hidden="true"
               style={{
                 left: "9.375%",
-                top: "77.8%"
+                top: "78.5%"
               }}
-              className="click-hint-bob pointer-events-none absolute rounded-[2px] border border-[#ffb648]/75 bg-[#020b14]/92 px-1.5 py-[1px] font-chivo text-[9px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#ffb648]"
+              className="click-hint-bob pointer-events-none absolute flex flex-col items-center gap-[1px]"
             >
-              Click here
-            </span>
+              <span className="rounded-[2px] border border-[#f4f4f5]/75 bg-[#070709]/92 px-1.5 py-[1px] font-chivo text-[9px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#f4f4f5]">
+                Click here
+              </span>
+              <svg
+                viewBox="0 0 10 6"
+                width="8"
+                height="5"
+                aria-hidden="true"
+                className="text-[#f4f4f5] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+              >
+                <path d="M1 1 L5 5 L9 1 Z" fill="currentColor" />
+              </svg>
+            </div>
 
             {/* Static Clean Circular Power Symbol (⏻) Button on Rounded Lamp Base (No background glow) */}
             <button
@@ -2819,11 +2830,11 @@ export default function RetroPCPortfolio() {
                   width="8"
                   height="5"
                   aria-hidden="true"
-                  className="text-[#ffb648] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+                  className="text-[#f4f4f5] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
                 >
                   <path d="M1 5 L5 1 L9 5 Z" fill="currentColor" />
                 </svg>
-                <span className="rounded-[2px] border border-[#ffb648]/75 bg-[#020b14]/92 px-1.5 py-[1px] font-chivo text-[9px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#ffb648]">
+                <span className="rounded-[2px] border border-[#f4f4f5]/75 bg-[#070709]/92 px-1.5 py-[1px] font-chivo text-[9px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#f4f4f5]">
                   {cdStage === "tray_open"
                     ? "Close Tray"
                     : cdStage === "inserted"
@@ -2910,22 +2921,33 @@ export default function RetroPCPortfolio() {
               </div>
             )}
 
-            {/* Slow Floating Prompt Locked Directly Above Desk CD (Same Style as Lamp) */}
+            {/* Slow Floating Prompt + Small Downward Arrow Locked Above Desk CD */}
             {(cdStage === "desk" || cdStage === "tray_open") && !cdDrag.active && (
-              <span
+              <div
                 aria-hidden="true"
                 style={{
                   left: "89.435%",
                   top: "81.1%"
                 }}
-                className="click-hint-bob pointer-events-none absolute rounded-[2px] border border-[#ffb648]/75 bg-[#020b14]/92 px-1.5 py-[1px] font-chivo text-[9px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#ffb648]"
+                className="click-hint-bob pointer-events-none absolute flex flex-col items-center gap-[1px]"
               >
-                {cdHint && cdStage === "desk"
-                  ? cdHint
-                  : cdStage === "tray_open"
-                    ? "Click / Drag CD"
-                    : "Portfolio CD"}
-              </span>
+                <span className="rounded-[2px] border border-[#f4f4f5]/75 bg-[#070709]/92 px-1.5 py-[1px] font-chivo text-[9px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#f4f4f5]">
+                  {cdHint && cdStage === "desk"
+                    ? cdHint
+                    : cdStage === "tray_open"
+                      ? "Click / Drag CD"
+                      : "Portfolio CD"}
+                </span>
+                <svg
+                  viewBox="0 0 10 6"
+                  width="8"
+                  height="5"
+                  aria-hidden="true"
+                  className="text-[#f4f4f5] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+                >
+                  <path d="M1 1 L5 5 L9 1 Z" fill="currentColor" />
+                </svg>
+              </div>
             )}
           </div>
 
