@@ -285,7 +285,7 @@ function ShowreelCanvasPlayer({ onEject }) {
   );
 }
 
-function playArcadeTone(freqStart, freqEnd, dur = 0.08, type = "square", gainPeak = 0.045) {
+export function playArcadeTone(freqStart, freqEnd, dur = 0.08, type = "square", gainPeak = 0.045) {
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
@@ -314,7 +314,7 @@ function playArcadeTone(freqStart, freqEnd, dur = 0.08, type = "square", gainPea
 
 const OBSTACLE_LABELS = ["404 BUG", "COMIC SANS", "LATE EDIT", "PIXEL GAP"];
 
-function DeadlineRunnerGame() {
+export function DeadlineRunnerGame() {
   const canvasRef = useRef(null);
   const [phase, setPhase] = useState("ready"); // ready | playing | gameover
   const [score, setScore] = useState(0);
