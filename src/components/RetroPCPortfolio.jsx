@@ -2724,17 +2724,17 @@ export default function RetroPCPortfolio() {
 
             <div
               style={{
-                left: "74.554%",
+                left: "75.149%",
                 top: "41.402%",
-                width: "10.417%",
-                height: "5.820%"
+                width: "10.565%",
+                height: "5.952%"
               }}
               className="group pointer-events-none absolute"
             >
               <div
                 style={{
-                  clipPath: "inset(0 -12% -30% -12%)",
-                  WebkitClipPath: "inset(0 -12% -30% -12%)"
+                  clipPath: "inset(0 -14% -30% 0)",
+                  WebkitClipPath: "inset(0 -14% -30% 0)"
                 }}
                 className="relative h-full w-full"
               >
@@ -2747,7 +2747,7 @@ export default function RetroPCPortfolio() {
                     transform:
                       cdStage === "tray_open" || cdStage === "placing"
                         ? "translate3d(0, 0, 0)"
-                        : "translate3d(0, -45.5%, 0)",
+                        : "translate3d(-7.4%, -45.6%, 0)",
                     opacity:
                       cdStage === "tray_open" || cdStage === "placing" ? 1 : 0,
                     transition:
@@ -2771,10 +2771,10 @@ export default function RetroPCPortfolio() {
                       src="/retro-pc/cd-desk-sprite.png"
                       alt=""
                       style={{
-                        left: "15.71%",
-                        top: "6.82%",
-                        width: "68.57%",
-                        height: "36.36%"
+                        left: "14.79%",
+                        top: "6.67%",
+                        width: "66.90%",
+                        height: "35.56%"
                       }}
                       className="pointer-events-none absolute max-w-none select-none"
                     />
@@ -2833,9 +2833,9 @@ export default function RetroPCPortfolio() {
                   }
                 }}
                 style={{
-                  left: cdStage === "placing" ? "76.19%" : "83.036%",
+                  left: cdStage === "placing" ? "76.71%" : "83.036%",
                   top: cdStage === "placing" ? "41.80%" : "82.011%",
-                  width: cdStage === "placing" ? "7.14%" : "12.798%",
+                  width: cdStage === "placing" ? "7.07%" : "12.798%",
                   height: cdStage === "placing" ? "2.12%" : "7.672%",
                   transform: cdDrag.active
                     ? `translate3d(${cdDrag.dx}px, ${cdDrag.dy}px, 0) scale(1.04)`
