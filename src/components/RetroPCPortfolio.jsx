@@ -2704,16 +2704,8 @@ export default function RetroPCPortfolio() {
                 width: "1.8%",
                 height: "1.5%"
               }}
-              className="group pointer-events-auto absolute z-20 -translate-x-1/2 -translate-y-1/2 rounded-[2px] focus-visible:outline-2 focus-visible:outline-[#f4f4f5]"
-            >
-              <span className="pointer-events-none absolute top-1/2 right-[145%] -translate-y-1/2 rounded-[2px] border border-[#f4f4f5]/60 bg-[#070709]/92 px-1.5 py-[1px] font-chivo text-[9px] font-medium whitespace-nowrap text-[#f4f4f5] opacity-0 shadow-[0_2px_6px_rgba(0,0,0,0.8)] transition-opacity duration-150 group-hover:opacity-100">
-                {cdStage === "tray_open"
-                  ? "Close Tray"
-                  : cdStage === "inserted"
-                    ? "Eject CD"
-                    : "Open CD Tray"}
-              </span>
-            </button>
+              className="pointer-events-auto absolute z-20 -translate-x-1/2 -translate-y-1/2 rounded-[2px] focus-visible:outline-2 focus-visible:outline-[#f4f4f5]"
+            />
 
             {/* 8) Photorealistic Real Optical CD Lying on Desk Next to Mouse */}
             {(cdStage === "desk" || cdStage === "tray_open" || cdStage === "placing") && (
