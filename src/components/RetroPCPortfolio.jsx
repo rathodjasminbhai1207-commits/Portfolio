@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import CdAutoRunLauncher, { CD_TRACKS } from "./CdAutoRunLauncher";
+import GameBoyConsole from "./GameBoyConsole";
 
 // Exact 16x16 two-tone pixel icon rect coordinates from retro-pc.framer.website
 const PIXEL_ICONS = {
@@ -118,60 +119,6 @@ const DESKTOP_PAGES = [
   { id: "journal", label: "Journal" },
   { id: "contact", label: "Contact" },
   { id: "cv", label: "CV" }
-];
-
-const PC_STICKY_NOTES = [
-  {
-    id: "pc-note-top",
-    left: "35.8%",
-    top: "20.7%",
-    width: "4.1%",
-    aspectRatio: "1 / 0.96",
-    rotate: -3.2,
-    hoverRotate: -0.8,
-    paperBg:
-      "linear-gradient(150deg, #ede095 0%, #e5d47d 62%, #d8c265 100%)",
-    nightFilter: "brightness(0.58) sepia(0.32) contrast(1.04)",
-    tapeTint: "rgba(182, 160, 64, 0.32)",
-    lines: ["Hey! Jazz", "UI/UX"],
-    accentLine: 0,
-    action: "about",
-    hint: "About me"
-  },
-  {
-    id: "pc-note-chin",
-    left: "35.0%",
-    top: "63.2%",
-    width: "4.5%",
-    aspectRatio: "1 / 0.88",
-    rotate: 2.1,
-    hoverRotate: 0,
-    paperBg:
-      "linear-gradient(155deg, #ebe2c4 0%, #e3d8b2 65%, #d6c89e 100%)",
-    nightFilter: "brightness(0.55) sepia(0.28) contrast(1.04)",
-    tapeTint: "rgba(186, 174, 134, 0.34)",
-    lines: ["Open to", "work *"],
-    accentLine: 1,
-    action: "work",
-    hint: "Open Work"
-  },
-  {
-    id: "pc-note-cpu",
-    left: "72.0%",
-    top: "66.5%",
-    width: "4.0%",
-    aspectRatio: "1 / 0.98",
-    rotate: -2.4,
-    hoverRotate: -0.4,
-    paperBg:
-      "linear-gradient(148deg, #dce3bf 0%, #cfd8ae 65%, #c1cc9c 100%)",
-    nightFilter: "brightness(0.46) sepia(0.28) contrast(1.05)",
-    tapeTint: "rgba(164, 176, 126, 0.32)",
-    lines: ["Try CD", "on desk"],
-    accentLine: 0,
-    action: "cd",
-    hint: "Open CD Tray"
-  }
 ];
 
 const WORK_PROJECTS = [
@@ -899,17 +846,24 @@ function computeRoomGeom(mode = "room") {
   const iw =
     mode === "room"
       ? Math.max(vw, vh * (1344 / 756))
-      : Math.max(
-        vw,
-        vh * (1344 / 756),
-        Math.min(1.02 * vh * (1344 / 269), 0.94 * vw * (1344 / 380))
-      );
+      : mode === "gameboy"
+        ? Math.max(
+          vw,
+          vh * (1344 / 756),
+          Math.min((vh * 0.78) / 172.24, (vw * 0.84) / 115) * 1344
+        )
+        : Math.max(
+          vw,
+          vh * (1344 / 756),
+          Math.min(1.02 * vh * (1344 / 269), 0.94 * vw * (1344 / 380))
+        );
   const k = iw / 1344;
   const ih = k * 756;
 
   const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
-  const ix = clamp(0.5 * vw - k * 673.5, vw - iw, 0);
-  const focusY = mode === "room" ? 378 : 333.5;
+  const focusX = mode === "gameboy" ? 242.6 : 673.5;
+  const ix = clamp(0.5 * vw - k * focusX, vw - iw, 0);
+  const focusY = mode === "gameboy" ? 415.7 : mode === "room" ? 378 : 333.5;
   const iy = clamp(0.5 * vh - k * focusY, vh - ih, 0);
 
   const x = ix + k * 483.5;
@@ -1401,6 +1355,17 @@ export default function RetroPCPortfolio() {
     playSynthBeep(soundOn, nextLamp ? "lamp_on" : "lamp_off");
     setNightLamp(nextLamp);
   };
+
+  useEffect(() => {
+    if (viewMode !== "gameboy") return;
+    const onEsc = (e) => {
+      if (e.key === "Escape") {
+        setViewMode("room");
+      }
+    };
+    window.addEventListener("keydown", onEsc);
+    return () => window.removeEventListener("keydown", onEsc);
+  }, [viewMode]);
 
   const openPage = (pageId) => {
     playSynthBeep(soundOn, "open");
@@ -2863,78 +2828,17 @@ export default function RetroPCPortfolio() {
               </div>
             )}
 
-            {/* Small Photorealistic Sticky Notes Directly on PC Monitor Bezel & CPU Tower */}
-            {PC_STICKY_NOTES.map((note) => (
-              <button
-                key={note.id}
-                type="button"
-                aria-label={`${note.lines.join(" ")} — ${note.hint}`}
-                onClick={() => {
-                  if (note.action === "cd") {
-                    handleCdButtonClick();
-                  } else {
-                    if (!poweredOn) setPoweredOn(true);
-                    openPage(note.action);
-                  }
-                }}
-                style={{
-                  left: note.left,
-                  top: note.top,
-                  width: note.width,
-                  aspectRatio: note.aspectRatio,
-                  background: note.paperBg,
-                  borderRadius: "1px 1px 6px 2px / 1px 1px 3px 1px",
-                  filter: nightLamp
-                    ? note.nightFilter
-                    : "brightness(0.94) contrast(1.02)",
-                  "--note-rot": `${note.rotate}deg`,
-                  "--note-hover-rot": `${note.hoverRotate}deg`,
-                  "--note-shadow": nightLamp
-                    ? "rgba(0, 0, 0, 0.65)"
-                    : "rgba(32, 22, 12, 0.36)",
-                  transformOrigin: "top center",
-                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.28)"
-                }}
-                className="room-sticky-note group pointer-events-auto absolute z-10 flex cursor-pointer flex-col items-center justify-center px-[0.25%] py-[0.2%] text-center text-[#2c2219]/90 focus-visible:outline-2 focus-visible:outline-[#f4f4f5]"
-              >
-                {/* Top matte adhesive strip */}
-                <span
-                  aria-hidden="true"
-                  style={{ background: note.tapeTint }}
-                  className="pointer-events-none absolute inset-x-0 top-0 h-[17%]"
-                />
-                {/* Subtle bottom edge lift highlight */}
-                <span
-                  aria-hidden="true"
-                  style={{
-                    background:
-                      "linear-gradient(180deg, transparent 55%, rgba(255,255,255,0.16) 100%)"
-                  }}
-                  className="pointer-events-none absolute inset-0 rounded-[inherit]"
-                />
-                {/* Real handwritten ink text sized proportionally to small PC Post-its */}
-                <span
-                  style={{
-                    fontSize: `${Math.max(7.5, geom.k * 10.2)}px`,
-                    lineHeight: 0.98
-                  }}
-                  className="relative z-10 flex flex-col items-center justify-center pt-[12%] font-handwriting font-semibold tracking-[0.01em]"
-                >
-                  {note.lines.map((line, i) => (
-                    <span
-                      key={line}
-                      className={`block whitespace-nowrap ${i === note.accentLine ? "font-bold" : ""}`}
-                    >
-                      {line}
-                    </span>
-                  ))}
-                </span>
-                {/* Subtle hover tooltip */}
-                <span className="pointer-events-none absolute -top-[18px] left-1/2 -translate-x-1/2 rounded-[2px] border border-[#f4f4f5]/75 bg-[#070709]/92 px-1.5 py-[1px] font-chivo text-[8.5px] font-medium whitespace-nowrap text-[#f4f4f5] opacity-0 shadow-[0_2px_6px_rgba(0,0,0,0.8)] transition-opacity duration-150 group-hover:opacity-100">
-                  {note.hint}
-                </span>
-              </button>
-            ))}
+            {/* Back-Left Display Stand + Interactive Working 1989 Nintendo Game Boy DMG-01 */}
+            <GameBoyConsole
+              isZoomed={viewMode === "gameboy"}
+              nightLamp={nightLamp}
+              soundEnabled={true}
+              scaleK={geom.k}
+              onZoomIn={() => {
+                playSynthBeep(soundOn, "click");
+                setViewMode("gameboy");
+              }}
+            />
           </div>
 
           {poweredOn && (
@@ -2975,39 +2879,55 @@ export default function RetroPCPortfolio() {
         <PixelPointerSvg pointer={cursorPointer} />
       </div>
 
-      {/* BOTTOM-LEFT PIXEL CAMERA ZOOM CONTROLS (Room <-> Close-up) */}
+      {/* BOTTOM-LEFT PIXEL CAMERA ZOOM CONTROLS (Room <-> Close-up / Game Boy) */}
       {geom.showRoom && (
-        <div
-          role="group"
-          aria-label="Camera"
-          className="fixed bottom-6 left-6 z-40 flex flex-col gap-0.5 rounded-xl bg-[#070709]/75 p-1 text-[#f4f4f5] shadow-[0_8px_28px_rgba(0,0,0,0.35)]"
-        >
-          <button
-            type="button"
-            aria-label="Zoom in"
-            title="Zoom in"
-            disabled={viewMode === "close"}
-            onClick={() => {
-              playSynthBeep(soundOn, "click");
-              setViewMode("close");
-            }}
-            className="grid h-9 w-9 place-items-center rounded-lg transition-colors hover:bg-[#f4f4f5]/15 disabled:cursor-default disabled:opacity-30"
+        <div className="fixed bottom-6 left-6 z-40 flex items-end gap-2.5">
+          <div
+            role="group"
+            aria-label="Camera"
+            className="flex flex-col gap-0.5 rounded-xl bg-[#070709]/75 p-1 text-[#f4f4f5] shadow-[0_8px_28px_rgba(0,0,0,0.35)]"
           >
-            <ZoomIcon type="in" />
-          </button>
-          <button
-            type="button"
-            aria-label="Zoom out"
-            title="Zoom out"
-            disabled={viewMode === "room"}
-            onClick={() => {
-              playSynthBeep(soundOn, "click");
-              setViewMode("room");
-            }}
-            className="grid h-9 w-9 place-items-center rounded-lg transition-colors hover:bg-[#f4f4f5]/15 disabled:cursor-default disabled:opacity-30"
-          >
-            <ZoomIcon type="out" />
-          </button>
+            <button
+              type="button"
+              aria-label="Zoom in"
+              title="Zoom in"
+              disabled={viewMode === "close" || viewMode === "gameboy"}
+              onClick={() => {
+                playSynthBeep(soundOn, "click");
+                setViewMode("close");
+              }}
+              className="grid h-9 w-9 place-items-center rounded-lg transition-colors hover:bg-[#f4f4f5]/15 disabled:cursor-default disabled:opacity-30"
+            >
+              <ZoomIcon type="in" />
+            </button>
+            <button
+              type="button"
+              aria-label="Zoom out"
+              title="Zoom out"
+              disabled={viewMode === "room"}
+              onClick={() => {
+                playSynthBeep(soundOn, "click");
+                setViewMode("room");
+              }}
+              className="grid h-9 w-9 place-items-center rounded-lg transition-colors hover:bg-[#f4f4f5]/15 disabled:cursor-default disabled:opacity-30"
+            >
+              <ZoomIcon type="out" />
+            </button>
+          </div>
+
+          {viewMode === "gameboy" && (
+            <button
+              type="button"
+              onClick={() => {
+                playSynthBeep(soundOn, "click");
+                setViewMode("room");
+              }}
+              className="flex h-9 items-center gap-1.5 rounded-lg border border-[#f4f4f5]/35 bg-[#070709]/85 px-3 font-chivo text-[11px] font-medium text-[#f4f4f5] shadow-[0_8px_28px_rgba(0,0,0,0.45)] transition-colors hover:bg-[#f4f4f5] hover:text-[#070709]"
+            >
+              <span>← Back to Desk</span>
+              <span className="text-[10px] opacity-65">(Esc)</span>
+            </button>
+          )}
         </div>
       )}
     </div>
