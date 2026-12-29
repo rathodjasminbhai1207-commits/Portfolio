@@ -65,7 +65,7 @@ function playGbTone(type = "blip") {
       note(680, 0, 0.04, "square", 0.035);
     }
   } catch {
-    // Ignore autoplay errors before user gesture
+    // Ignore autoplay restrictions
   }
 }
 
@@ -123,8 +123,8 @@ function rotateMatrix(mat) {
 }
 
 /**
- * Interactive hardware overlay locked directly onto the real photographed
- * 1989 Nintendo Game Boy on the left side of the desk in room-old-day.png / room-old-night.png.
+ * Razor-sharp photorealistic HD Nintendo Game Boy DMG-01 sprite (`/retro-pc/gameboy-hd.png`, 579x997)
+ * placed at realistic small tabletop size on the left side of the monitor with pixel-locked LCD & buttons.
  */
 export default function GameBoyConsole({
   isZoomed,
@@ -720,69 +720,100 @@ export default function GameBoyConsole({
   }, [mode, menuIdx, score, highScore, effectiveSound, sfx]);
 
   return (
-    <>
-      {/* Room-View Click Hitbox + Play Prompt Above Real Photographed Game Boy on Table */}
+    <div
+      style={{
+        left: "29.4%",
+        top: "64.8%",
+        width: "5.35%",
+        aspectRatio: "579 / 997"
+      }}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (!isZoomed) onZoomIn();
+      }}
+      className={`pointer-events-auto absolute z-20 select-none ${
+        isZoomed ? "cursor-default" : "cursor-pointer"
+      }`}
+    >
+      {/* Subtle Hover / Room Discovery Prompt Above Game Boy */}
       {!isZoomed && (
-        <button
-          type="button"
-          onClick={onZoomIn}
-          aria-label="Zoom in to play Nintendo Game Boy"
-          style={{
-            left: "28.9%",
-            top: "64.6%",
-            width: "6.4%",
-            height: "17.6%"
-          }}
-          className="group pointer-events-auto absolute z-20 cursor-pointer rounded-[6px] focus-visible:outline-2 focus-visible:outline-[#f4f4f5]"
+        <div
+          aria-hidden="true"
+          style={{ left: "50%", top: "-22%" }}
+          className="click-hint-bob pointer-events-none absolute flex -translate-x-1/2 flex-col items-center gap-[1px]"
         >
-          <div
+          <span className="rounded-[2px] border border-[#f4f4f5]/75 bg-[#070709]/92 px-1.5 py-[1px] font-chivo text-[8.5px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#f4f4f5]">
+            Play Game
+          </span>
+          <svg
+            viewBox="0 0 10 6"
+            width="8"
+            height="5"
             aria-hidden="true"
-            style={{ left: "50%", top: "-22%" }}
-            className="click-hint-bob pointer-events-none absolute flex -translate-x-1/2 flex-col items-center gap-[1px]"
+            className="text-[#f4f4f5] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
           >
-            <span className="rounded-[2px] border border-[#f4f4f5]/75 bg-[#070709]/92 px-1.5 py-[1px] font-chivo text-[8.5px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#f4f4f5]">
-              Play Game
-            </span>
-            <svg
-              viewBox="0 0 10 6"
-              width="8"
-              height="5"
-              aria-hidden="true"
-              className="text-[#f4f4f5] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
-            >
-              <path d="M1 1 L5 5 L9 1 Z" fill="currentColor" />
-            </svg>
-          </div>
-        </button>
+            <path d="M1 1 L5 5 L9 1 Z" fill="currentColor" />
+          </svg>
+        </div>
       )}
 
-      {/* Glowing Red Battery LED Over Real Game Boy Photo */}
+      {/* Grounded Contact Shadow Under Display Stand on Walnut Desk */}
       <div
         aria-hidden="true"
         style={{
-          left: "30.42%",
-          top: "68.58%",
-          width: "0.28%",
-          aspectRatio: "1 / 1",
-          background: isZoomed ? "#ef4444" : "transparent",
-          boxShadow: isZoomed ? "0 0 6px #ef4444, 0 0 10px rgba(239, 68, 68, 0.7)" : "none"
+          left: "-4%",
+          right: "-4%",
+          bottom: "-3.5%",
+          height: "6.5%",
+          background: nightLamp
+            ? "radial-gradient(ellipse at center, rgba(0,0,0,0.85) 0%, transparent 72%)"
+            : "radial-gradient(ellipse at center, rgba(20,10,4,0.65) 0%, transparent 72%)",
+          filter: "blur(3px)"
         }}
-        className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-300"
+        className="pointer-events-none absolute transition-all duration-700"
       />
 
-      {/* Crisp Olive-Green 160x144 DMG-01 LCD Display Mapped Pixel-Exact Onto Photo */}
+      {/* Razor-Sharp 579x997 Studio Photograph Sprite of Game Boy + Matte Black Stand */}
+      <img
+        src="/retro-pc/gameboy-hd.png"
+        alt="Nintendo Game Boy DMG-01"
+        draggable={false}
+        style={{
+          filter: nightLamp
+            ? isZoomed
+              ? "brightness(0.76) sepia(0.16) contrast(1.02) drop-shadow(-3px 4px 8px rgba(0,0,0,0.75))"
+              : "brightness(0.52) sepia(0.24) contrast(1.02) drop-shadow(-3px 4px 8px rgba(0,0,0,0.78))"
+            : "brightness(0.92) contrast(1.02) drop-shadow(-3px 4px 6px rgba(24,14,6,0.42))"
+        }}
+        className="h-full w-full transition-all duration-700 ease-in-out select-none"
+      />
+
+      {/* Glowing Red Battery LED Inside Dark Bezel */}
+      <div
+        aria-hidden="true"
+        style={{
+          left: "13.90%",
+          top: "22.42%",
+          width: "3.2%",
+          aspectRatio: "1 / 1",
+          background: isZoomed ? "#ef4444" : "transparent",
+          boxShadow: isZoomed ? "0 0 6px #ef4444, 0 0 10px rgba(239,68,68,0.8)" : "none"
+        }}
+        className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-300"
+      />
+
+      {/* Crisp Olive-Green 160x144 DMG-01 LCD Screen Fitted Pixel-Exact Into HD Bezel */}
       <div
         style={{
-          left: "30.92%",
-          top: "67.26%",
-          width: "2.52%",
-          height: "4.36%",
-          transform: "rotate(-1.8deg) skewX(3.8deg)",
+          left: "25.22%",
+          top: "13.94%",
+          width: "51.30%",
+          height: "26.78%",
           opacity: isZoomed || mode !== "idle" ? 1 : 0,
-          filter: nightLamp ? "brightness(0.78) sepia(0.18)" : "brightness(0.92)",
+          filter: nightLamp ? "brightness(0.84) sepia(0.12)" : "brightness(0.96)",
           boxShadow: "inset 0 2px 5px rgba(15, 56, 15, 0.55)"
         }}
-        className="pointer-events-none absolute z-20 overflow-hidden rounded-[2px] transition-opacity duration-300"
+        className="pointer-events-none absolute overflow-hidden rounded-[2px] transition-opacity duration-300"
       >
         <canvas
           ref={canvasRef}
@@ -795,7 +826,7 @@ export default function GameBoyConsole({
           aria-hidden="true"
           style={{
             background:
-              "repeating-linear-gradient(0deg, rgba(15,56,15,0.09) 0 1px, transparent 1px 2px), repeating-linear-gradient(90deg, rgba(15,56,15,0.09) 0 1px, transparent 1px 2px)"
+              "repeating-linear-gradient(0deg, rgba(15,56,15,0.08) 0 1px, transparent 1px 2px), repeating-linear-gradient(90deg, rgba(15,56,15,0.08) 0 1px, transparent 1px 2px)"
           }}
           className="absolute inset-0"
         />
@@ -803,82 +834,98 @@ export default function GameBoyConsole({
           aria-hidden="true"
           style={{
             background:
-              "linear-gradient(135deg, rgba(255,255,255,0.16) 0%, transparent 48%)"
+              "linear-gradient(135deg, rgba(255,255,255,0.14) 0%, transparent 48%)"
           }}
           className="absolute inset-0"
         />
       </div>
 
-      {/* Physical Working Tactile Button Hitboxes Mapped Pixel-Exact Onto Game Boy Photo */}
+      {/* Physical Working Tactile Controls Mapped Pixel-Exact Over HD Game Boy Photo */}
       {isZoomed && (
-        <div className="pointer-events-auto contents">
-          {/* D-Pad Directions */}
-          {[
-            { id: "up", label: "D-Pad Up", left: "30.88%", top: "74.02%", w: "0.55%", h: "1.10%" },
-            { id: "down", label: "D-Pad Down", left: "31.02%", top: "75.78%", w: "0.55%", h: "1.10%" },
-            { id: "left", label: "D-Pad Left", left: "30.38%", top: "74.88%", w: "0.62%", h: "1.05%" },
-            { id: "right", label: "D-Pad Right", left: "31.32%", top: "74.74%", w: "0.62%", h: "1.05%" }
-          ].map((btn) => (
-            <button
-              key={btn.id}
-              type="button"
-              aria-label={btn.label}
-              onClick={() => triggerControl(btn.id)}
-              style={{
-                left: btn.left,
-                top: btn.top,
-                width: btn.w,
-                height: btn.h,
-                background: pressedBtn === btn.id ? "rgba(255,255,255,0.22)" : "transparent"
-              }}
-              className="pointer-events-auto absolute z-30 cursor-pointer rounded-[2px] transition-colors duration-75"
-            />
-          ))}
+        <>
+          {/* D-Pad Cross Hitboxes */}
+          <div
+            style={{
+              left: "7.94%",
+              top: "58.07%",
+              width: "25.22%",
+              height: "13.94%"
+            }}
+            className="absolute"
+          >
+            {[
+              { id: "up", label: "D-Pad Up", style: { left: "32%", top: "0%", width: "36%", height: "38%" } },
+              { id: "down", label: "D-Pad Down", style: { left: "32%", bottom: "0%", width: "36%", height: "38%" } },
+              { id: "left", label: "D-Pad Left", style: { left: "0%", top: "32%", width: "38%", height: "36%" } },
+              { id: "right", label: "D-Pad Right", style: { right: "0%", top: "32%", width: "38%", height: "36%" } }
+            ].map((btn) => (
+              <button
+                key={btn.id}
+                type="button"
+                aria-label={btn.label}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  triggerControl(btn.id);
+                }}
+                style={{
+                  ...btn.style,
+                  background: pressedBtn === btn.id ? "rgba(255,255,255,0.22)" : "transparent"
+                }}
+                className="pointer-events-auto absolute z-30 cursor-pointer rounded-[2px] transition-colors duration-75"
+              />
+            ))}
+          </div>
 
           {/* Burgundy B & A Buttons */}
           {[
-            { id: "b", label: "Game Boy B Button", left: "33.54%", top: "75.34%", w: "0.68%", h: "0.96%" },
-            { id: "a", label: "Game Boy A Button", left: "34.28%", top: "74.54%", w: "0.68%", h: "0.96%" }
+            { id: "b", label: "Game Boy B Button", left: "64.25%", top: "63.19%", width: "11.74%", height: "6.82%" },
+            { id: "a", label: "Game Boy A Button", left: "80.66%", top: "58.78%", width: "11.92%", height: "6.72%" }
           ].map((btn) => (
             <button
               key={btn.id}
               type="button"
               aria-label={btn.label}
-              onClick={() => triggerControl(btn.id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                triggerControl(btn.id);
+              }}
               style={{
                 left: btn.left,
                 top: btn.top,
-                width: btn.w,
-                height: btn.h,
+                width: btn.width,
+                height: btn.height,
                 background: pressedBtn === btn.id ? "rgba(0,0,0,0.34)" : "transparent"
               }}
               className="pointer-events-auto absolute z-30 cursor-pointer rounded-full transition-colors duration-75"
             />
           ))}
 
-          {/* SELECT & START Rubber Pills */}
+          {/* Tilted SELECT & START Rubber Pills */}
           {[
-            { id: "select", label: "Game Boy SELECT", left: "31.76%", top: "77.32%", w: "0.68%", h: "0.70%" },
-            { id: "start", label: "Game Boy START", left: "32.50%", top: "77.18%", w: "0.68%", h: "0.70%" }
+            { id: "select", label: "Game Boy SELECT", left: "30.57%", top: "77.23%", width: "11.57%", height: "4.31%" },
+            { id: "start", label: "Game Boy START", left: "47.67%", top: "77.23%", width: "11.40%", height: "4.31%" }
           ].map((btn) => (
             <button
               key={btn.id}
               type="button"
               aria-label={btn.label}
-              onClick={() => triggerControl(btn.id)}
+              onClick={(e) => {
+                e.stopPropagation();
+                triggerControl(btn.id);
+              }}
               style={{
                 left: btn.left,
                 top: btn.top,
-                width: btn.w,
-                height: btn.h,
-                transform: "rotate(-25deg)",
+                width: btn.width,
+                height: btn.height,
+                transform: "rotate(-28deg)",
                 background: pressedBtn === btn.id ? "rgba(0,0,0,0.34)" : "transparent"
               }}
               className="pointer-events-auto absolute z-30 cursor-pointer rounded-full transition-colors duration-75"
             />
           ))}
-        </div>
+        </>
       )}
-    </>
+    </div>
   );
 }

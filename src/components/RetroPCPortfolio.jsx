@@ -850,7 +850,7 @@ function computeRoomGeom(mode = "room") {
         ? Math.max(
           vw,
           vh * (1344 / 756),
-          Math.min((vh * 0.78) / 132, (vw * 0.80) / 100) * 1344
+          Math.min((vh * 0.8) / 124, (vw * 0.82) / 86) * 1344
         )
         : Math.max(
           vw,
@@ -861,9 +861,9 @@ function computeRoomGeom(mode = "room") {
   const ih = k * 756;
 
   const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
-  const focusX = mode === "gameboy" ? 432 : 673.5;
+  const focusX = mode === "gameboy" ? 431 : 673.5;
   const ix = clamp(0.5 * vw - k * focusX, vw - iw, 0);
-  const focusY = mode === "gameboy" ? 554 : mode === "room" ? 378 : 333.5;
+  const focusY = mode === "gameboy" ? 552 : mode === "room" ? 378 : 333.5;
   const iy = clamp(0.5 * vh - k * focusY, vh - ih, 0);
 
   const x = ix + k * 483.5;
