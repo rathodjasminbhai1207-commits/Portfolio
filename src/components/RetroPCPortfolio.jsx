@@ -120,6 +120,55 @@ const DESKTOP_PAGES = [
   { id: "cv", label: "CV" }
 ];
 
+const ROOM_STICKY_NOTES = [
+  {
+    id: "note-about",
+    left: "23.8%",
+    top: "26.4%",
+    width: "6.6%",
+    aspectRatio: "1 / 0.94",
+    rotate: -3.8,
+    paperBg: "linear-gradient(155deg, #f8e88c 0%, #f1da69 65%, #e6cb54 100%)",
+    nightFilter: "brightness(0.84) sepia(0.24) saturate(1.12)",
+    tapeTint: "rgba(210, 184, 72, 0.45)",
+    lines: ["Hey! I'm Jazz", "UI/UX @ KOKO", "Open to work *"],
+    accentLine: 2,
+    action: "about",
+    hint: "Open About me"
+  },
+  {
+    id: "note-cd",
+    left: "24.8%",
+    top: "40.6%",
+    width: "6.2%",
+    aspectRatio: "1 / 0.92",
+    rotate: 2.9,
+    paperBg: "linear-gradient(155deg, #e2efd4 0%, #d2e4c2 68%, #c2d7b0 100%)",
+    nightFilter: "brightness(0.76) sepia(0.26) saturate(0.95)",
+    tapeTint: "rgba(172, 194, 154, 0.48)",
+    lines: ["Don't miss:", "Insert the CD", "on desk ->"],
+    accentLine: 1,
+    action: "cd",
+    hint: "Open CD Tray"
+  },
+  {
+    id: "note-work",
+    left: "34.8%",
+    top: "63.1%",
+    width: "7.8%",
+    height: "4.6%",
+    rotate: -1.3,
+    paperBg: "linear-gradient(155deg, #fae3b5 0%, #f1d49c 70%, #e5c385 100%)",
+    nightFilter: "brightness(0.68) sepia(0.22) saturate(1.0)",
+    tapeTint: "rgba(210, 174, 114, 0.44)",
+    lines: ["Click PC icons ^"],
+    accentLine: 0,
+    compact: true,
+    action: "work",
+    hint: "Open Work"
+  }
+];
+
 const WORK_PROJECTS = [
   {
     id: "bolo",
@@ -2808,6 +2857,78 @@ export default function RetroPCPortfolio() {
                 </svg>
               </div>
             )}
+
+            {/* Physical Handwritten Paper Sticky Notes on Wall & Monitor Bezel (Day/Night reactive) */}
+            {ROOM_STICKY_NOTES.map((note) => (
+              <button
+                key={note.id}
+                type="button"
+                aria-label={`${note.lines.join(" ")} — ${note.hint}`}
+                onClick={() => {
+                  if (note.action === "cd") {
+                    handleCdButtonClick();
+                  } else {
+                    if (!poweredOn) setPoweredOn(true);
+                    openPage(note.action);
+                  }
+                }}
+                style={{
+                  left: note.left,
+                  top: note.top,
+                  width: note.width,
+                  aspectRatio: note.aspectRatio,
+                  height: note.height,
+                  background: note.paperBg,
+                  filter: nightLamp
+                    ? note.nightFilter
+                    : "brightness(0.95) contrast(1.02)",
+                  "--note-rot": `${note.rotate}deg`,
+                  transformOrigin: "top center",
+                  boxShadow: nightLamp
+                    ? "-2px 4px 10px rgba(0, 0, 0, 0.62), 0 1px 2px rgba(0, 0, 0, 0.35)"
+                    : "-3px 4px 8px rgba(32, 22, 12, 0.34), 0 1px 2px rgba(32, 22, 12, 0.18)",
+                  clipPath: "polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%)"
+                }}
+                className="room-sticky-note group pointer-events-auto absolute z-10 flex cursor-pointer flex-col justify-center rounded-[1px] px-[0.45%] py-[0.35%] text-left text-[#251e18] focus-visible:outline-2 focus-visible:outline-[#f4f4f5]"
+              >
+                {/* Top matte adhesive glue strip */}
+                <span
+                  aria-hidden="true"
+                  style={{ background: note.tapeTint }}
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[18%]"
+                />
+                {/* Subtle lifted bottom-right paper curl fold */}
+                <span
+                  aria-hidden="true"
+                  style={{
+                    background:
+                      "linear-gradient(135deg, rgba(0,0,0,0.09) 0%, rgba(255,255,255,0.28) 100%)"
+                  }}
+                  className="pointer-events-none absolute right-0 bottom-0 h-[5px] w-[5px]"
+                />
+                {/* Handwritten pen text scaled proportionally with room canvas */}
+                <span
+                  style={{
+                    fontSize: `${Math.max(8.5, geom.k * (note.compact ? 11.2 : 12.6))}px`,
+                    lineHeight: note.compact ? 1 : 1.04
+                  }}
+                  className={`relative z-10 flex flex-col font-handwriting font-semibold tracking-[0.01em] ${note.compact ? "items-center justify-center text-center" : "items-start gap-[0.5px] pt-[12%]"}`}
+                >
+                  {note.lines.map((line, i) => (
+                    <span
+                      key={line}
+                      className={`block whitespace-nowrap ${i === note.accentLine ? "font-bold underline decoration-[#251e18]/45 decoration-1 underline-offset-2" : ""}`}
+                    >
+                      {line}
+                    </span>
+                  ))}
+                </span>
+                {/* Hover pixel label tooltip */}
+                <span className="pointer-events-none absolute -top-[18px] left-1/2 -translate-x-1/2 rounded-[2px] border border-[#f4f4f5]/75 bg-[#070709]/92 px-1.5 py-[1px] font-chivo text-[8.5px] font-medium whitespace-nowrap text-[#f4f4f5] opacity-0 shadow-[0_2px_6px_rgba(0,0,0,0.8)] transition-opacity duration-150 group-hover:opacity-100">
+                  {note.hint}
+                </span>
+              </button>
+            ))}
           </div>
 
           {poweredOn && (
