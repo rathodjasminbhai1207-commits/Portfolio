@@ -722,9 +722,9 @@ export default function GameBoyConsole({
   return (
     <div
       style={{
-        left: "28.5%",
-        top: "61.8%",
-        width: "4.65%",
+        left: "22.2%",
+        top: "64.5%",
+        width: "4.95%",
         aspectRatio: "579 / 997"
       }}
       onClick={(e) => {
