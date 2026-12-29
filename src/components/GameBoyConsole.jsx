@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
 /**
- * Shared tiny Web Audio DMG-01 8-bit square/triangle synth for Game Boy sound effects.
+ * Shared Web Audio DMG-01 8-bit square/sawtooth chiptune synth for Game Boy sound effects.
  */
 let gbAudioCtx = null;
 function playGbTone(type = "blip") {
@@ -31,7 +31,6 @@ function playGbTone(type = "blip") {
     };
 
     if (type === "boot") {
-      // Classic DMG ba-ding!
       note(1046.5, 0.0, 0.11, "square", 0.055);
       note(2093.0, 0.09, 0.42, "square", 0.06);
     } else if (type === "move") {
@@ -78,12 +77,11 @@ const DMG = {
 };
 
 const GAMES = [
-  { id: "tetris", title: "BRICK DROP", sub: "1989 PUZZLE" },
+  { id: "tetris", title: "BRICK DROP", sub: "PUZZLE" },
   { id: "snake", title: "SERPENT 89", sub: "ARCADE" },
   { id: "invaders", title: "STAR GUARD", sub: "SHOOTER" }
 ];
 
-// Classic 7 Tetrominoes
 const TETROMINOES = [
   [[1, 1, 1, 1]],
   [
@@ -125,15 +123,13 @@ function rotateMatrix(mat) {
 }
 
 /**
- * Photorealistic 1989 Nintendo Game Boy (DMG-01) mounted upright on a dark walnut tabletop stand
- * in the back-left corner of the retro room, with interactive physical hardware buttons
- * and live classic olive-green dot-matrix games rendered inside its real screen.
+ * Interactive hardware overlay locked directly onto the real photographed
+ * 1989 Nintendo Game Boy on the left side of the desk in room-old-day.png / room-old-night.png.
  */
 export default function GameBoyConsole({
   isZoomed,
   nightLamp,
   soundEnabled,
-  scaleK,
   onZoomIn
 }) {
   const [mode, setMode] = useState("idle"); // "idle" | "menu" | "playing" | "gameover"
@@ -154,7 +150,6 @@ export default function GameBoyConsole({
     if (soundRef.current) playGbTone(kind);
   }, []);
 
-  // Initialize game state for the selected cartridge
   const startGame = useCallback(
     (gameId) => {
       setActiveGame(gameId);
@@ -209,7 +204,6 @@ export default function GameBoyConsole({
           alienDir: 1,
           wave: 1,
           score: 0,
-          shootCooldown: 0,
           tickAt: 0
         };
       }
@@ -219,7 +213,6 @@ export default function GameBoyConsole({
     [sfx]
   );
 
-  // Trigger boot into cartridge menu when user first zooms in
   useEffect(() => {
     if (isZoomed && mode === "idle") {
       setMode("menu");
@@ -227,7 +220,6 @@ export default function GameBoyConsole({
     }
   }, [isZoomed, mode, sfx]);
 
-  // Helper: collide check for Tetris
   const tetrisCollides = (board, shape, px, py) => {
     for (let r = 0; r < shape.length; r++) {
       for (let c = 0; c < shape[0].length; c++) {
@@ -241,11 +233,10 @@ export default function GameBoyConsole({
     return false;
   };
 
-  // Unified Hardware Button Input Handler (works for mouse click, touch, AND keyboard)
   const triggerControl = useCallback(
     (btn) => {
       setPressedBtn(btn);
-      setTimeout(() => setPressedBtn((cur) => (cur === btn ? null : cur)), 110);
+      setTimeout(() => setPressedBtn((cur) => (cur === btn ? null : cur)), 120);
 
       if (!isZoomed) {
         onZoomIn();
@@ -367,7 +358,6 @@ export default function GameBoyConsole({
     [isZoomed, onZoomIn, mode, menuIdx, activeGame, startGame, sfx]
   );
 
-  // Keyboard bindings when zoomed into Game Boy
   useEffect(() => {
     if (!isZoomed) return;
     const onKeyDown = (e) => {
@@ -411,7 +401,6 @@ export default function GameBoyConsole({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isZoomed, triggerControl]);
 
-  // Main 160x144 Olive-Green DMG-01 LCD Rendering & Game Loop
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -423,51 +412,40 @@ export default function GameBoyConsole({
       ctx.fillRect(0, 0, 160, 144);
 
       if (mode === "idle") {
-        // Subtle standby Game Boy welcome splash even before zooming in
-        ctx.fillStyle = DMG.darkest;
-        ctx.fillRect(14, 48, 132, 2);
-        ctx.fillRect(14, 92, 132, 2);
-        ctx.font = "bold 13px monospace";
-        ctx.textAlign = "center";
-        ctx.fillText("GAME BOY", 80, 68);
-        ctx.fillStyle = DMG.dark;
-        ctx.font = "bold 8px monospace";
-        ctx.fillText("CLICK TO PLAY", 80, 84);
         rafId = requestAnimationFrame(draw);
         return;
       }
 
       if (mode === "menu") {
         ctx.fillStyle = DMG.darkest;
-        ctx.fillRect(0, 0, 160, 19);
+        ctx.fillRect(0, 0, 160, 20);
         ctx.fillStyle = DMG.lightest;
         ctx.font = "bold 10px monospace";
         ctx.textAlign = "center";
-        ctx.fillText("DMG-01 ARCADE", 80, 13);
+        ctx.fillText("DMG-01 ARCADE", 80, 14);
 
         GAMES.forEach((g, idx) => {
           const y = 32 + idx * 27;
           const active = idx === menuIdx;
-          if (active) {
-            ctx.fillStyle = DMG.darkest;
-            ctx.fillRect(12, y - 4, 136, 22);
-          } else {
-            ctx.fillStyle = DMG.light;
-            ctx.fillRect(12, y - 4, 136, 22);
-          }
+          ctx.fillStyle = active ? DMG.darkest : DMG.light;
+          ctx.fillRect(10, y - 4, 140, 22);
           ctx.fillStyle = active ? DMG.lightest : DMG.darkest;
           ctx.textAlign = "left";
           ctx.font = "bold 10px monospace";
-          ctx.fillText(`${active ? ">" : " "} ${g.title}`, 18, y + 7);
+          ctx.fillText(`${active ? ">" : " "} ${g.title}`, 14, y + 7);
           ctx.font = "7px monospace";
           ctx.textAlign = "right";
-          ctx.fillText(g.sub, 142, y + 7);
+          ctx.fillText(g.sub, 145, y + 7);
         });
 
         ctx.fillStyle = DMG.dark;
         ctx.textAlign = "center";
         ctx.font = "bold 8px monospace";
-        ctx.fillText(`HI:${String(highScore).padStart(4, "0")}  SFX:${effectiveSound ? "ON" : "OFF"}`, 80, 122);
+        ctx.fillText(
+          `HI:${String(highScore).padStart(4, "0")} SFX:${effectiveSound ? "ON" : "OFF"}`,
+          80,
+          122
+        );
         ctx.fillStyle = DMG.darkest;
         ctx.fillText("PRESS A / START", 80, 136);
         rafId = requestAnimationFrame(draw);
@@ -485,7 +463,6 @@ export default function GameBoyConsole({
             if (!tetrisCollides(board, piece.shape, piece.x, piece.y + 1)) {
               piece.y += 1;
             } else {
-              // Lock piece
               for (let r = 0; r < piece.shape.length; r++) {
                 for (let c = 0; c < piece.shape[0].length; c++) {
                   if (piece.shape[r][c] && piece.y + r >= 0) {
@@ -493,7 +470,6 @@ export default function GameBoyConsole({
                   }
                 }
               }
-              // Clear lines
               let cleared = 0;
               for (let r = st.rows - 1; r >= 0; r--) {
                 if (board[r].every((v) => v === 1)) {
@@ -525,7 +501,6 @@ export default function GameBoyConsole({
             }
           }
 
-          // Draw Tetris Well
           const cell = 8;
           const ox = 16;
           const oy = 8;
@@ -545,7 +520,6 @@ export default function GameBoyConsole({
               }
             }
           }
-          // Active piece
           for (let r = 0; r < st.piece.shape.length; r++) {
             for (let c = 0; c < st.piece.shape[0].length; c++) {
               if (st.piece.shape[r][c]) {
@@ -560,7 +534,6 @@ export default function GameBoyConsole({
             }
           }
 
-          // HUD Sidebar
           ctx.fillStyle = DMG.darkest;
           ctx.textAlign = "left";
           ctx.font = "bold 8px monospace";
@@ -614,13 +587,12 @@ export default function GameBoyConsole({
             }
           }
 
-          // HUD Header
           ctx.fillStyle = DMG.darkest;
           ctx.fillRect(0, 0, 160, 16);
           ctx.fillStyle = DMG.lightest;
           ctx.font = "bold 8px monospace";
           ctx.textAlign = "left";
-          ctx.fillText(`SERPENT  SCORE:${st.score}`, 6, 11);
+          ctx.fillText(`SERPENT  SCR:${st.score}`, 6, 11);
 
           const cell = 9;
           const ox = 8;
@@ -631,10 +603,8 @@ export default function GameBoyConsole({
           ctx.fillStyle = DMG.light;
           ctx.fillRect(ox, oy, st.cols * cell, st.rows * cell);
 
-          // Food
           ctx.fillStyle = DMG.darkest;
           ctx.fillRect(ox + st.food.x * cell + 2, oy + st.food.y * cell + 2, cell - 4, cell - 4);
-          // Snake
           st.snake.forEach((seg, idx) => {
             ctx.fillStyle = idx === 0 ? DMG.darkest : DMG.dark;
             ctx.fillRect(ox + seg.x * cell + 1, oy + seg.y * cell + 1, cell - 2, cell - 2);
@@ -642,13 +612,11 @@ export default function GameBoyConsole({
         } else if (st.kind === "invaders") {
           if (ts - st.tickAt >= 48) {
             st.tickAt = ts;
-            // Move player bullets
             st.bullets.forEach((b) => {
               b.y -= 4;
             });
             st.bullets = st.bullets.filter((b) => b.y > 14);
 
-            // Move aliens
             const aliveAliens = st.aliens.filter((a) => a.alive);
             if (aliveAliens.length === 0) {
               st.wave += 1;
@@ -675,14 +643,12 @@ export default function GameBoyConsole({
                 });
               }
 
-              // Enemy occasional fire
               if (Math.random() < 0.045 && st.enemyBullets.length < 3) {
                 const shooter = aliveAliens[Math.floor(Math.random() * aliveAliens.length)];
                 st.enemyBullets.push({ x: shooter.x + 4, y: shooter.y + 8 });
               }
             }
 
-            // Bullet vs Alien collisions
             st.bullets.forEach((b) => {
               st.aliens.forEach((a) => {
                 if (a.alive && Math.abs(b.x - (a.x + 5)) < 7 && Math.abs(b.y - (a.y + 4)) < 6) {
@@ -696,7 +662,6 @@ export default function GameBoyConsole({
               });
             });
 
-            // Enemy bullet vs Player
             st.enemyBullets.forEach((eb) => {
               eb.y += 2.6;
               if (Math.abs(eb.x - st.playerX) < 7 && Math.abs(eb.y - 129) < 5) {
@@ -707,15 +672,13 @@ export default function GameBoyConsole({
             st.enemyBullets = st.enemyBullets.filter((eb) => eb.y < 144);
           }
 
-          // HUD
           ctx.fillStyle = DMG.darkest;
           ctx.fillRect(0, 0, 160, 14);
           ctx.fillStyle = DMG.lightest;
           ctx.font = "bold 8px monospace";
           ctx.textAlign = "left";
-          ctx.fillText(`WAVE:${st.wave}  SCR:${st.score}`, 6, 10);
+          ctx.fillText(`WAVE:${st.wave} SCR:${st.score}`, 6, 10);
 
-          // Aliens
           st.aliens.forEach((a) => {
             if (!a.alive) return;
             ctx.fillStyle = a.row === 0 ? DMG.darkest : DMG.dark;
@@ -725,12 +688,10 @@ export default function GameBoyConsole({
             ctx.fillRect(a.x + 6, a.y + 2, 2, 2);
           });
 
-          // Player cannon
           ctx.fillStyle = DMG.darkest;
           ctx.fillRect(st.playerX - 6, 128, 12, 5);
           ctx.fillRect(st.playerX - 2, 124, 4, 4);
 
-          // Bullets
           st.bullets.forEach((b) => ctx.fillRect(b.x - 1, b.y - 3, 2, 5));
           ctx.fillStyle = DMG.dark;
           st.enemyBullets.forEach((eb) => ctx.fillRect(eb.x - 1, eb.y, 2, 5));
@@ -739,16 +700,16 @@ export default function GameBoyConsole({
 
       if (mode === "gameover") {
         ctx.fillStyle = DMG.darkest;
-        ctx.fillRect(16, 36, 128, 72);
+        ctx.fillRect(14, 34, 132, 76);
         ctx.fillStyle = DMG.lightest;
         ctx.font = "bold 12px monospace";
         ctx.textAlign = "center";
-        ctx.fillText("GAME OVER", 80, 58);
+        ctx.fillText("GAME OVER", 80, 56);
         ctx.font = "bold 9px monospace";
-        ctx.fillText(`SCORE: ${score}`, 80, 75);
-        ctx.fillText("START: RETRY", 80, 91);
+        ctx.fillText(`SCORE: ${score}`, 80, 73);
+        ctx.fillText("START: RETRY", 80, 90);
         ctx.font = "7px monospace";
-        ctx.fillText("SELECT: CARTRIDGES", 80, 102);
+        ctx.fillText("SELECT: GAMES", 80, 102);
       }
 
       rafId = requestAnimationFrame(draw);
@@ -758,515 +719,166 @@ export default function GameBoyConsole({
     return () => cancelAnimationFrame(rafId);
   }, [mode, menuIdx, score, highScore, effectiveSound, sfx]);
 
-  const k = Math.max(0.5, scaleK || 1);
-
   return (
-    <div
-      style={{
-        left: "14.4%",
-        top: "43.6%",
-        width: "7.3%",
-        aspectRatio: "90 / 158",
-        filter: nightLamp
-          ? "brightness(0.84) sepia(0.18) drop-shadow(-4px 6px 10px rgba(0, 0, 0, 0.72))"
-          : "brightness(0.95) drop-shadow(-4px 5px 8px rgba(24, 16, 8, 0.42))"
-      }}
-      onClick={(e) => {
-        e.stopPropagation();
-        if (!isZoomed) onZoomIn();
-      }}
-      className={`pointer-events-auto absolute z-20 transition-all duration-700 ease-in-out select-none ${
-        isZoomed ? "cursor-default" : "cursor-pointer"
-      }`}
-    >
-      {/* Subtle Hover & Discovery Prompt Above Game Boy in Room View */}
+    <>
+      {/* Room-View Click Hitbox + Play Prompt Above Real Photographed Game Boy on Table */}
       {!isZoomed && (
-        <div
-          aria-hidden="true"
+        <button
+          type="button"
+          onClick={onZoomIn}
+          aria-label="Zoom in to play Nintendo Game Boy"
           style={{
-            left: "50%",
-            top: "-18%"
+            left: "28.9%",
+            top: "64.6%",
+            width: "6.4%",
+            height: "17.6%"
           }}
-          className="click-hint-bob pointer-events-none absolute -translate-x-1/2 flex flex-col items-center gap-[1px]"
+          className="group pointer-events-auto absolute z-20 cursor-pointer rounded-[6px] focus-visible:outline-2 focus-visible:outline-[#f4f4f5]"
         >
-          <span className="rounded-[2px] border border-[#f4f4f5]/75 bg-[#070709]/92 px-1.5 py-[1px] font-chivo text-[8.5px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#f4f4f5]">
-            Play Game
-          </span>
-          <svg
-            viewBox="0 0 10 6"
-            width="8"
-            height="5"
+          <div
             aria-hidden="true"
-            className="text-[#f4f4f5] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+            style={{ left: "50%", top: "-22%" }}
+            className="click-hint-bob pointer-events-none absolute flex -translate-x-1/2 flex-col items-center gap-[1px]"
           >
-            <path d="M1 1 L5 5 L9 1 Z" fill="currentColor" />
-          </svg>
-        </div>
+            <span className="rounded-[2px] border border-[#f4f4f5]/75 bg-[#070709]/92 px-1.5 py-[1px] font-chivo text-[8.5px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#f4f4f5]">
+              Play Game
+            </span>
+            <svg
+              viewBox="0 0 10 6"
+              width="8"
+              height="5"
+              aria-hidden="true"
+              className="text-[#f4f4f5] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+            >
+              <path d="M1 1 L5 5 L9 1 Z" fill="currentColor" />
+            </svg>
+          </div>
+        </button>
       )}
 
-      {/* Angled Dark Walnut Tabletop Display Stand Holding the Game Boy */}
+      {/* Glowing Red Battery LED Over Real Game Boy Photo */}
       <div
         aria-hidden="true"
         style={{
-          left: "-6%",
-          right: "-6%",
-          bottom: "-3.5%",
-          height: "24%",
-          background:
-            "linear-gradient(180deg, #2d2119 0%, #1c140f 65%, #120d09 100%)",
-          clipPath: "polygon(8% 0%, 92% 0%, 100% 100%, 0% 100%)",
-          boxShadow: "0 4px 8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.12)"
+          left: "30.42%",
+          top: "68.58%",
+          width: "0.28%",
+          aspectRatio: "1 / 1",
+          background: isZoomed ? "#ef4444" : "transparent",
+          boxShadow: isZoomed ? "0 0 6px #ef4444, 0 0 10px rgba(239, 68, 68, 0.7)" : "none"
         }}
-        className="pointer-events-none absolute z-0 rounded-b-[4px]"
-      />
-      {/* Front Stand Holding Lip */}
-      <div
-        aria-hidden="true"
-        style={{
-          left: "4%",
-          right: "4%",
-          bottom: "-1.5%",
-          height: "5.2%",
-          background: "linear-gradient(180deg, #3c2b20 0%, #241912 100%)",
-          boxShadow: "0 2px 4px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.18)"
-        }}
-        className="pointer-events-none absolute z-20 rounded-[2px]"
+        className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-300"
       />
 
-      {/* Authentic 1989 Nintendo Game Boy DMG-01 Body */}
+      {/* Crisp Olive-Green 160x144 DMG-01 LCD Display Mapped Pixel-Exact Onto Photo */}
       <div
         style={{
-          background:
-            "linear-gradient(135deg, #dfdacb 0%, #d1cbb9 45%, #bfb8a5 100%)",
-          borderRadius: "4% 4% 16% 4% / 3% 3% 11% 3%",
-          boxShadow:
-            "inset 1.5px 1.5px 2px rgba(255,255,255,0.65), inset -2px -2px 4px rgba(0,0,0,0.28), 0 3px 10px rgba(0,0,0,0.45)"
+          left: "30.92%",
+          top: "67.26%",
+          width: "2.52%",
+          height: "4.36%",
+          transform: "rotate(-1.8deg) skewX(3.8deg)",
+          opacity: isZoomed || mode !== "idle" ? 1 : 0,
+          filter: nightLamp ? "brightness(0.78) sepia(0.18)" : "brightness(0.92)",
+          boxShadow: "inset 0 2px 5px rgba(15, 56, 15, 0.55)"
         }}
-        className="relative z-10 h-[96%] w-full overflow-hidden border border-[#968f7c]/70"
+        className="pointer-events-none absolute z-20 overflow-hidden rounded-[2px] transition-opacity duration-300"
       >
-        {/* Top Groove Seam & Ridge */}
-        <div
-          aria-hidden="true"
-          style={{
-            top: "4.6%",
-            left: 0,
-            right: 0,
-            height: "1.2%",
-            background: "linear-gradient(180deg, rgba(0,0,0,0.22), rgba(255,255,255,0.35))"
-          }}
-          className="absolute"
+        <canvas
+          ref={canvasRef}
+          width={160}
+          height={144}
+          style={{ imageRendering: "pixelated" }}
+          className="h-full w-full"
         />
         <div
           aria-hidden="true"
           style={{
-            top: 0,
-            left: "9%",
-            width: "1.4%",
-            height: "4.8%",
-            background: "rgba(0,0,0,0.18)"
+            background:
+              "repeating-linear-gradient(0deg, rgba(15,56,15,0.09) 0 1px, transparent 1px 2px), repeating-linear-gradient(90deg, rgba(15,56,15,0.09) 0 1px, transparent 1px 2px)"
           }}
-          className="absolute"
+          className="absolute inset-0"
         />
         <div
           aria-hidden="true"
           style={{
-            top: 0,
-            right: "9%",
-            width: "1.4%",
-            height: "4.8%",
-            background: "rgba(0,0,0,0.18)"
+            background:
+              "linear-gradient(135deg, rgba(255,255,255,0.16) 0%, transparent 48%)"
           }}
-          className="absolute"
+          className="absolute inset-0"
         />
+      </div>
 
-        {/* Dark Grey Inner LCD Display Bezel */}
-        <div
-          style={{
-            top: "8.2%",
-            left: "7.8%",
-            right: "7.8%",
-            height: "41.8%",
-            background: "linear-gradient(145deg, #646572 0%, #4b4c57 100%)",
-            borderRadius: "4% 4% 16% 4% / 5% 5% 18% 5%",
-            boxShadow:
-              "inset 0 1px 2px rgba(255,255,255,0.25), inset 0 -1px 2px rgba(0,0,0,0.5), 0 1px 2px rgba(0,0,0,0.25)"
-          }}
-          className="absolute"
-        >
-          {/* Decorative Magenta & Navy Header Stripes */}
-          <div
-            aria-hidden="true"
-            style={{ top: "4.8%", left: "5%", right: "5%", height: "5.5%" }}
-            className="absolute flex items-center justify-between gap-[2px]"
-          >
-            <span className="h-[1px] flex-1 bg-[#7d244f]" />
-            <span
-              style={{ fontSize: `${Math.max(2.6, k * 2.4)}px` }}
-              className="font-sans leading-none tracking-[0.04em] whitespace-nowrap text-[#d4d4dc]/80 uppercase"
-            >
-              DOT MATRIX WITH STEREO SOUND
-            </span>
-            <span className="h-[1px] flex-1 bg-[#252754]" />
-          </div>
-
-          {/* Red Battery LED */}
-          <div
-            aria-hidden="true"
-            style={{ left: "8.2%", top: "41%" }}
-            className="absolute flex -translate-x-1/2 flex-col items-center gap-[1px]"
-          >
-            <span
-              style={{
-                width: `${Math.max(2.5, k * 2.4)}px`,
-                height: `${Math.max(2.5, k * 2.4)}px`,
-                background: isZoomed ? "#ef4444" : "#5e2121",
-                boxShadow: isZoomed ? "0 0 5px #ef4444" : "none"
-              }}
-              className="block rounded-full transition-all duration-300"
-            />
-            <span
-              style={{ fontSize: `${Math.max(2.2, k * 2)}px` }}
-              className="font-sans leading-none tracking-tighter text-[#c7c7d1]/75"
-            >
-              BATTERY
-            </span>
-          </div>
-
-          {/* Real Live 160x144 Olive-Green DMG-01 Dot-Matrix LCD Screen */}
-          <div
-            style={{
-              left: "16.5%",
-              right: "14.5%",
-              top: "14.5%",
-              bottom: "11.5%",
-              backgroundColor: DMG.lightest,
-              boxShadow:
-                "inset 0 2px 5px rgba(15, 56, 15, 0.55), inset 1px 1px 2px rgba(0,0,0,0.4)"
-            }}
-            className="absolute overflow-hidden rounded-[2px]"
-          >
-            <canvas
-              ref={canvasRef}
-              width={160}
-              height={144}
-              style={{ imageRendering: "pixelated" }}
-              className="h-full w-full"
-            />
-            {/* Authentic LCD Pixel Matrix Grid + Soft Glass Specular */}
-            <div
-              aria-hidden="true"
-              style={{
-                background:
-                  "repeating-linear-gradient(0deg, rgba(15,56,15,0.08) 0 1px, transparent 1px 2px), repeating-linear-gradient(90deg, rgba(15,56,15,0.08) 0 1px, transparent 1px 2px)"
-              }}
-              className="pointer-events-none absolute inset-0"
-            />
-            <div
-              aria-hidden="true"
-              style={{
-                background:
-                  "linear-gradient(135deg, rgba(255,255,255,0.16) 0%, transparent 45%)"
-              }}
-              className="pointer-events-none absolute inset-0"
-            />
-          </div>
-        </div>
-
-        {/* Classic Navy Nintendo GAME BOY Wordmark */}
-        <div
-          aria-hidden="true"
-          style={{
-            top: "51.5%",
-            left: "8.2%",
-            fontSize: `${Math.max(4, k * 3.8)}px`
-          }}
-          className="pointer-events-none absolute flex items-baseline gap-[2px] leading-none font-bold tracking-tight whitespace-nowrap text-[#242868]"
-        >
-          <span style={{ fontSize: "0.72em", letterSpacing: "0.02em" }}>Nintendo</span>
-          <span className="italic">GAME BOY</span>
-          <span style={{ fontSize: "0.45em" }}>TM</span>
-        </div>
-
-        {/* Physical Working Black Cross D-Pad (Left Side) */}
-        <div
-          style={{
-            left: "9.5%",
-            top: "61.5%",
-            width: "28%",
-            aspectRatio: "1 / 1"
-          }}
-          className="absolute"
-        >
-          {/* Horizontal Arm */}
-          <div
-            style={{
-              left: 0,
-              right: 0,
-              top: "33%",
-              height: "34%",
-              background: "linear-gradient(180deg, #2b2c32 0%, #16171b 100%)",
-              boxShadow: "0 2px 3px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.18)"
-            }}
-            className="absolute rounded-[2px]"
-          />
-          {/* Vertical Arm */}
-          <div
-            style={{
-              top: 0,
-              bottom: 0,
-              left: "33%",
-              width: "34%",
-              background: "linear-gradient(90deg, #2b2c32 0%, #16171b 100%)",
-              boxShadow: "0 2px 3px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.18)"
-            }}
-            className="absolute rounded-[2px]"
-          />
-          {/* Center Thumb Dimple */}
-          <div
-            aria-hidden="true"
-            style={{
-              left: "37%",
-              top: "37%",
-              width: "26%",
-              height: "26%",
-              background: "radial-gradient(circle, #101114 0%, #24252b 100%)"
-            }}
-            className="pointer-events-none absolute rounded-full"
-          />
-
-          {/* Interactive Clickable D-Pad Directions */}
-          <button
-            type="button"
-            aria-label="D-Pad Up"
-            onClick={(e) => {
-              e.stopPropagation();
-              triggerControl("up");
-            }}
-            style={{
-              left: "31%",
-              top: 0,
-              width: "38%",
-              height: "36%",
-              background: pressedBtn === "up" ? "rgba(255,255,255,0.18)" : "transparent"
-            }}
-            className="absolute cursor-pointer rounded-t-[2px]"
-          />
-          <button
-            type="button"
-            aria-label="D-Pad Down"
-            onClick={(e) => {
-              e.stopPropagation();
-              triggerControl("down");
-            }}
-            style={{
-              left: "31%",
-              bottom: 0,
-              width: "38%",
-              height: "36%",
-              background: pressedBtn === "down" ? "rgba(255,255,255,0.18)" : "transparent"
-            }}
-            className="absolute cursor-pointer rounded-b-[2px]"
-          />
-          <button
-            type="button"
-            aria-label="D-Pad Left"
-            onClick={(e) => {
-              e.stopPropagation();
-              triggerControl("left");
-            }}
-            style={{
-              left: 0,
-              top: "31%",
-              width: "36%",
-              height: "38%",
-              background: pressedBtn === "left" ? "rgba(255,255,255,0.18)" : "transparent"
-            }}
-            className="absolute cursor-pointer rounded-l-[2px]"
-          />
-          <button
-            type="button"
-            aria-label="D-Pad Right"
-            onClick={(e) => {
-              e.stopPropagation();
-              triggerControl("right");
-            }}
-            style={{
-              right: 0,
-              top: "31%",
-              width: "36%",
-              height: "38%",
-              background: pressedBtn === "right" ? "rgba(255,255,255,0.18)" : "transparent"
-            }}
-            className="absolute cursor-pointer rounded-r-[2px]"
-          />
-        </div>
-
-        {/* Physical Working Magenta B & A Buttons (Right Side) */}
-        <div
-          style={{
-            right: "7.5%",
-            top: "61.5%",
-            width: "31%",
-            height: "15.5%"
-          }}
-          className="absolute"
-        >
-          {/* B Button */}
-          <button
-            type="button"
-            aria-label="Game Boy B Button"
-            onClick={(e) => {
-              e.stopPropagation();
-              triggerControl("b");
-            }}
-            style={{
-              left: "4%",
-              bottom: "12%",
-              width: "40%",
-              aspectRatio: "1 / 1",
-              background:
-                "radial-gradient(circle at 35% 30%, #c63b72 0%, #992252 62%, #6d1438 100%)",
-              transform: pressedBtn === "b" ? "scale(0.92)" : "scale(1)",
-              boxShadow:
-                pressedBtn === "b"
-                  ? "inset 0 2px 3px rgba(0,0,0,0.6)"
-                  : "0 2px 3px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.35)"
-            }}
-            className="absolute cursor-pointer rounded-full transition-transform duration-75"
-          />
-          <span
-            aria-hidden="true"
-            style={{
-              left: "16%",
-              bottom: "-26%",
-              fontSize: `${Math.max(3, k * 2.8)}px`,
-              transform: "rotate(-24deg)"
-            }}
-            className="pointer-events-none absolute font-sans font-bold text-[#242868]"
-          >
-            B
-          </span>
-
-          {/* A Button */}
-          <button
-            type="button"
-            aria-label="Game Boy A Button"
-            onClick={(e) => {
-              e.stopPropagation();
-              triggerControl("a");
-            }}
-            style={{
-              right: "4%",
-              top: "8%",
-              width: "40%",
-              aspectRatio: "1 / 1",
-              background:
-                "radial-gradient(circle at 35% 30%, #c63b72 0%, #992252 62%, #6d1438 100%)",
-              transform: pressedBtn === "a" ? "scale(0.92)" : "scale(1)",
-              boxShadow:
-                pressedBtn === "a"
-                  ? "inset 0 2px 3px rgba(0,0,0,0.6)"
-                  : "0 2px 3px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.35)"
-            }}
-            className="absolute cursor-pointer rounded-full transition-transform duration-75"
-          />
-          <span
-            aria-hidden="true"
-            style={{
-              right: "14%",
-              top: "68%",
-              fontSize: `${Math.max(3, k * 2.8)}px`,
-              transform: "rotate(-24deg)"
-            }}
-            className="pointer-events-none absolute font-sans font-bold text-[#242868]"
-          >
-            A
-          </span>
-        </div>
-
-        {/* Tilted SELECT & START Rubberized Pills */}
-        <div
-          style={{
-            left: "30.5%",
-            top: "80.5%",
-            width: "39%",
-            height: "7%"
-          }}
-          className="absolute flex items-center justify-between"
-        >
-          <div className="relative h-full w-[42%]" style={{ transform: "rotate(-25deg)" }}>
+      {/* Physical Working Tactile Button Hitboxes Mapped Pixel-Exact Onto Game Boy Photo */}
+      {isZoomed && (
+        <div className="pointer-events-auto contents">
+          {/* D-Pad Directions */}
+          {[
+            { id: "up", label: "D-Pad Up", left: "30.88%", top: "74.02%", w: "0.55%", h: "1.10%" },
+            { id: "down", label: "D-Pad Down", left: "31.02%", top: "75.78%", w: "0.55%", h: "1.10%" },
+            { id: "left", label: "D-Pad Left", left: "30.38%", top: "74.88%", w: "0.62%", h: "1.05%" },
+            { id: "right", label: "D-Pad Right", left: "31.32%", top: "74.74%", w: "0.62%", h: "1.05%" }
+          ].map((btn) => (
             <button
+              key={btn.id}
               type="button"
-              aria-label="Game Boy SELECT"
-              onClick={(e) => {
-                e.stopPropagation();
-                triggerControl("select");
-              }}
+              aria-label={btn.label}
+              onClick={() => triggerControl(btn.id)}
               style={{
-                background: "linear-gradient(180deg, #9898a2 0%, #6f6f79 100%)",
-                transform: pressedBtn === "select" ? "scale(0.94)" : "scale(1)",
-                boxShadow: "0 1px 2px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.35)"
+                left: btn.left,
+                top: btn.top,
+                width: btn.w,
+                height: btn.h,
+                background: pressedBtn === btn.id ? "rgba(255,255,255,0.22)" : "transparent"
               }}
-              className="h-[46%] w-full cursor-pointer rounded-full"
+              className="pointer-events-auto absolute z-30 cursor-pointer rounded-[2px] transition-colors duration-75"
             />
-            <span
-              aria-hidden="true"
-              style={{ fontSize: `${Math.max(2.3, k * 2.1)}px` }}
-              className="pointer-events-none mt-[1px] block text-center font-sans font-bold tracking-tighter text-[#242868]"
-            >
-              SELECT
-            </span>
-          </div>
+          ))}
 
-          <div className="relative h-full w-[42%]" style={{ transform: "rotate(-25deg)" }}>
+          {/* Burgundy B & A Buttons */}
+          {[
+            { id: "b", label: "Game Boy B Button", left: "33.54%", top: "75.34%", w: "0.68%", h: "0.96%" },
+            { id: "a", label: "Game Boy A Button", left: "34.28%", top: "74.54%", w: "0.68%", h: "0.96%" }
+          ].map((btn) => (
             <button
+              key={btn.id}
               type="button"
-              aria-label="Game Boy START"
-              onClick={(e) => {
-                e.stopPropagation();
-                triggerControl("start");
-              }}
+              aria-label={btn.label}
+              onClick={() => triggerControl(btn.id)}
               style={{
-                background: "linear-gradient(180deg, #9898a2 0%, #6f6f79 100%)",
-                transform: pressedBtn === "start" ? "scale(0.94)" : "scale(1)",
-                boxShadow: "0 1px 2px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.35)"
+                left: btn.left,
+                top: btn.top,
+                width: btn.w,
+                height: btn.h,
+                background: pressedBtn === btn.id ? "rgba(0,0,0,0.34)" : "transparent"
               }}
-              className="h-[46%] w-full cursor-pointer rounded-full"
+              className="pointer-events-auto absolute z-30 cursor-pointer rounded-full transition-colors duration-75"
             />
-            <span
-              aria-hidden="true"
-              style={{ fontSize: `${Math.max(2.3, k * 2.1)}px` }}
-              className="pointer-events-none mt-[1px] block text-center font-sans font-bold tracking-tighter text-[#242868]"
-            >
-              START
-            </span>
-          </div>
-        </div>
+          ))}
 
-        {/* Diagonal Recessed Speaker Grille Slits (Bottom-Right) */}
-        <div
-          aria-hidden="true"
-          style={{
-            right: "7%",
-            bottom: "4.5%",
-            width: "22%",
-            height: "10.5%",
-            transform: "rotate(-28deg)"
-          }}
-          className="pointer-events-none absolute flex items-center justify-between gap-[6%]"
-        >
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <span
-              key={i}
+          {/* SELECT & START Rubber Pills */}
+          {[
+            { id: "select", label: "Game Boy SELECT", left: "31.76%", top: "77.32%", w: "0.68%", h: "0.70%" },
+            { id: "start", label: "Game Boy START", left: "32.50%", top: "77.18%", w: "0.68%", h: "0.70%" }
+          ].map((btn) => (
+            <button
+              key={btn.id}
+              type="button"
+              aria-label={btn.label}
+              onClick={() => triggerControl(btn.id)}
               style={{
-                background:
-                  "linear-gradient(90deg, rgba(0,0,0,0.48) 0%, rgba(160,154,136,0.6) 100%)"
+                left: btn.left,
+                top: btn.top,
+                width: btn.w,
+                height: btn.h,
+                transform: "rotate(-25deg)",
+                background: pressedBtn === btn.id ? "rgba(0,0,0,0.34)" : "transparent"
               }}
-              className="h-full flex-1 rounded-full"
+              className="pointer-events-auto absolute z-30 cursor-pointer rounded-full transition-colors duration-75"
             />
           ))}
         </div>
-      </div>
-    </div>
+      )}
+    </>
   );
 }
