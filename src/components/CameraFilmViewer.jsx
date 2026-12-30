@@ -63,9 +63,9 @@ function playCameraAudio(kind = "advance") {
 }
 
 /**
- * Photorealistic HD Retro Camera (`camera-hd.png`, 926x636) sitting directly
- * on the right wooden desk table beside the CPU tower, always showing the live LCD photo preview.
- * Clicking zooms the room camera right onto it so users can slide photos & use its rear buttons.
+ * Photorealistic HD Retro Camera (`camera-hd.png`, 926x636) seated directly
+ * on the upper-left wooden shelf (`patiya`) beside the 90s radio, always showing the live LCD photo.
+ * Clicking zooms the room camera right onto this shelf spot so users can slide photos & use its rear buttons.
  */
 export default function CameraFilmViewer({
   images,
@@ -175,9 +175,9 @@ export default function CameraFilmViewer({
   return (
     <div
       style={{
-        left: "86.8%",
-        top: "68.2%",
-        width: "6.4%",
+        left: "27.10%",
+        top: "8.45%",
+        width: "6.45%",
         aspectRatio: "926 / 636"
       }}
       onClick={(e) => {
@@ -188,16 +188,13 @@ export default function CameraFilmViewer({
         isZoomed ? "cursor-default" : "cursor-pointer"
       }`}
     >
-      {/* Floating "Photography" Cue Above Camera on Wooden Table */}
+      {/* Floating "Photography" Cue Below Camera on Walnut Shelf Rim */}
       {!isZoomed && (
         <div
           aria-hidden="true"
-          style={{ left: "50%", top: "-36%" }}
-          className="click-hint-bob pointer-events-none absolute flex -translate-x-1/2 flex-col items-center gap-[1px]"
+          style={{ left: "50%", top: "109%" }}
+          className="click-hint-bob-below pointer-events-none absolute flex -translate-x-1/2 flex-col items-center gap-[1px]"
         >
-          <span className="rounded-[2px] border border-[#f4f4f5]/75 bg-[#070709]/92 px-1.5 py-[1px] font-chivo text-[8.5px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#f4f4f5]">
-            Photography
-          </span>
           <svg
             viewBox="0 0 10 6"
             width="8"
@@ -205,38 +202,39 @@ export default function CameraFilmViewer({
             aria-hidden="true"
             className="text-[#f4f4f5] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
           >
-            <path d="M1 1 L5 5 L9 1 Z" fill="currentColor" />
+            <path d="M1 5 L5 1 L9 5 Z" fill="currentColor" />
           </svg>
+          <span className="rounded-[2px] border border-[#f4f4f5]/75 bg-[#070709]/92 px-1.5 py-[1px] font-chivo text-[9px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#f4f4f5]">
+            Photography
+          </span>
         </div>
       )}
 
-      {/* Grounded Tabletop Contact Shadow Underneath Camera */}
+      {/* Grounded Shelf Contact Shadow Underneath Camera */}
       <div
         aria-hidden="true"
         style={{
-          left: "-4%",
-          right: "-4%",
-          bottom: "-4%",
-          height: "10%",
-          background: nightLamp
-            ? "radial-gradient(ellipse at center, rgba(0,0,0,0.88) 0%, transparent 72%)"
-            : "radial-gradient(ellipse at center, rgba(20,10,4,0.68) 0%, transparent 72%)",
-          filter: "blur(3px)"
+          left: "2%",
+          right: "2%",
+          bottom: "-3%",
+          height: "8%",
+          background: "radial-gradient(ellipse at center, rgba(0,0,0,0.78) 0%, transparent 72%)",
+          filter: "blur(2.5px)"
         }}
         className="pointer-events-none absolute transition-all duration-700"
       />
 
-      {/* Crisp 926x636 HD Rear Camera Body Sprite Resting Always On Table */}
+      {/* Crisp 926x636 HD Rear Camera Body Sprite Resting Always On Shelf */}
       <img
         src="/retro-pc/camera-hd.png"
-        alt="Retro 35mm Camera on Desk"
+        alt="Retro 35mm Camera on Shelf"
         draggable={false}
         style={{
           filter: nightLamp
             ? isZoomed
               ? "brightness(0.8) sepia(0.14) contrast(1.02) drop-shadow(-3px 4px 8px rgba(0,0,0,0.8))"
-              : "brightness(0.46) sepia(0.2) contrast(1.04) drop-shadow(-3px 4px 8px rgba(0,0,0,0.82))"
-            : "brightness(0.95) contrast(1.02) drop-shadow(-3px 4px 6px rgba(24,14,6,0.45))"
+              : "brightness(0.28) sepia(0.22) contrast(1.05) drop-shadow(-2px 3px 6px rgba(0,0,0,0.88))"
+            : "brightness(0.88) contrast(1.03) drop-shadow(-3px 4px 6px rgba(20,12,6,0.48))"
         }}
         className="pointer-events-none h-full w-full transition-all duration-700 ease-in-out select-none"
       />
@@ -248,7 +246,7 @@ export default function CameraFilmViewer({
           top: "45.28%",
           width: "49.89%",
           height: "46.07%",
-          filter: nightLamp && !isZoomed ? "brightness(0.88)" : "brightness(1)"
+          filter: nightLamp && !isZoomed ? "brightness(0.68)" : "brightness(1)"
         }}
         className="absolute z-20 overflow-hidden rounded-[2px] bg-[#060708]"
       >
