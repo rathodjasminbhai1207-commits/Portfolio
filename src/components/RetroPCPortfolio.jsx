@@ -857,7 +857,7 @@ function computeRoomGeom(mode = "room") {
           ? Math.max(
             vw,
             vh * (1344 / 756),
-            Math.min((vh * 0.25) / 56, (vw * 0.4) / 90) * 1344
+            Math.min((vh * 0.72) / 60, (vw * 0.72) / 88) * 1344
           )
           : Math.max(
             vw,
@@ -870,9 +870,8 @@ function computeRoomGeom(mode = "room") {
   const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
   const focusX = mode === "gameboy" ? 332 : mode === "camera" ? 407.5 : 673.5;
   const ix = clamp(0.5 * vw - k * focusX, vw - iw, 0);
-  const focusY = mode === "gameboy" ? 545 : mode === "camera" ? 96 : mode === "room" ? 378 : 333.5;
-  const targetScreenY = mode === "camera" ? 0.42 * vh : 0.5 * vh;
-  const iy = clamp(targetScreenY - k * focusY, vh - ih, 0);
+  const focusY = mode === "gameboy" ? 545 : mode === "camera" ? 93.7 : mode === "room" ? 378 : 333.5;
+  const iy = clamp(0.5 * vh - k * focusY, vh - ih, 0);
 
   const x = ix + k * 483.5;
   const y = iy + k * 199;
@@ -2848,50 +2847,18 @@ export default function RetroPCPortfolio() {
               }}
             />
 
-            {/* Top-Left Shelf Vintage 35mm SLR Camera Click Zone + Bobbing "Photography" Label */}
-            <button
-              type="button"
-              onClick={() => {
+            {/* Top-Left Shelf Vintage 35mm Camera In-Place Gallery (Zooms directly onto shelf camera) */}
+            <CameraFilmViewer
+              images={MEMORY_IMAGES}
+              isZoomed={viewMode === "camera"}
+              nightLamp={nightLamp}
+              soundEnabled={true}
+              scaleK={geom.k}
+              onZoomIn={() => {
                 playSynthBeep(soundOn, "click");
                 setViewMode("camera");
               }}
-              aria-label="Open Photography Film Gallery"
-              style={{
-                left: "27.16%",
-                top: "9.26%",
-                width: "6.32%",
-                height: "7.5%"
-              }}
-              className="pointer-events-auto absolute z-20 cursor-pointer rounded-[4px] focus-visible:outline-2 focus-visible:outline-[#f4f4f5]"
             />
-            {viewMode !== "camera" && (
-              <button
-                type="button"
-                onClick={() => {
-                  playSynthBeep(soundOn, "click");
-                  setViewMode("camera");
-                }}
-                aria-label="Photography gallery"
-                style={{
-                  left: "30.32%",
-                  top: "17.4%"
-                }}
-                className="click-hint-bob-below pointer-events-auto absolute z-20 flex cursor-pointer flex-col items-center gap-[1px] focus-visible:outline-2 focus-visible:outline-[#f4f4f5]"
-              >
-                <svg
-                  viewBox="0 0 10 6"
-                  width="8"
-                  height="5"
-                  aria-hidden="true"
-                  className="text-[#f4f4f5] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
-                >
-                  <path d="M1 5 L5 1 L9 5 Z" fill="currentColor" />
-                </svg>
-                <span className="rounded-[2px] border border-[#f4f4f5]/75 bg-[#070709]/92 px-1.5 py-[1px] font-chivo text-[9px] leading-tight font-medium tracking-wide whitespace-nowrap text-[#f4f4f5]">
-                  Photography
-                </span>
-              </button>
-            )}
           </div>
 
           {poweredOn && (
@@ -2931,18 +2898,6 @@ export default function RetroPCPortfolio() {
       >
         <PixelPointerSvg pointer={cursorPointer} />
       </div>
-
-      {/* Vintage 35mm Camera Viewfinder & Sliding Memories Film Viewer */}
-      {geom.showRoom && viewMode === "camera" && (
-        <CameraFilmViewer
-          images={MEMORY_IMAGES}
-          soundEnabled={true}
-          onClose={() => {
-            playSynthBeep(soundOn, "click");
-            setViewMode("room");
-          }}
-        />
-      )}
 
       {/* BOTTOM-LEFT PIXEL CAMERA ZOOM CONTROLS (Room <-> Close-up / Game Boy / Photography) */}
       {geom.showRoom && (
