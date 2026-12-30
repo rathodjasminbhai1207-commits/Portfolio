@@ -871,7 +871,7 @@ function computeRoomGeom(mode = "room") {
   const focusX = mode === "gameboy" ? 332 : mode === "camera" ? 407.5 : 673.5;
   const ix = clamp(0.5 * vw - k * focusX, vw - iw, 0);
   const focusY = mode === "gameboy" ? 545 : mode === "camera" ? 96 : mode === "room" ? 378 : 333.5;
-  const targetScreenY = mode === "camera" ? 0.15 * vh : 0.5 * vh;
+  const targetScreenY = mode === "camera" ? 0.42 * vh : 0.5 * vh;
   const iy = clamp(targetScreenY - k * focusY, vh - ih, 0);
 
   const x = ix + k * 483.5;

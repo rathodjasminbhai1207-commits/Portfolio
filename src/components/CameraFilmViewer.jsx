@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
 /**
- * Synthesizes a short mechanical 35mm SLR shutter / film advance click using Web Audio.
+ * Synthesizes crisp mechanical 35mm SLR shutter and dial clicks via Web Audio.
  */
 let camAudioCtx = null;
-function playShutterSound(kind = "shutter") {
+function playCameraAudio(kind = "advance") {
   try {
     if (!camAudioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -17,12 +17,27 @@ function playShutterSound(kind = "shutter") {
     const ctx = camAudioCtx;
     const now = ctx.currentTime;
 
-    // Crisp short filtered noise burst for mechanical shutter / film advance
-    const bufferSize = Math.floor(ctx.sampleRate * (kind === "advance" ? 0.045 : 0.075));
+    if (kind === "beep") {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(1920, now);
+      osc.frequency.setValueAtTime(2400, now + 0.04);
+      g.gain.setValueAtTime(0.035, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.095);
+      return;
+    }
+
+    const dur = kind === "shutter" ? 0.085 : 0.042;
+    const bufferSize = Math.floor(ctx.sampleRate * dur);
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < bufferSize; i++) {
-      const env = Math.pow(1 - i / bufferSize, kind === "advance" ? 2.4 : 1.8);
+      const env = Math.pow(1 - i / bufferSize, kind === "shutter" ? 1.7 : 2.5);
       data[i] = (Math.random() * 2 - 1) * env;
     }
 
@@ -31,57 +46,91 @@ function playShutterSound(kind = "shutter") {
 
     const filter = ctx.createBiquadFilter();
     filter.type = "bandpass";
-    filter.frequency.setValueAtTime(kind === "advance" ? 2400 : 1850, now);
-    filter.Q.setValueAtTime(1.4, now);
+    filter.frequency.setValueAtTime(kind === "shutter" ? 1750 : 2550, now);
+    filter.Q.setValueAtTime(1.3, now);
 
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(kind === "advance" ? 0.14 : 0.22, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + (kind === "advance" ? 0.045 : 0.075));
+    gain.gain.setValueAtTime(kind === "shutter" ? 0.24 : 0.13, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
     src.connect(filter);
     filter.connect(gain);
     gain.connect(ctx.destination);
     src.start(now);
   } catch {
-    // Ignore browser audio restrictions
+    // Ignore autoplay errors
   }
 }
 
 /**
- * Vintage 35mm SLR Camera Viewfinder & Sliding Film Strip Modal Overlay
- * triggered directly below the zoomed-in shelf camera.
+ * Interactive razor-sharp HD Retro Camera (`camera-hd.png`, 926x636) view.
+ * Lets the user view, slide, grid-browse, and toggle HUD inside the real camera's LCD screen
+ * using the actual physical rear camera buttons, swipe/drag, or keyboard arrows.
  */
 export default function CameraFilmViewer({ images, soundEnabled, onClose }) {
   const [idx, setIdx] = useState(0);
+  const [gridMode, setGridMode] = useState(false);
+  const [showHud, setShowHud] = useState(true);
+  const [shutterFlash, setShutterFlash] = useState(false);
+  const [pressedBtn, setPressedBtn] = useState(null);
   const [dragOffset, setDragOffset] = useState(0);
+  const [entered, setEntered] = useState(false);
+
   const dragStartXRef = useRef(null);
   const pointerIdRef = useRef(null);
-
   const count = images.length;
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setEntered(true), 320);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  const flashButton = useCallback((btn) => {
+    setPressedBtn(btn);
+    setTimeout(() => setPressedBtn((cur) => (cur === btn ? null : cur)), 130);
+  }, []);
 
   const goTo = useCallback(
     (nextIdx) => {
       const clamped = (nextIdx + count) % count;
       setIdx(clamped);
-      if (soundEnabled !== false) playShutterSound("advance");
+      setGridMode(false);
+      if (soundEnabled !== false) playCameraAudio("advance");
     },
     [count, soundEnabled]
   );
 
-  // Initial mechanical shutter sound when viewfinder opens
+  const triggerShutter = useCallback(() => {
+    flashButton("shutter");
+    setShutterFlash(true);
+    setTimeout(() => setShutterFlash(false), 160);
+    if (soundEnabled !== false) {
+      playCameraAudio("beep");
+      setTimeout(() => playCameraAudio("shutter"), 70);
+    }
+  }, [flashButton, soundEnabled]);
+
   useEffect(() => {
-    if (soundEnabled !== false) playShutterSound("shutter");
+    if (soundEnabled !== false) playCameraAudio("shutter");
   }, [soundEnabled]);
 
-  // Keyboard ArrowLeft / ArrowRight / Escape support
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === "ArrowRight") {
         e.preventDefault();
+        flashButton("right");
         goTo(idx + 1);
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
+        flashButton("left");
         goTo(idx - 1);
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        triggerShutter();
+      } else if (e.key === "m" || e.key === "M") {
+        flashButton("menu");
+        setGridMode((g) => !g);
+        if (soundEnabled !== false) playCameraAudio("advance");
       } else if (e.key === "Escape") {
         e.preventDefault();
         onClose();
@@ -89,9 +138,10 @@ export default function CameraFilmViewer({ images, soundEnabled, onClose }) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [idx, goTo, onClose]);
+  }, [idx, goTo, triggerShutter, flashButton, onClose, soundEnabled]);
 
   const handlePointerDown = (e) => {
+    if (gridMode) return;
     dragStartXRef.current = e.clientX;
     pointerIdRef.current = e.pointerId;
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -109,9 +159,11 @@ export default function CameraFilmViewer({ images, soundEnabled, onClose }) {
     pointerIdRef.current = null;
     e.currentTarget.releasePointerCapture?.(e.pointerId);
     setDragOffset(0);
-    if (dx < -45) {
+    if (dx < -35) {
+      flashButton("right");
       goTo(idx + 1);
-    } else if (dx > 45) {
+    } else if (dx > 35) {
+      flashButton("left");
       goTo(idx - 1);
     }
   };
@@ -119,159 +171,358 @@ export default function CameraFilmViewer({ images, soundEnabled, onClose }) {
   return (
     <div
       role="dialog"
-      aria-label="35mm Film Photography Viewer"
-      className="pointer-events-auto fixed inset-x-0 bottom-4 z-40 mx-auto flex w-[min(88vw,520px)] flex-col items-center px-2 transition-all duration-500 ease-out"
-      style={{ animation: "crt-warm-anim 420ms ease-out forwards" }}
+      aria-label="Retro Camera Live View"
+      onClick={onClose}
+      className={`pointer-events-auto fixed inset-0 z-40 flex flex-col items-center justify-center p-4 transition-all duration-500 ease-out ${
+        entered ? "bg-black/60 backdrop-blur-[5px] opacity-100" : "bg-black/0 opacity-0"
+      }`}
     >
-      {/* Brushed Aluminum & Black Leatherette Camera Back Chassis */}
-      <div className="w-full overflow-hidden rounded-[14px] border border-[#a1a1aa]/35 bg-[#131316] shadow-[0_28px_70px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.2)]">
-        {/* Top Brushed Silver Camera Plate */}
-        <div className="flex items-center justify-between border-b border-white/10 bg-gradient-to-b from-[#d4d4d8] via-[#b4b4bc] to-[#8f8f99] px-4 py-2 text-[#18181b]">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#ef4444] shadow-[0_0_6px_rgba(239,68,68,0.8)]" />
-            <span className="font-chivo text-[11px] font-bold tracking-[0.14em] uppercase">
-              35MM SLR · KODAK 400
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <span className="hidden rounded bg-[#18181b]/90 px-2 py-0.5 font-chivo text-[10px] font-semibold text-[#f4f4f5] sm:inline">
-              EXP {String(idx + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
-            </span>
-            <button
-              type="button"
-              onClick={onClose}
-              className="cursor-pointer rounded-md border border-[#18181b]/30 bg-[#18181b] px-2.5 py-1 font-chivo text-[10px] font-semibold text-[#f4f4f5] transition-colors hover:bg-[#27272a]"
-            >
-              Close (Esc)
-            </button>
-          </div>
-        </div>
-
-        {/* Perforated Top Film Sprocket Holes */}
-        <div
-          aria-hidden="true"
-          className="flex h-3.5 items-center justify-between bg-[#09090b] px-3"
+      {/* Held HD Retro Camera Body Container (`926x636` aspect ratio, crystal sharp at any size) */}
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          aspectRatio: "926 / 636",
+          width: "min(92vw, calc(82vh * 926 / 636), 860px)",
+          transform: entered ? "scale(1)" : "scale(0.68)"
+        }}
+        className="relative transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] select-none drop-shadow-[0_32px_70px_rgba(0,0,0,0.88)]"
+      >
+        {/* Top-Right Close / Put Camera Back Button */}
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute -top-9 right-0 z-40 cursor-pointer rounded-md border border-white/25 bg-[#09090b]/85 px-2.5 py-1 font-chivo text-[11px] font-medium text-[#f4f4f5] transition-colors hover:bg-[#f4f4f5] hover:text-[#09090b]"
         >
-          {Array.from({ length: 18 }).map((_, i) => (
-            <span
-              key={i}
-              className="h-1.5 w-2.5 rounded-[1px] bg-[#27272a] shadow-inner"
-            />
-          ))}
-        </div>
+          Put Back (Esc)
+        </button>
 
-        {/* Interactive Sliding Optical Viewfinder Viewport */}
-        <div className="relative bg-[#09090b] px-3 py-1">
-          <div
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
-            className="relative aspect-[16/9] w-full touch-pan-y cursor-grab overflow-hidden rounded-[4px] border border-white/10 bg-[#050507] active:cursor-grabbing"
-          >
-            {/* Horizontal Sliding Film Track */}
-            <div
-              style={{
-                transform: `translate3d(calc(${-idx * 100}% + ${dragOffset}px), 0, 0)`,
-                transition: dragOffset !== 0 ? "none" : "transform 460ms cubic-bezier(0.22, 1, 0.36, 1)"
-              }}
-              className="flex h-full w-full"
-            >
+        {/* Razor-Sharp Real Photographed Camera Body PNG (`camera-hd.png`) */}
+        <img
+          src="/retro-pc/camera-hd.png"
+          alt="Retro 35mm Camera Rear View"
+          draggable={false}
+          className="pointer-events-none h-full w-full select-none"
+        />
+
+        {/* LIVE CAMERA LCD DISPLAY MAPPED PIXEL-EXACT INTO CAMERA'S SCREEN (`10.04%, 45.28%, 49.89%, 46.07%`) */}
+        <div
+          style={{
+            left: "10.04%",
+            top: "45.28%",
+            width: "49.89%",
+            height: "46.07%"
+          }}
+          className="absolute z-20 overflow-hidden rounded-[3px] bg-[#060708]"
+        >
+          {gridMode ? (
+            /* Camera Roll Playback Grid inside Camera LCD */
+            <div className="grid h-full w-full grid-cols-3 grid-rows-2 gap-1.5 bg-[#09090b] p-2">
               {images.map((src, i) => (
-                <div key={src} className="relative h-full w-full shrink-0 select-none">
-                  <img
-                    src={src}
-                    alt={`Memory photograph ${i + 1}`}
-                    draggable={false}
-                    className="h-full w-full object-contain"
-                  />
-                </div>
-              ))}
-            </div>
-
-            {/* Subtle Viewfinder Framing Brackets & Orange Film Timestamp */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-3 border border-white/12"
-            >
-              <span className="absolute -top-[1px] -left-[1px] h-3 w-3 border-t-2 border-l-2 border-white/55" />
-              <span className="absolute -top-[1px] -right-[1px] h-3 w-3 border-t-2 border-r-2 border-white/55" />
-              <span className="absolute -bottom-[1px] -left-[1px] h-3 w-3 border-b-2 border-l-2 border-white/55" />
-              <span className="absolute right-2 bottom-1.5 font-chivo text-[10px] font-bold tracking-widest text-[#fb923c]/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
-                FRAME {String(idx + 1).padStart(2, "0")} · 50MM f/2.8
-              </span>
-            </div>
-
-            {/* Left / Right Tactile Film Advance Buttons */}
-            <button
-              type="button"
-              aria-label="Previous photo"
-              onClick={(e) => {
-                e.stopPropagation();
-                goTo(idx - 1);
-              }}
-              className="absolute top-1/2 left-2.5 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-[#09090b]/75 text-lg text-[#f4f4f5] backdrop-blur-sm transition-all hover:scale-105 hover:bg-[#f4f4f5] hover:text-[#09090b]"
-            >
-              ‹
-            </button>
-            <button
-              type="button"
-              aria-label="Next photo"
-              onClick={(e) => {
-                e.stopPropagation();
-                goTo(idx + 1);
-              }}
-              className="absolute top-1/2 right-2.5 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-[#09090b]/75 text-lg text-[#f4f4f5] backdrop-blur-sm transition-all hover:scale-105 hover:bg-[#f4f4f5] hover:text-[#09090b]"
-            >
-              ›
-            </button>
-          </div>
-        </div>
-
-        {/* Perforated Bottom Film Sprocket Holes */}
-        <div
-          aria-hidden="true"
-          className="flex h-3.5 items-center justify-between bg-[#09090b] px-3"
-        >
-          {Array.from({ length: 18 }).map((_, i) => (
-            <span
-              key={i}
-              className="h-1.5 w-2.5 rounded-[1px] bg-[#27272a] shadow-inner"
-            />
-          ))}
-        </div>
-
-        {/* Bottom Pebble Leatherette Filmstrip Thumbnail Selector */}
-        <div className="flex items-center justify-between gap-2 border-t border-white/10 bg-[#141418] px-4 py-2.5">
-          <div className="flex items-center gap-2 overflow-x-auto py-0.5">
-            {images.map((src, i) => {
-              const active = i === idx;
-              return (
                 <button
                   key={src}
                   type="button"
-                  aria-label={`View photo ${i + 1}`}
                   onClick={() => goTo(i)}
-                  className={`relative h-10 w-14 shrink-0 cursor-pointer overflow-hidden rounded-[3px] border-2 transition-all ${
-                    active
-                      ? "scale-105 border-[#fb923c] opacity-100 shadow-[0_0_12px_rgba(251,146,60,0.45)]"
-                      : "border-white/15 opacity-55 hover:opacity-90"
+                  className={`group relative cursor-pointer overflow-hidden rounded-[2px] border transition-all ${
+                    i === idx
+                      ? "border-[#fb923c] ring-1 ring-[#fb923c]"
+                      : "border-white/15 opacity-80 hover:opacity-100"
                   }`}
                 >
-                  <img
-                    src={src}
-                    alt=""
-                    className="h-full w-full object-cover"
-                  />
+                  <img src={src} alt={`Memory ${i + 1}`} className="h-full w-full object-cover" />
+                  <span className="absolute right-1 bottom-0.5 bg-black/75 px-1 font-chivo text-[9px] font-bold text-[#f4f4f5]">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
                 </button>
-              );
-            })}
-          </div>
-          <span className="hidden shrink-0 font-chivo text-[10px] text-[#a1a1aa] sm:inline">
-            Drag / Slide / ← →
-          </span>
+              ))}
+              <button
+                type="button"
+                onClick={() => setGridMode(false)}
+                className="flex cursor-pointer flex-col items-center justify-center rounded-[2px] border border-dashed border-white/25 bg-white/5 font-chivo text-[10px] text-[#a1a1aa] hover:border-white/50 hover:text-white"
+              >
+                <span>LIVE VIEW</span>
+                <span className="text-[8px] opacity-70">(OK)</span>
+              </button>
+            </div>
+          ) : (
+            /* Sliding Photo Playback Inside Real Camera Screen */
+            <div
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+              className="relative h-full w-full touch-pan-y cursor-grab overflow-hidden active:cursor-grabbing"
+            >
+              <div
+                style={{
+                  transform: `translate3d(calc(${-idx * 100}% + ${dragOffset}px), 0, 0)`,
+                  transition:
+                    dragOffset !== 0 ? "none" : "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)"
+                }}
+                className="flex h-full w-full"
+              >
+                {images.map((src, i) => (
+                  <div key={src} className="relative h-full w-full shrink-0 select-none">
+                    <img
+                      src={src}
+                      alt={`Camera memory ${i + 1}`}
+                      draggable={false}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {/* Authentic Camera Viewfinder / Playback HUD Inside LCD */}
+              {showHud && (
+                <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-2.5 text-[#f4f4f5] drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
+                  {/* Top Exposure Status Strip */}
+                  <div className="flex items-center justify-between font-chivo text-[9px] font-semibold tracking-wider sm:text-[10px]">
+                    <div className="flex items-center gap-1.5">
+                      <span className="rounded-[2px] bg-black/55 px-1.5 py-[1px] text-[#4ade80]">
+                        ▶ PLAY
+                      </span>
+                      <span className="rounded-[2px] bg-black/55 px-1.5 py-[1px]">RAW+F</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 rounded-[2px] bg-black/55 px-1.5 py-[1px]">
+                      <span>{idx + 1}/{count}</span>
+                      <span className="inline-flex h-2.5 w-4 items-center rounded-[1px] border border-white/80 p-[1px]">
+                        <span className="h-full w-3/4 bg-[#4ade80]" />
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Center Autofocus Reticle Brackets */}
+                  <div className="mx-auto flex h-12 w-16 items-center justify-center opacity-75">
+                    <div className="relative h-full w-full">
+                      <span className="absolute top-0 left-0 h-2.5 w-2.5 border-t border-l border-white/80" />
+                      <span className="absolute top-0 right-0 h-2.5 w-2.5 border-t border-r border-white/80" />
+                      <span className="absolute bottom-0 left-0 h-2.5 w-2.5 border-b border-l border-white/80" />
+                      <span className="absolute right-0 bottom-0 h-2.5 w-2.5 border-r border-b border-white/80" />
+                      <span className="absolute top-1/2 left-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#4ade80]/90" />
+                    </div>
+                  </div>
+
+                  {/* Bottom Shooting Parameters & Slide Dots */}
+                  <div className="flex items-center justify-between font-chivo text-[9px] font-medium sm:text-[10px]">
+                    <span className="rounded-[2px] bg-black/55 px-1.5 py-[1px]">
+                      1/250s · f/2.8 · ISO 400
+                    </span>
+                    <div className="pointer-events-auto flex items-center gap-1 rounded-full bg-black/60 px-2 py-1">
+                      {images.map((_, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          aria-label={`Photo ${i + 1}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            goTo(i);
+                          }}
+                          className={`h-1.5 cursor-pointer rounded-full transition-all ${
+                            i === idx ? "w-3.5 bg-[#fb923c]" : "w-1.5 bg-white/45 hover:bg-white/85"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Subtle LCD Glass Reflection Sheen */}
+              <div
+                aria-hidden="true"
+                style={{
+                  background:
+                    "linear-gradient(135deg, rgba(255,255,255,0.09) 0%, transparent 42%)"
+                }}
+                className="pointer-events-none absolute inset-0"
+              />
+            </div>
+          )}
+
+          {/* Mechanical Shutter Capture Flash */}
+          {shutterFlash && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-white/80 transition-opacity duration-150"
+            />
+          )}
         </div>
+
+        {/* PHYSICAL CLICKABLE HARDWARE BUTTONS MAPPED ONTO REAL CAMERA BODY */}
+        {/* 1) Top-Right Shutter Release Button */}
+        <button
+          type="button"
+          aria-label="Shutter button"
+          title="Shutter (Space)"
+          onClick={triggerShutter}
+          style={{
+            left: "76.2%",
+            top: "14.2%",
+            width: "9.2%",
+            height: "9.5%",
+            background: pressedBtn === "shutter" ? "rgba(255,255,255,0.28)" : "transparent"
+          }}
+          className="group absolute z-30 cursor-pointer rounded-full transition-colors duration-100"
+        />
+
+        {/* 2) Silver Button Right of Optical Viewfinder (Playback Grid / Live Toggle) */}
+        <button
+          type="button"
+          aria-label="Toggle playback grid"
+          title="Grid View"
+          onClick={() => {
+            flashButton("play");
+            setGridMode((g) => !g);
+            if (soundEnabled !== false) playCameraAudio("advance");
+          }}
+          style={{
+            left: "65.8%",
+            top: "26.5%",
+            width: "6.0%",
+            height: "8.8%",
+            background: pressedBtn === "play" ? "rgba(255,255,255,0.25)" : "transparent"
+          }}
+          className="absolute z-30 cursor-pointer rounded-full transition-colors duration-100"
+        />
+
+        {/* 3) MENU Button (Toggles Thumbnail Grid inside Camera Screen) */}
+        <button
+          type="button"
+          aria-label="Camera MENU (Photo Grid)"
+          title="MENU / Grid"
+          onClick={() => {
+            flashButton("menu");
+            setGridMode((g) => !g);
+            if (soundEnabled !== false) playCameraAudio("advance");
+          }}
+          style={{
+            left: "73.2%",
+            top: "47.8%",
+            width: "6.5%",
+            height: "9.4%",
+            background: pressedBtn === "menu" ? "rgba(255,255,255,0.24)" : "transparent"
+          }}
+          className="absolute z-30 cursor-pointer rounded-full transition-colors duration-100"
+        />
+
+        {/* 4) 4-Way Rear Dial: Left (< Prev), Right (> Next), Up, Down, Center OK */}
+        <button
+          type="button"
+          aria-label="Previous photo"
+          title="Previous Photo (Left Arrow)"
+          onClick={() => {
+            flashButton("left");
+            goTo(idx - 1);
+          }}
+          style={{
+            left: "73.5%",
+            top: "64.8%",
+            width: "5.2%",
+            height: "8.4%",
+            background: pressedBtn === "left" ? "rgba(255,255,255,0.24)" : "transparent"
+          }}
+          className="absolute z-30 cursor-pointer rounded-full transition-colors duration-100"
+        />
+        <button
+          type="button"
+          aria-label="Next photo"
+          title="Next Photo (Right Arrow)"
+          onClick={() => {
+            flashButton("right");
+            goTo(idx + 1);
+          }}
+          style={{
+            left: "82.6%",
+            top: "64.8%",
+            width: "5.2%",
+            height: "8.4%",
+            background: pressedBtn === "right" ? "rgba(255,255,255,0.24)" : "transparent"
+          }}
+          className="absolute z-30 cursor-pointer rounded-full transition-colors duration-100"
+        />
+        <button
+          type="button"
+          aria-label="Toggle info HUD"
+          onClick={() => {
+            flashButton("up");
+            setShowHud((h) => !h);
+            if (soundEnabled !== false) playCameraAudio("advance");
+          }}
+          style={{
+            left: "78.0%",
+            top: "58.6%",
+            width: "5.2%",
+            height: "7.0%",
+            background: pressedBtn === "up" ? "rgba(255,255,255,0.24)" : "transparent"
+          }}
+          className="absolute z-30 cursor-pointer rounded-full transition-colors duration-100"
+        />
+        <button
+          type="button"
+          aria-label="Toggle grid view"
+          onClick={() => {
+            flashButton("down");
+            setGridMode((g) => !g);
+            if (soundEnabled !== false) playCameraAudio("advance");
+          }}
+          style={{
+            left: "78.0%",
+            top: "72.6%",
+            width: "5.2%",
+            height: "7.0%",
+            background: pressedBtn === "down" ? "rgba(255,255,255,0.24)" : "transparent"
+          }}
+          className="absolute z-30 cursor-pointer rounded-full transition-colors duration-100"
+        />
+        <button
+          type="button"
+          aria-label="OK / Shutter Capture"
+          title="OK"
+          onClick={() => {
+            if (gridMode) {
+              flashButton("ok");
+              setGridMode(false);
+              if (soundEnabled !== false) playCameraAudio("advance");
+            } else {
+              triggerShutter();
+            }
+          }}
+          style={{
+            left: "77.8%",
+            top: "64.6%",
+            width: "5.8%",
+            height: "8.6%",
+            background: pressedBtn === "ok" ? "rgba(255,255,255,0.25)" : "transparent"
+          }}
+          className="absolute z-30 cursor-pointer rounded-full transition-colors duration-100"
+        />
+
+        {/* 5) DISP Button (Toggles Viewfinder HUD Overlay Inside Camera Screen) */}
+        <button
+          type="button"
+          aria-label="Camera DISP (Toggle Viewfinder HUD)"
+          title="DISP / Toggle HUD"
+          onClick={() => {
+            flashButton("disp");
+            setShowHud((h) => !h);
+            if (soundEnabled !== false) playCameraAudio("advance");
+          }}
+          style={{
+            left: "73.2%",
+            top: "81.8%",
+            width: "6.2%",
+            height: "8.8%",
+            background: pressedBtn === "disp" ? "rgba(255,255,255,0.24)" : "transparent"
+          }}
+          className="absolute z-30 cursor-pointer rounded-full transition-colors duration-100"
+        />
+
+        {/* Subtle Bottom Instruction Caption */}
+        <p className="mt-2.5 text-center font-chivo text-[11px] text-[#d4d4d8]/85">
+          Slide photos on LCD or click camera <span className="text-white">‹ ›</span> /{" "}
+          <span className="text-white">MENU</span> (Grid) · <span className="text-white">DISP</span> (HUD) ·{" "}
+          <span className="text-white">Shutter</span>
+        </p>
       </div>
     </div>
   );
