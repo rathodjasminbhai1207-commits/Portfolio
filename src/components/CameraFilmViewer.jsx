@@ -175,9 +175,9 @@ export default function CameraFilmViewer({
   return (
     <div
       style={{
-        left: "27.10%",
-        top: "8.45%",
-        width: "6.45%",
+        left: "27.22%",
+        top: "8.10%",
+        width: "6.20%",
         aspectRatio: "926 / 636"
       }}
       onClick={(e) => {
@@ -192,7 +192,7 @@ export default function CameraFilmViewer({
       {!isZoomed && (
         <div
           aria-hidden="true"
-          style={{ left: "50%", top: "109%" }}
+          style={{ left: "50%", top: "115%" }}
           className="click-hint-bob-below pointer-events-none absolute flex -translate-x-1/2 flex-col items-center gap-[1px]"
         >
           <svg
@@ -210,21 +210,22 @@ export default function CameraFilmViewer({
         </div>
       )}
 
-      {/* Grounded Shelf Contact Shadow Underneath Camera */}
+      {/* Grounded Shelf Contact Shadow Resting On Top Plane of Walnut Plank (Anchors Camera On Shelf) */}
       <div
         aria-hidden="true"
         style={{
-          left: "2%",
-          right: "2%",
-          bottom: "-3%",
-          height: "8%",
-          background: "radial-gradient(ellipse at center, rgba(0,0,0,0.78) 0%, transparent 72%)",
-          filter: "blur(2.5px)"
+          left: "-5%",
+          right: "0%",
+          bottom: "-3.5%",
+          height: "13%",
+          background:
+            "radial-gradient(ellipse 60% 55% at 46% 52%, rgba(8, 5, 3, 0.88) 0%, rgba(12, 7, 4, 0.45) 58%, transparent 100%)",
+          filter: "blur(3px)"
         }}
         className="pointer-events-none absolute transition-all duration-700"
       />
 
-      {/* Crisp 926x636 HD Rear Camera Body Sprite Resting Always On Shelf */}
+      {/* Crisp 926x636 HD Rear Camera Body Sprite Seated On Shelf with Natural Dim Corner Shading */}
       <img
         src="/retro-pc/camera-hd.png"
         alt="Retro 35mm Camera on Shelf"
@@ -232,25 +233,36 @@ export default function CameraFilmViewer({
         style={{
           filter: nightLamp
             ? isZoomed
-              ? "brightness(0.8) sepia(0.14) contrast(1.02) drop-shadow(-3px 4px 8px rgba(0,0,0,0.8))"
-              : "brightness(0.28) sepia(0.22) contrast(1.05) drop-shadow(-2px 3px 6px rgba(0,0,0,0.88))"
-            : "brightness(0.88) contrast(1.03) drop-shadow(-3px 4px 6px rgba(20,12,6,0.48))"
+              ? "brightness(0.74) sepia(0.16) contrast(1.04) drop-shadow(-4px 5px 8px rgba(0,0,0,0.84))"
+              : "brightness(0.24) sepia(0.22) contrast(1.06) drop-shadow(-3px 4px 7px rgba(0,0,0,0.92))"
+            : isZoomed
+              ? "brightness(0.82) sepia(0.15) saturate(0.95) contrast(1.03) drop-shadow(-4px 5px 8px rgba(18,10,5,0.62))"
+              : "brightness(0.74) sepia(0.18) saturate(0.94) contrast(1.04) drop-shadow(-3px 4px 6px rgba(18,10,5,0.58))"
         }}
         className="pointer-events-none h-full w-full transition-all duration-700 ease-in-out select-none"
       />
 
-      {/* Live Camera LCD Display Screen Mapped Pixel-Exact (`10.04%, 45.28%, 49.89%, 46.07%`) */}
+      {/* Camera LCD Screen: Dark Glass OFF From Afar ("door se"), Powers ON Live When Clicked/Zoomed */}
       <div
         style={{
           left: "10.04%",
           top: "45.28%",
           width: "49.89%",
-          height: "46.07%",
-          filter: nightLamp && !isZoomed ? "brightness(0.68)" : "brightness(1)"
+          height: "46.07%"
         }}
         className="absolute z-20 overflow-hidden rounded-[2px] bg-[#060708]"
       >
-        {gridMode && isZoomed ? (
+        {!isZoomed ? (
+          /* Realistic Dark Powered-Off Glass Reflection When Viewed From Afar */
+          <div
+            aria-hidden="true"
+            style={{
+              background:
+                "linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 38%, rgba(0,0,0,0.35) 100%)"
+            }}
+            className="h-full w-full"
+          />
+        ) : gridMode ? (
           <div className="grid h-full w-full grid-cols-3 grid-rows-2 gap-[2px] bg-[#09090b] p-[3px]">
             {images.map((src, i) => (
               <button
