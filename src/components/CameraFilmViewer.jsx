@@ -76,6 +76,7 @@ export default function CameraFilmViewer({
   onZoomIn
 }) {
   const [idx, setIdx] = useState(0);
+  const [screenOn, setScreenOn] = useState(false);
   const [gridMode, setGridMode] = useState(false);
   const [showHud, setShowHud] = useState(true);
   const [shutterFlash, setShutterFlash] = useState(false);
@@ -114,13 +115,22 @@ export default function CameraFilmViewer({
   }, [flashButton, soundEnabled]);
 
   useEffect(() => {
-    if (isZoomed && soundEnabled !== false) {
-      playCameraAudio("shutter");
+    if (!isZoomed) {
+      setScreenOn(false);
+      setGridMode(false);
+      return;
     }
+    const timer = window.setTimeout(() => {
+      setScreenOn(true);
+      if (soundEnabled !== false) {
+        playCameraAudio("beep");
+      }
+    }, 1080);
+    return () => window.clearTimeout(timer);
   }, [isZoomed, soundEnabled]);
 
   useEffect(() => {
-    if (!isZoomed) return;
+    if (!screenOn) return;
     const onKeyDown = (e) => {
       if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
       if (e.key === "ArrowRight") {
@@ -142,10 +152,10 @@ export default function CameraFilmViewer({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isZoomed, idx, goTo, triggerShutter, flashButton, soundEnabled]);
+  }, [screenOn, idx, goTo, triggerShutter, flashButton, soundEnabled]);
 
   const handlePointerDown = (e) => {
-    if (!isZoomed || gridMode) return;
+    if (!screenOn || gridMode) return;
     dragStartXRef.current = e.clientX;
     pointerIdRef.current = e.pointerId;
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -188,12 +198,12 @@ export default function CameraFilmViewer({
         isZoomed ? "cursor-default" : "cursor-pointer"
       }`}
     >
-      {/* Floating "Photography" Cue Below Camera on Walnut Shelf Rim */}
+      {/* Floating "Photography" Cue Centered Directly Below Camera (no double translate-x-1/2!) */}
       {!isZoomed && (
         <div
           aria-hidden="true"
-          style={{ left: "50%", top: "115%" }}
-          className="click-hint-bob-below pointer-events-none absolute flex -translate-x-1/2 flex-col items-center gap-[1px]"
+          style={{ left: "50%", top: "108%" }}
+          className="click-hint-bob-below pointer-events-none absolute flex flex-col items-center gap-[1px]"
         >
           <svg
             viewBox="0 0 10 6"
@@ -242,7 +252,7 @@ export default function CameraFilmViewer({
         className="pointer-events-none h-full w-full transition-all duration-700 ease-in-out select-none"
       />
 
-      {/* Camera LCD Screen: Dark Glass OFF From Afar ("door se"), Powers ON Live When Clicked/Zoomed */}
+      {/* Camera LCD Screen: Stays Dark Glass OFF Until Camera Zoom Arrives (`screenOn`), Then Powers On */}
       <div
         style={{
           left: "10.04%",
@@ -252,8 +262,8 @@ export default function CameraFilmViewer({
         }}
         className="absolute z-20 overflow-hidden rounded-[2px] bg-[#060708]"
       >
-        {!isZoomed ? (
-          /* Realistic Dark Powered-Off Glass Reflection When Viewed From Afar */
+        {!screenOn ? (
+          /* Realistic Dark Powered-Off Glass Reflection Before Zoom Arrives */
           <div
             aria-hidden="true"
             style={{
@@ -439,8 +449,8 @@ export default function CameraFilmViewer({
         )}
       </div>
 
-      {/* Interactive Physical Camera Controls Active When Zoomed In */}
-      {isZoomed && (
+      {/* Interactive Physical Camera Controls Active Once Camera Zoom Completes */}
+      {screenOn && (
         <>
           <button
             type="button"
