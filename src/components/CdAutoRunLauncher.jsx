@@ -48,21 +48,11 @@ function playArcadeTone(freqStart, freqEnd, dur = 0.08, type = "square", gainPea
     }
 }
 
-const CONSOLE_PALETTES = {
-  dmg: {
-    label: "DMG GREEN",
-    lightest: "#9bbc0f",
-    light: "#8bac0f",
-    dark: "#306230",
-    darkest: "#0f380f"
-  },
-  mono: {
-    label: "CRT MONO",
-    lightest: "#f4f4f5",
-    light: "#a1a1aa",
-    dark: "#3f3f46",
-    darkest: "#070709"
-  }
+const CONSOLE_PALETTE = {
+  lightest: "#f4f4f5",
+  light: "#d4d4d8",
+  dark: "#3f3f46",
+  darkest: "#070709"
 };
 
 const CONSOLE_GAMES = [
@@ -137,7 +127,6 @@ export function RetroArcadeConsole({ soundEnabled = true, onEject }) {
   const [mode, setMode] = useState("menu"); // "menu" | "playing" | "gameover"
   const [menuIdx, setMenuIdx] = useState(0);
   const [activeGame, setActiveGame] = useState("tetris");
-  const [paletteKey, setPaletteKey] = useState("dmg");
   const [sfxOn, setSfxOn] = useState(true);
   const [score, setScore] = useState(0);
   const [highScore, setHighScore] = useState(() => {
@@ -406,7 +395,7 @@ export function RetroArcadeConsole({ soundEnabled = true, onEject }) {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
-    const pal = CONSOLE_PALETTES[paletteKey];
+    const pal = CONSOLE_PALETTE;
     let rafId = 0;
 
     const draw = (ts) => {
@@ -720,7 +709,7 @@ export function RetroArcadeConsole({ soundEnabled = true, onEject }) {
 
     rafId = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(rafId);
-  }, [mode, menuIdx, activeGame, paletteKey, score, highScore, soundEnabled, sfxOn]);
+  }, [mode, menuIdx, activeGame, score, highScore, soundEnabled, sfxOn]);
 
   const handleCanvasClick = (e) => {
     if (mode !== "menu") return;
@@ -738,7 +727,7 @@ export function RetroArcadeConsole({ soundEnabled = true, onEject }) {
       {/* Top Console Header Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 border border-[#f4f4f5]/35 bg-[#f4f4f5]/[0.05] px-3 py-1.5 text-[10px]">
         <div className="flex items-center gap-2">
-          <span className="inline-block h-2 w-2 rounded-full bg-[#4ade80] shadow-[0_0_6px_#4ade80]" />
+          <span className="inline-block h-2 w-2 rounded-full bg-[#f4f4f5] shadow-[0_0_6px_#f4f4f5]" />
           <span className="font-bold tracking-wider text-[#ffffff]">
             {mode === "menu"
               ? "VIDEO GAME CONSOLE · SELECT CARTRIDGE"
@@ -756,13 +745,6 @@ export function RetroArcadeConsole({ soundEnabled = true, onEject }) {
               ◀ ALL GAMES
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => setPaletteKey((k) => (k === "dmg" ? "mono" : "dmg"))}
-            className="cursor-none border border-[#f4f4f5]/50 px-2 py-0.5 font-bold text-[#f4f4f5] hover:border-[#ffffff]"
-          >
-            {CONSOLE_PALETTES[paletteKey].label}
-          </button>
           <button
             type="button"
             onClick={() => setSfxOn((s) => !s)}
