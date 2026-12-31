@@ -112,8 +112,7 @@ const PIXEL_ICONS = {
   }
 };
 
-const RESUME_CV_URL =
-  "https://drive.google.com/file/d/1SMNIENrw3Oton4CZSeTWmr0XuJG1EUCe/view?usp=drive_link";
+const RESUME_CV_URL = "/Jasmin-Resume.pdf";
 
 const DESKTOP_PAGES = [
   { id: "work", label: "Projects" },
