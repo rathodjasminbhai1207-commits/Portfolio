@@ -870,11 +870,11 @@ function computeRoomGeom(mode = "room") {
   const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
   const focusX = mode === "gameboy" ? 332 : mode === "camera" ? 408.0 : 673.5;
   const ix = clamp(0.5 * vw - k * focusX, vw - iw, 0);
-  const focusY = mode === "gameboy" ? 587 : mode === "camera" ? 139.3 : mode === "room" ? 362 : 375.5;
+  const focusY = mode === "gameboy" ? 545 : mode === "camera" ? 97.3 : mode === "room" ? 378 : 333.5;
   const iy = clamp(0.5 * vh - k * focusY, vh - ih, 0);
 
   const x = ix + k * 483.5;
-  const y = iy + k * 241;
+  const y = iy + k * 199;
   const w = k * 380;
   const h = k * 269;
 
@@ -2386,7 +2386,7 @@ export default function RetroPCPortfolio() {
               width: `${geom.iw}px`,
               height: `${geom.ih}px`
             }}
-            className="pointer-events-none absolute overflow-hidden transition-all duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)]"
+            className="pointer-events-none absolute transition-all duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)]"
           >
             <img
               src="/retro-pc/room-old-day.png"
@@ -2405,7 +2405,7 @@ export default function RetroPCPortfolio() {
             <div
               style={{
                 background:
-                  "radial-gradient(ellipse 16% 23% at 17% 42.5%, rgba(255, 198, 105, 0.24), rgba(255, 175, 72, 0.08) 45%, transparent 74%)",
+                  "radial-gradient(ellipse 16% 23% at 17% 37%, rgba(255, 198, 105, 0.24), rgba(255, 175, 72, 0.08) 45%, transparent 74%)",
                 opacity: nightLamp ? 1 : 0,
                 mixBlendMode: "screen"
               }}
@@ -2416,12 +2416,10 @@ export default function RetroPCPortfolio() {
               src="/retro-pc/room-lit.webp"
               alt=""
               style={{
-                top: "5.556%",
-                left: 0,
                 opacity: nightLamp ? (poweredOn ? 0.14 : 0.05) : poweredOn ? 0.65 : 0.38,
                 mixBlendMode: "screen"
               }}
-              className="absolute h-full w-full max-w-none transition-opacity duration-700"
+              className="absolute inset-0 h-full w-full max-w-none transition-opacity duration-700"
             />
 
             {/* Slow Floating "Click here" Prompt + Small Downward Arrow Locked Above Lamp Power Button */}
@@ -2429,7 +2427,7 @@ export default function RetroPCPortfolio() {
               aria-hidden="true"
               style={{
                 left: "9.375%",
-                top: "84.056%"
+                top: "78.5%"
               }}
               className="click-hint-bob pointer-events-none absolute flex flex-col items-center gap-[1px]"
             >
@@ -2455,7 +2453,7 @@ export default function RetroPCPortfolio() {
               aria-label={nightLamp ? "Lamp ON - Click to turn OFF" : "Lamp OFF - Click to turn ON"}
               style={{
                 left: "9.375%",
-                top: "85.979%",
+                top: "80.423%",
                 width: "0.85%",
                 minWidth: "13px",
                 minHeight: "13px",
@@ -2492,7 +2490,7 @@ export default function RetroPCPortfolio() {
               aria-label="Screen power"
               style={{
                 left: "63.988%",
-                top: "73.016%",
+                top: "67.46%",
                 width: "1.488%",
                 height: "1.323%",
                 borderRadius: "2px"
@@ -2504,7 +2502,7 @@ export default function RetroPCPortfolio() {
             <div
               style={{
                 left: "65.327%",
-                top: "73.016%",
+                top: "67.46%",
                 width: `${Math.max(4, geom.k * 3)}px`,
                 height: `${Math.max(4, geom.k * 3)}px`,
                 background: poweredOn ? "rgb(93, 255, 155)" : "rgba(93, 255, 155, 0.12)",
@@ -2520,7 +2518,7 @@ export default function RetroPCPortfolio() {
             <div
               style={{
                 left: "79.873%",
-                top: "71.826%",
+                top: "66.27%",
                 width: `${Math.max(4, geom.k * 3)}px`,
                 height: `${Math.max(4, geom.k * 3)}px`,
                 background: poweredOn ? "rgb(74, 222, 128)" : "rgba(74, 222, 128, 0.14)",
@@ -2535,7 +2533,7 @@ export default function RetroPCPortfolio() {
             <div
               style={{
                 left: "79.873%",
-                top: "73.416%",
+                top: "67.86%",
                 width: `${Math.max(3.5, geom.k * 2.8)}px`,
                 height: `${Math.max(3.5, geom.k * 2.8)}px`,
                 background:
@@ -2559,7 +2557,7 @@ export default function RetroPCPortfolio() {
               aria-label={poweredOn ? "Turn PC off" : "Boot PC"}
               style={{
                 left: "79.873%",
-                top: "77.246%",
+                top: "71.69%",
                 width: "1.35%",
                 height: "5.2%"
               }}
@@ -2577,7 +2575,7 @@ export default function RetroPCPortfolio() {
               aria-label="Reboot PC (BIOS)"
               style={{
                 left: "79.873%",
-                top: "81.486%",
+                top: "75.93%",
                 width: "1.05%",
                 height: "2.3%"
               }}
@@ -2592,7 +2590,7 @@ export default function RetroPCPortfolio() {
             <div
               style={{
                 left: "76.64%",
-                top: "49.606%",
+                top: "44.05%",
                 width: `${Math.max(4, geom.k * 3.2)}px`,
                 height: `${Math.max(2.5, geom.k * 2)}px`,
                 background:
@@ -2610,7 +2608,7 @@ export default function RetroPCPortfolio() {
             <div
               style={{
                 left: "75.372%",
-                top: "46.958%",
+                top: "41.402%",
                 width: "8.780%",
                 height: "1.852%",
                 background:
@@ -2631,7 +2629,7 @@ export default function RetroPCPortfolio() {
             <div
               style={{
                 left: "75.149%",
-                top: "46.958%",
+                top: "41.402%",
                 width: "9.821%",
                 height: "4.497%"
               }}
@@ -2716,7 +2714,7 @@ export default function RetroPCPortfolio() {
                 aria-hidden="true"
                 style={{
                   left: "83.18%",
-                  top: "51.656%"
+                  top: "46.1%"
                 }}
                 className="click-hint-bob-below pointer-events-none absolute z-20 flex flex-col items-center gap-[1px]"
               >
@@ -2752,7 +2750,7 @@ export default function RetroPCPortfolio() {
               }
               style={{
                 left: "83.18%",
-                top: "49.996%",
+                top: "44.44%",
                 width: "1.8%",
                 height: "1.5%"
               }}
@@ -2777,7 +2775,7 @@ export default function RetroPCPortfolio() {
                 }}
                 style={{
                   left: cdStage === "placing" ? "76.71%" : "83.036%",
-                  top: cdStage === "placing" ? "47.226%" : "87.567%",
+                  top: cdStage === "placing" ? "41.67%" : "82.011%",
                   width: cdStage === "placing" ? "6.55%" : "12.798%",
                   height: cdStage === "placing" ? "1.32%" : "7.672%",
                   transform: cdDrag.active
@@ -2814,7 +2812,7 @@ export default function RetroPCPortfolio() {
                 aria-hidden="true"
                 style={{
                   left: "89.435%",
-                  top: "86.656%"
+                  top: "81.1%"
                 }}
                 className="click-hint-bob pointer-events-none absolute flex flex-col items-center gap-[1px]"
               >
