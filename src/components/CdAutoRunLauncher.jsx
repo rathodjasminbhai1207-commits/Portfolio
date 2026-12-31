@@ -312,6 +312,812 @@ export function playArcadeTone(freqStart, freqEnd, dur = 0.08, type = "square", 
   }
 }
 
+const CONSOLE_PALETTES = {
+  dmg: {
+    label: "DMG GREEN",
+    lightest: "#9bbc0f",
+    light: "#8bac0f",
+    dark: "#306230",
+    darkest: "#0f380f"
+  },
+  mono: {
+    label: "CRT MONO",
+    lightest: "#f4f4f5",
+    light: "#a1a1aa",
+    dark: "#3f3f46",
+    darkest: "#070709"
+  }
+};
+
+const CONSOLE_GAMES = [
+  { id: "tetris", title: "BRICK DROP", sub: "PUZZLE · TETROMINO" },
+  { id: "snake", title: "SERPENT 89", sub: "ARCADE · SNAKE" },
+  { id: "invaders", title: "STAR GUARD", sub: "SHOOTER · SPACE" },
+  { id: "runner", title: "DEADLINE RUNNER", sub: "RUNNER · STUDIO" }
+];
+
+const TETROMINOES = [
+  [[1, 1, 1, 1]],
+  [
+    [1, 1],
+    [1, 1]
+  ],
+  [
+    [0, 1, 0],
+    [1, 1, 1]
+  ],
+  [
+    [0, 1, 1],
+    [1, 1, 0]
+  ],
+  [
+    [1, 1, 0],
+    [0, 1, 1]
+  ],
+  [
+    [1, 0, 0],
+    [1, 1, 1]
+  ],
+  [
+    [0, 0, 1],
+    [1, 1, 1]
+  ]
+];
+
+function rotateMatrix(mat) {
+  const rows = mat.length;
+  const cols = mat[0].length;
+  const out = Array.from({ length: cols }, () => Array(rows).fill(0));
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      out[c][rows - 1 - r] = mat[r][c];
+    }
+  }
+  return out;
+}
+
+function playConsoleSfx(type = "blip") {
+  if (type === "boot") {
+    playArcadeTone(1046.5, 1046.5, 0.09, "square", 0.045);
+    window.setTimeout(() => playArcadeTone(2093, 2093, 0.28, "square", 0.05), 85);
+  } else if (type === "move") {
+    playArcadeTone(520, 520, 0.035, "square", 0.025);
+  } else if (type === "rotate") {
+    playArcadeTone(660, 880, 0.06, "square", 0.03);
+  } else if (type === "score") {
+    playArcadeTone(784, 1046.5, 0.12, "square", 0.045);
+  } else if (type === "shoot") {
+    playArcadeTone(980, 220, 0.08, "square", 0.035);
+  } else if (type === "hit") {
+    playArcadeTone(260, 160, 0.08, "sawtooth", 0.04);
+  } else if (type === "gameover") {
+    playArcadeTone(392, 196, 0.34, "sawtooth", 0.05);
+  } else {
+    playArcadeTone(680, 680, 0.04, "square", 0.03);
+  }
+}
+
+export function RetroArcadeConsole({ soundEnabled = true }) {
+  const [mode, setMode] = useState("menu"); // "menu" | "playing" | "gameover"
+  const [menuIdx, setMenuIdx] = useState(0);
+  const [activeGame, setActiveGame] = useState("tetris");
+  const [paletteKey, setPaletteKey] = useState("dmg");
+  const [sfxOn, setSfxOn] = useState(true);
+  const [score, setScore] = useState(0);
+  const [highScore, setHighScore] = useState(() => {
+    try {
+      return Number(window.localStorage.getItem("jazz_cd_arcade_hi") || 0);
+    } catch {
+      return 0;
+    }
+  });
+  const [pressedBtn, setPressedBtn] = useState(null);
+
+  const canvasRef = useRef(null);
+  const stateRef = useRef(null);
+  const effectiveSound = sfxOn && soundEnabled !== false;
+  const soundRef = useRef(effectiveSound);
+  soundRef.current = effectiveSound;
+
+  const sfx = (kind) => {
+    if (soundRef.current) playConsoleSfx(kind);
+  };
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("jazz_cd_arcade_hi", String(highScore));
+    } catch {
+      // ignore storage errors
+    }
+  }, [highScore]);
+
+  const tetrisCollides = (board, shape, px, py) => {
+    for (let r = 0; r < shape.length; r++) {
+      for (let c = 0; c < shape[0].length; c++) {
+        if (!shape[r][c]) continue;
+        const nx = px + c;
+        const ny = py + r;
+        if (nx < 0 || nx >= 10 || ny >= 16) return true;
+        if (ny >= 0 && board[ny][nx]) return true;
+      }
+    }
+    return false;
+  };
+
+  const startGame = (gameId) => {
+    setActiveGame(gameId);
+    setScore(0);
+    if (gameId === "runner") {
+      setMode("playing");
+      sfx("boot");
+      return;
+    }
+    if (gameId === "tetris") {
+      const cols = 10;
+      const rows = 16;
+      const shape = TETROMINOES[Math.floor(Math.random() * TETROMINOES.length)];
+      const nextShape = TETROMINOES[Math.floor(Math.random() * TETROMINOES.length)];
+      stateRef.current = {
+        kind: "tetris",
+        cols,
+        rows,
+        board: Array.from({ length: rows }, () => Array(cols).fill(0)),
+        piece: { shape, x: Math.floor((cols - shape[0].length) / 2), y: 0 },
+        nextShape,
+        score: 0,
+        lines: 0,
+        tickAt: 0,
+        interval: 460
+      };
+    } else if (gameId === "snake") {
+      stateRef.current = {
+        kind: "snake",
+        cols: 22,
+        rows: 15,
+        snake: [
+          { x: 10, y: 7 },
+          { x: 9, y: 7 },
+          { x: 8, y: 7 }
+        ],
+        dir: { x: 1, y: 0 },
+        nextDir: { x: 1, y: 0 },
+        food: { x: 16, y: 5 },
+        score: 0,
+        tickAt: 0,
+        interval: 155
+      };
+    } else if (gameId === "invaders") {
+      const aliens = [];
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 7; c++) {
+          aliens.push({ x: 34 + c * 36, y: 28 + r * 20, alive: true, row: r });
+        }
+      }
+      stateRef.current = {
+        kind: "invaders",
+        playerX: 160,
+        bullets: [],
+        enemyBullets: [],
+        aliens,
+        alienDir: 1,
+        wave: 1,
+        score: 0,
+        tickAt: 0
+      };
+    }
+    setMode("playing");
+    sfx("boot");
+  };
+
+  const triggerControl = (btn) => {
+    setPressedBtn(btn);
+    window.setTimeout(() => setPressedBtn((cur) => (cur === btn ? null : cur)), 110);
+
+    if (btn === "select") {
+      setMode("menu");
+      sfx("move");
+      return;
+    }
+
+    if (mode === "menu") {
+      if (btn === "up") {
+        setMenuIdx((i) => (i - 1 + CONSOLE_GAMES.length) % CONSOLE_GAMES.length);
+        sfx("move");
+      } else if (btn === "down") {
+        setMenuIdx((i) => (i + 1) % CONSOLE_GAMES.length);
+        sfx("move");
+      } else if (btn === "a" || btn === "start") {
+        startGame(CONSOLE_GAMES[menuIdx].id);
+      }
+      return;
+    }
+
+    if (mode === "gameover") {
+      if (btn === "start" || btn === "a") {
+        startGame(activeGame);
+      } else if (btn === "b") {
+        setMode("menu");
+        sfx("move");
+      }
+      return;
+    }
+
+    const st = stateRef.current;
+    if (!st || mode !== "playing" || activeGame === "runner") return;
+
+    if (st.kind === "tetris") {
+      const { board, piece } = st;
+      if (btn === "left") {
+        if (!tetrisCollides(board, piece.shape, piece.x - 1, piece.y)) {
+          piece.x -= 1;
+          sfx("move");
+        }
+      } else if (btn === "right") {
+        if (!tetrisCollides(board, piece.shape, piece.x + 1, piece.y)) {
+          piece.x += 1;
+          sfx("move");
+        }
+      } else if (btn === "a" || btn === "up") {
+        const rot = rotateMatrix(piece.shape);
+        if (!tetrisCollides(board, rot, piece.x, piece.y)) {
+          piece.shape = rot;
+          sfx("rotate");
+        } else if (!tetrisCollides(board, rot, piece.x - 1, piece.y)) {
+          piece.x -= 1;
+          piece.shape = rot;
+          sfx("rotate");
+        } else if (!tetrisCollides(board, rot, piece.x + 1, piece.y)) {
+          piece.x += 1;
+          piece.shape = rot;
+          sfx("rotate");
+        }
+      } else if (btn === "down") {
+        if (!tetrisCollides(board, piece.shape, piece.x, piece.y + 1)) {
+          piece.y += 1;
+          sfx("move");
+        }
+      } else if (btn === "b") {
+        while (!tetrisCollides(board, piece.shape, piece.x, piece.y + 1)) {
+          piece.y += 1;
+        }
+        st.tickAt = 0;
+        sfx("hit");
+      } else if (btn === "start") {
+        startGame("tetris");
+      }
+    } else if (st.kind === "snake") {
+      const d = st.dir;
+      if (btn === "up" && d.y === 0) {
+        st.nextDir = { x: 0, y: -1 };
+        sfx("move");
+      } else if (btn === "down" && d.y === 0) {
+        st.nextDir = { x: 0, y: 1 };
+        sfx("move");
+      } else if (btn === "left" && d.x === 0) {
+        st.nextDir = { x: -1, y: 0 };
+        sfx("move");
+      } else if (btn === "right" && d.x === 0) {
+        st.nextDir = { x: 1, y: 0 };
+        sfx("move");
+      } else if (btn === "start") {
+        startGame("snake");
+      }
+    } else if (st.kind === "invaders") {
+      if (btn === "left") {
+        st.playerX = Math.max(18, st.playerX - 14);
+      } else if (btn === "right") {
+        st.playerX = Math.min(302, st.playerX + 14);
+      } else if (btn === "a" || btn === "up" || btn === "b") {
+        if (st.bullets.length < 4) {
+          st.bullets.push({ x: st.playerX, y: 176 });
+          sfx("shoot");
+        }
+      } else if (btn === "start") {
+        startGame("invaders");
+      }
+    }
+  };
+
+  const triggerControlRef = useRef(null);
+  triggerControlRef.current = triggerControl;
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (activeGame === "runner" && mode === "playing") return;
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+      const keyMap = {
+        ArrowUp: "up",
+        w: "up",
+        W: "up",
+        ArrowDown: "down",
+        s: "down",
+        S: "down",
+        ArrowLeft: "left",
+        a: "left",
+        A: "left",
+        ArrowRight: "right",
+        d: "right",
+        D: "right",
+        z: "a",
+        Z: "a",
+        " ": "a",
+        x: "b",
+        X: "b",
+        Enter: "start",
+        m: "select",
+        M: "select",
+        Backspace: "select"
+      };
+      const btn = keyMap[e.key];
+      if (btn) {
+        if (
+          e.repeat &&
+          stateRef.current?.kind === "tetris" &&
+          (btn === "a" || btn === "up" || btn === "b")
+        ) {
+          return;
+        }
+        e.preventDefault();
+        triggerControlRef.current?.(btn);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeGame, mode]);
+
+  useEffect(() => {
+    if (mode === "playing" && activeGame === "runner") return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const pal = CONSOLE_PALETTES[paletteKey];
+    let rafId = 0;
+
+    const draw = (ts) => {
+      const W = 320;
+      const H = 200;
+      ctx.fillStyle = pal.lightest;
+      ctx.fillRect(0, 0, W, H);
+
+      if (mode === "menu") {
+        ctx.fillStyle = pal.darkest;
+        ctx.fillRect(0, 0, W, 26);
+        ctx.fillStyle = pal.lightest;
+        ctx.font = 'bold 12px "Chivo Mono", monospace';
+        ctx.textAlign = "center";
+        ctx.fillText("JAZZ-OS · 4-IN-1 GAME DISC", W / 2, 17);
+
+        CONSOLE_GAMES.forEach((g, idx) => {
+          const y = 34 + idx * 33;
+          const active = idx === menuIdx;
+          ctx.fillStyle = active ? pal.darkest : pal.light;
+          ctx.fillRect(16, y, W - 32, 27);
+          ctx.fillStyle = active ? pal.lightest : pal.darkest;
+          ctx.textAlign = "left";
+          ctx.font = 'bold 12px "Chivo Mono", monospace';
+          ctx.fillText(`${active ? "▶" : " "} 0${idx + 1}. ${g.title}`, 24, y + 17);
+          ctx.font = 'bold 9px "Chivo Mono", monospace';
+          ctx.textAlign = "right";
+          ctx.fillText(g.sub, W - 24, y + 17);
+        });
+
+        ctx.fillStyle = pal.darkest;
+        ctx.textAlign = "center";
+        ctx.font = 'bold 10px "Chivo Mono", monospace';
+        ctx.fillText(
+          `HI-SCORE: ${String(highScore).padStart(5, "0")}   CLICK GAME OR PRESS ENTER / SPACE`,
+          W / 2,
+          184
+        );
+        rafId = requestAnimationFrame(draw);
+        return;
+      }
+
+      const st = stateRef.current;
+      if (mode === "playing" && st) {
+        if (!st.tickAt) st.tickAt = ts;
+
+        if (st.kind === "tetris") {
+          if (ts - st.tickAt >= st.interval) {
+            st.tickAt = ts;
+            const { board, piece } = st;
+            if (!tetrisCollides(board, piece.shape, piece.x, piece.y + 1)) {
+              piece.y += 1;
+            } else {
+              for (let r = 0; r < piece.shape.length; r++) {
+                for (let c = 0; c < piece.shape[0].length; c++) {
+                  if (piece.shape[r][c] && piece.y + r >= 0) {
+                    board[piece.y + r][piece.x + c] = 1;
+                  }
+                }
+              }
+              let cleared = 0;
+              for (let r = st.rows - 1; r >= 0; r--) {
+                if (board[r].every((v) => v === 1)) {
+                  board.splice(r, 1);
+                  board.unshift(Array(st.cols).fill(0));
+                  cleared++;
+                  r++;
+                }
+              }
+              if (cleared > 0) {
+                st.lines += cleared;
+                st.score += cleared * cleared * 100;
+                st.interval = Math.max(145, 460 - st.lines * 14);
+                setScore(st.score);
+                setHighScore((h) => Math.max(h, st.score));
+                sfx("score");
+              } else {
+                st.score += 10;
+                setScore(st.score);
+                setHighScore((h) => Math.max(h, st.score));
+              }
+              const next = st.nextShape;
+              st.nextShape = TETROMINOES[Math.floor(Math.random() * TETROMINOES.length)];
+              st.piece = { shape: next, x: Math.floor((st.cols - next[0].length) / 2), y: 0 };
+              if (tetrisCollides(board, st.piece.shape, st.piece.x, st.piece.y)) {
+                setMode("gameover");
+                sfx("gameover");
+              }
+            }
+          }
+
+          const cell = 11;
+          const ox = 48;
+          const oy = 12;
+          ctx.strokeStyle = pal.darkest;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(ox - 2, oy - 2, st.cols * cell + 4, st.rows * cell + 4);
+          ctx.fillStyle = pal.light;
+          ctx.fillRect(ox, oy, st.cols * cell, st.rows * cell);
+
+          for (let r = 0; r < st.rows; r++) {
+            for (let c = 0; c < st.cols; c++) {
+              if (st.board[r][c]) {
+                ctx.fillStyle = pal.darkest;
+                ctx.fillRect(ox + c * cell + 1, oy + r * cell + 1, cell - 2, cell - 2);
+                ctx.fillStyle = pal.dark;
+                ctx.fillRect(ox + c * cell + 3, oy + r * cell + 3, cell - 6, cell - 6);
+              }
+            }
+          }
+          for (let r = 0; r < st.piece.shape.length; r++) {
+            for (let c = 0; c < st.piece.shape[0].length; c++) {
+              if (st.piece.shape[r][c]) {
+                ctx.fillStyle = pal.darkest;
+                ctx.fillRect(
+                  ox + (st.piece.x + c) * cell + 1,
+                  oy + (st.piece.y + r) * cell + 1,
+                  cell - 2,
+                  cell - 2
+                );
+              }
+            }
+          }
+
+          ctx.fillStyle = pal.darkest;
+          ctx.textAlign = "left";
+          ctx.font = 'bold 11px "Chivo Mono", monospace';
+          ctx.fillText("BRICK DROP", 184, 24);
+          ctx.font = 'bold 10px "Chivo Mono", monospace';
+          ctx.fillText("SCORE", 184, 48);
+          ctx.fillText(String(st.score).padStart(6, "0"), 184, 62);
+          ctx.fillText("LINES", 184, 84);
+          ctx.fillText(String(st.lines).padStart(3, "0"), 184, 98);
+          ctx.fillText("NEXT", 184, 120);
+          ctx.strokeRect(184, 126, 62, 42);
+          for (let r = 0; r < st.nextShape.length; r++) {
+            for (let c = 0; c < st.nextShape[0].length; c++) {
+              if (st.nextShape[r][c]) {
+                ctx.fillRect(194 + c * 10, 134 + r * 10, 8, 8);
+              }
+            }
+          }
+          ctx.fillStyle = pal.dark;
+          ctx.font = '9px "Chivo Mono", monospace';
+          ctx.fillText("SPACE:ROT  X:DROP", 184, 186);
+        } else if (st.kind === "snake") {
+          if (ts - st.tickAt >= st.interval) {
+            st.tickAt = ts;
+            st.dir = st.nextDir;
+            const head = {
+              x: st.snake[0].x + st.dir.x,
+              y: st.snake[0].y + st.dir.y
+            };
+            const hitWall = head.x < 0 || head.x >= st.cols || head.y < 0 || head.y >= st.rows;
+            const hitSelf = st.snake.some((s) => s.x === head.x && s.y === head.y);
+            if (hitWall || hitSelf) {
+              setMode("gameover");
+              sfx("gameover");
+            } else {
+              st.snake.unshift(head);
+              if (head.x === st.food.x && head.y === st.food.y) {
+                st.score += 20;
+                st.interval = Math.max(80, st.interval - 4);
+                setScore(st.score);
+                setHighScore((h) => Math.max(h, st.score));
+                sfx("score");
+                let fx = 0;
+                let fy = 0;
+                do {
+                  fx = Math.floor(Math.random() * st.cols);
+                  fy = Math.floor(Math.random() * st.rows);
+                } while (st.snake.some((s) => s.x === fx && s.y === fy));
+                st.food = { x: fx, y: fy };
+              } else {
+                st.snake.pop();
+              }
+            }
+          }
+
+          ctx.fillStyle = pal.darkest;
+          ctx.fillRect(0, 0, W, 20);
+          ctx.fillStyle = pal.lightest;
+          ctx.font = 'bold 11px "Chivo Mono", monospace';
+          ctx.textAlign = "left";
+          ctx.fillText(`SERPENT 89   SCORE: ${st.score}`, 12, 14);
+          ctx.textAlign = "right";
+          ctx.fillText(`HI: ${highScore}`, W - 12, 14);
+
+          const cell = 11;
+          const ox = 39;
+          const oy = 26;
+          ctx.strokeStyle = pal.darkest;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(ox - 1, oy - 1, st.cols * cell + 2, st.rows * cell + 2);
+          ctx.fillStyle = pal.light;
+          ctx.fillRect(ox, oy, st.cols * cell, st.rows * cell);
+
+          ctx.fillStyle = pal.darkest;
+          ctx.fillRect(ox + st.food.x * cell + 2, oy + st.food.y * cell + 2, cell - 4, cell - 4);
+          st.snake.forEach((seg, idx) => {
+            ctx.fillStyle = idx === 0 ? pal.darkest : pal.dark;
+            ctx.fillRect(ox + seg.x * cell + 1, oy + seg.y * cell + 1, cell - 2, cell - 2);
+          });
+        } else if (st.kind === "invaders") {
+          if (ts - st.tickAt >= 44) {
+            st.tickAt = ts;
+            st.bullets.forEach((b) => {
+              b.y -= 5;
+            });
+            st.bullets = st.bullets.filter((b) => b.y > 20);
+
+            const aliveAliens = st.aliens.filter((a) => a.alive);
+            if (aliveAliens.length === 0) {
+              st.wave += 1;
+              for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 7; c++) {
+                  st.aliens.push({ x: 34 + c * 36, y: 28 + r * 20, alive: true, row: r });
+                }
+              }
+              sfx("score");
+            } else {
+              let edgeHit = false;
+              aliveAliens.forEach((a) => {
+                a.x += st.alienDir * (0.95 + st.wave * 0.16);
+                if (a.x > 290 || a.x < 14) edgeHit = true;
+              });
+              if (edgeHit) {
+                st.alienDir *= -1;
+                aliveAliens.forEach((a) => {
+                  a.y += 8;
+                  if (a.y >= 164) {
+                    setMode("gameover");
+                    sfx("gameover");
+                  }
+                });
+              }
+
+              if (Math.random() < 0.055 && st.enemyBullets.length < 4) {
+                const shooter = aliveAliens[Math.floor(Math.random() * aliveAliens.length)];
+                st.enemyBullets.push({ x: shooter.x + 8, y: shooter.y + 11 });
+              }
+            }
+
+            st.bullets.forEach((b) => {
+              st.aliens.forEach((a) => {
+                if (a.alive && Math.abs(b.x - (a.x + 8)) < 10 && Math.abs(b.y - (a.y + 5)) < 8) {
+                  a.alive = false;
+                  b.y = -20;
+                  st.score += 30;
+                  setScore(st.score);
+                  setHighScore((h) => Math.max(h, st.score));
+                  sfx("hit");
+                }
+              });
+            });
+
+            st.enemyBullets.forEach((eb) => {
+              eb.y += 3.2;
+              if (Math.abs(eb.x - st.playerX) < 11 && Math.abs(eb.y - 180) < 7) {
+                setMode("gameover");
+                sfx("gameover");
+              }
+            });
+            st.enemyBullets = st.enemyBullets.filter((eb) => eb.y < H);
+          }
+
+          ctx.fillStyle = pal.darkest;
+          ctx.fillRect(0, 0, W, 20);
+          ctx.fillStyle = pal.lightest;
+          ctx.font = 'bold 11px "Chivo Mono", monospace';
+          ctx.textAlign = "left";
+          ctx.fillText(`STAR GUARD  WAVE:${st.wave}  SCR:${st.score}`, 10, 14);
+          ctx.textAlign = "right";
+          ctx.fillText(`HI:${highScore}`, W - 10, 14);
+
+          st.aliens.forEach((a) => {
+            if (!a.alive) return;
+            ctx.fillStyle = a.row === 0 ? pal.darkest : pal.dark;
+            ctx.fillRect(a.x, a.y, 16, 10);
+            ctx.fillStyle = pal.lightest;
+            ctx.fillRect(a.x + 3, a.y + 3, 3, 3);
+            ctx.fillRect(a.x + 10, a.y + 3, 3, 3);
+          });
+
+          ctx.fillStyle = pal.darkest;
+          ctx.fillRect(st.playerX - 10, 180, 20, 7);
+          ctx.fillRect(st.playerX - 3, 174, 6, 6);
+
+          st.bullets.forEach((b) => ctx.fillRect(b.x - 1, b.y - 4, 3, 7));
+          ctx.fillStyle = pal.dark;
+          st.enemyBullets.forEach((eb) => ctx.fillRect(eb.x - 1, eb.y, 3, 7));
+        }
+      }
+
+      if (mode === "gameover") {
+        ctx.fillStyle = pal.darkest;
+        ctx.fillRect(46, 44, W - 92, 110);
+        ctx.fillStyle = pal.lightest;
+        ctx.font = 'bold 18px "Chivo Mono", monospace';
+        ctx.textAlign = "center";
+        ctx.fillText("GAME OVER", W / 2, 78);
+        ctx.font = 'bold 12px "Chivo Mono", monospace';
+        ctx.fillText(`FINAL SCORE: ${score}`, W / 2, 102);
+        ctx.font = 'bold 10px "Chivo Mono", monospace';
+        ctx.fillText("PRESS ENTER / START TO RETRY", W / 2, 126);
+        ctx.fillText("PRESS M / MENU FOR GAMES LIST", W / 2, 142);
+      }
+
+      rafId = requestAnimationFrame(draw);
+    };
+
+    rafId = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(rafId);
+  }, [mode, menuIdx, activeGame, paletteKey, score, highScore, soundEnabled, sfxOn]);
+
+  const handleCanvasClick = (e) => {
+    if (mode !== "menu") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const cy = ((e.clientY - rect.top) / rect.height) * 200;
+    const clickedIdx = Math.floor((cy - 34) / 33);
+    if (clickedIdx >= 0 && clickedIdx < CONSOLE_GAMES.length && (cy - 34) % 33 <= 27) {
+      setMenuIdx(clickedIdx);
+      startGame(CONSOLE_GAMES[clickedIdx].id);
+    }
+  };
+
+  return (
+    <div className="space-y-2.5">
+      {/* Top Console Header Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border border-[#f4f4f5]/35 bg-[#f4f4f5]/[0.05] px-3 py-1.5 text-[10px]">
+        <div className="flex items-center gap-2">
+          <span className="inline-block h-2 w-2 rounded-full bg-[#4ade80] shadow-[0_0_6px_#4ade80]" />
+          <span className="font-bold tracking-wider text-[#ffffff]">
+            {mode === "menu"
+              ? "VIDEO GAME CONSOLE · SELECT CARTRIDGE"
+              : CONSOLE_GAMES.find((g) => g.id === activeGame)?.title || "ARCADE"}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {mode !== "menu" && (
+            <button
+              type="button"
+              onClick={() => triggerControl("select")}
+              className="cursor-none border border-[#f4f4f5]/70 bg-[#070709] px-2 py-0.5 font-bold text-[#f4f4f5] hover:bg-[#f4f4f5] hover:text-[#070709]"
+            >
+              ◀ ALL GAMES
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setPaletteKey((k) => (k === "dmg" ? "mono" : "dmg"))}
+            className="cursor-none border border-[#f4f4f5]/50 px-2 py-0.5 font-bold text-[#f4f4f5] hover:border-[#ffffff]"
+          >
+            {CONSOLE_PALETTES[paletteKey].label}
+          </button>
+          <button
+            type="button"
+            onClick={() => setSfxOn((s) => !s)}
+            className="cursor-none border border-[#f4f4f5]/50 px-2 py-0.5 font-bold text-[#f4f4f5] hover:border-[#ffffff]"
+          >
+            SFX: {effectiveSound ? "ON" : "OFF"}
+          </button>
+        </div>
+      </div>
+
+      {/* Main Screen Area */}
+      {mode === "playing" && activeGame === "runner" ? (
+        <DeadlineRunnerGame />
+      ) : (
+        <div className="space-y-2.5">
+          <div className="mx-auto max-w-[540px] border-4 border-[#27272a] bg-[#141418] p-2 shadow-[inset_0_0_16px_rgba(0,0,0,0.85)]">
+            <canvas
+              ref={canvasRef}
+              width={320}
+              height={200}
+              onClick={handleCanvasClick}
+              style={{ imageRendering: "pixelated" }}
+              className="block aspect-[16/10] w-full cursor-pointer border-2 border-[#070709]"
+            />
+          </div>
+
+          {/* Interactive Retro Console Controls Bar (Mouse/Touch + Keyboard Hints) */}
+          <div className="mx-auto flex max-w-[540px] flex-wrap items-center justify-between gap-2 border border-[#f4f4f5]/25 bg-[#f4f4f5]/[0.03] px-3 py-2 text-[10px]">
+            {/* D-Pad Cluster */}
+            <div className="flex items-center gap-1">
+              {[
+                { id: "left", txt: "◀" },
+                { id: "up", txt: "▲" },
+                { id: "down", txt: "▼" },
+                { id: "right", txt: "▶" }
+              ].map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  onPointerDown={() => triggerControl(b.id)}
+                  className={`h-7 w-7 cursor-none border border-[#f4f4f5]/60 font-bold transition-colors ${
+                    pressedBtn === b.id
+                      ? "bg-[#f4f4f5] text-[#070709]"
+                      : "bg-[#141418] text-[#f4f4f5] hover:bg-[#f4f4f5]/15"
+                  }`}
+                >
+                  {b.txt}
+                </button>
+              ))}
+              <span className="ml-1.5 hidden text-[#f4f4f5]/65 sm:inline">Move: Arrows / WASD</span>
+            </div>
+
+            {/* Action & Menu Buttons */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onPointerDown={() => triggerControl("a")}
+                className={`cursor-none border px-2.5 py-1 font-bold ${
+                  pressedBtn === "a"
+                    ? "border-[#ffffff] bg-[#ffffff] text-[#070709]"
+                    : "border-[#f4f4f5] bg-[#f4f4f5]/15 text-[#f4f4f5] hover:bg-[#f4f4f5] hover:text-[#070709]"
+                }`}
+              >
+                A · ACT
+              </button>
+              <button
+                type="button"
+                onPointerDown={() => triggerControl("b")}
+                className={`cursor-none border px-2.5 py-1 font-bold ${
+                  pressedBtn === "b"
+                    ? "border-[#ffffff] bg-[#ffffff] text-[#070709]"
+                    : "border-[#f4f4f5]/60 bg-[#141418] text-[#f4f4f5] hover:bg-[#f4f4f5] hover:text-[#070709]"
+                }`}
+              >
+                B · DROP
+              </button>
+              <button
+                type="button"
+                onClick={() => triggerControl("start")}
+                className="cursor-none border border-[#f4f4f5]/60 bg-[#141418] px-2.5 py-1 font-bold text-[#f4f4f5] hover:bg-[#f4f4f5] hover:text-[#070709]"
+              >
+                {mode === "menu" ? "START" : "RETRY"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 const OBSTACLE_LABELS = ["404 BUG", "COMIC SANS", "LATE EDIT", "PIXEL GAP"];
 
 export function DeadlineRunnerGame() {
@@ -668,20 +1474,21 @@ export default function CdAutoRunLauncher({
   onOpenPortfolioPage,
   experienceRows,
   tools,
+  soundEnabled = true,
   musicPlaying,
   setMusicPlaying,
   trackIdx,
   setTrackIdx,
   onPlayClick
 }) {
-  const [activeTab, setActiveTab] = useState("autorun");
+  const [activeTab, setActiveTab] = useState("game");
   const [vaultIdx, setVaultIdx] = useState(0);
   const [showAfterDesign, setShowAfterDesign] = useState(true);
   const [cvCopied, setCvCopied] = useState(false);
 
   const tabs = [
+    { id: "game", label: "ARCADE (4 GAMES)" },
     { id: "autorun", label: "AUTORUN.EXE" },
-    { id: "game", label: "ARCADE.EXE" },
     { id: "showreel", label: "SHOWREEL.AVI" },
     { id: "resume", label: "RESUME.PDF" },
     { id: "vault", label: "FIGMA_ARCHIVE" },
@@ -821,11 +1628,13 @@ export default function CdAutoRunLauncher({
             >
               <div>
                 <span className="inline-block border border-current px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider">
-                  ARCADE.EXE · PLAYABLE GAME
+                  4-IN-1 GAME CONSOLE · PLAYABLE
                 </span>
-                <h3 className="mt-1.5 text-sm font-bold">Deadline Runner (Retro Mini-Game)</h3>
+                <h3 className="mt-1.5 text-sm font-bold">
+                  Brick Drop · Serpent 89 · Star Guard · Deadline Runner
+                </h3>
                 <p className="mt-0.5 text-[11px] opacity-85">
-                  Jump over 404 Bugs &amp; Comic Sans, collect +25 Figma Nodes and beat your High Score.
+                  Classic retro video game cartridges playable right inside JAZZ-OS with keyboard or arcade buttons.
                 </p>
               </div>
               <span className="border border-current px-3 py-1 text-[10px] font-bold uppercase tracking-wider">
@@ -881,8 +1690,8 @@ export default function CdAutoRunLauncher({
         </div>
       )}
 
-      {/* TAB: ARCADE.EXE (DEADLINE RUNNER GAME) */}
-      {activeTab === "game" && <DeadlineRunnerGame />}
+      {/* TAB: ARCADE (4-IN-1 RETRO VIDEO GAME CONSOLE) */}
+      {activeTab === "game" && <RetroArcadeConsole soundEnabled={soundEnabled} />}
 
       {/* TAB 1: SHOWREEL.AVI */}
       {activeTab === "showreel" && <ShowreelCanvasPlayer onEject={onEject} />}

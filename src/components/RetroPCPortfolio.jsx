@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import CdAutoRunLauncher, { CD_TRACKS } from "./CdAutoRunLauncher";
-import GameBoyConsole from "./GameBoyConsole";
 import CameraFilmViewer from "./CameraFilmViewer";
 
 // Exact 16x16 two-tone pixel icon rect coordinates from retro-pc.framer.website
@@ -847,30 +846,24 @@ function computeRoomGeom(mode = "room") {
   const iw =
     mode === "room"
       ? Math.max(vw, vh * (1344 / 756))
-      : mode === "gameboy"
+      : mode === "camera"
         ? Math.max(
           vw,
           vh * (1344 / 756),
-          Math.min((vh * 0.8) / 115, (vw * 0.82) / 80) * 1344
+          Math.min((vh * 0.68) / 48, (vw * 0.68) / 70) * 1344
         )
-        : mode === "camera"
-          ? Math.max(
-            vw,
-            vh * (1344 / 756),
-            Math.min((vh * 0.68) / 48, (vw * 0.68) / 70) * 1344
-          )
-          : Math.max(
-            vw,
-            vh * (1344 / 756),
-            Math.min(1.02 * vh * (1344 / 269), 0.94 * vw * (1344 / 380))
-          );
+        : Math.max(
+          vw,
+          vh * (1344 / 756),
+          Math.min(1.02 * vh * (1344 / 269), 0.94 * vw * (1344 / 380))
+        );
   const k = iw / 1344;
   const ih = k * 756;
 
   const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
-  const focusX = mode === "gameboy" ? 332 : mode === "camera" ? 408.0 : 673.5;
+  const focusX = mode === "camera" ? 408.0 : 673.5;
   const ix = clamp(0.5 * vw - k * focusX, vw - iw, 0);
-  const focusY = mode === "gameboy" ? 545 : mode === "camera" ? 97.3 : mode === "room" ? 378 : 333.5;
+  const focusY = mode === "camera" ? 97.3 : mode === "room" ? 378 : 333.5;
   const iy = clamp(0.5 * vh - k * focusY, vh - ih, 0);
 
   const x = ix + k * 483.5;
@@ -1364,7 +1357,7 @@ export default function RetroPCPortfolio() {
   };
 
   useEffect(() => {
-    if (viewMode !== "gameboy" && viewMode !== "camera") return;
+    if (viewMode !== "camera") return;
     const onEsc = (e) => {
       if (e.key === "Escape") {
         setViewMode("room");
@@ -1387,7 +1380,7 @@ export default function RetroPCPortfolio() {
   };
 
   const pageLabel = useMemo(() => {
-    if (activePage === "cd_video") return "AUTORUN.EXE";
+    if (activePage === "cd_video") return "ARCADE_CD.EXE";
     return DESKTOP_PAGES.find((p) => p.id === activePage)?.label || "";
   }, [activePage]);
 
@@ -2199,6 +2192,7 @@ export default function RetroPCPortfolio() {
                           onOpenPortfolioPage={openPage}
                           experienceRows={EXPERIENCE_ROWS}
                           tools={DAILY_TOOLS}
+                          soundEnabled={soundOn}
                           musicPlaying={cdMusicPlaying}
                           setMusicPlaying={setCdMusicPlaying}
                           trackIdx={cdTrackIdx}
@@ -2835,18 +2829,6 @@ export default function RetroPCPortfolio() {
               </div>
             )}
 
-            {/* Back-Left Display Stand + Interactive Working 1989 Nintendo Game Boy DMG-01 */}
-            <GameBoyConsole
-              isZoomed={viewMode === "gameboy"}
-              nightLamp={nightLamp}
-              soundEnabled={true}
-              scaleK={geom.k}
-              onZoomIn={() => {
-                playSynthBeep(soundOn, "click");
-                setViewMode("gameboy");
-              }}
-            />
-
             {/* Top-Left Shelf Vintage 35mm Camera In-Place Gallery (Zooms directly onto shelf camera) */}
             <CameraFilmViewer
               images={MEMORY_IMAGES}
@@ -2911,7 +2893,7 @@ export default function RetroPCPortfolio() {
               type="button"
               aria-label="Zoom in"
               title="Zoom in"
-              disabled={viewMode === "close" || viewMode === "gameboy" || viewMode === "camera"}
+              disabled={viewMode === "close" || viewMode === "camera"}
               onClick={() => {
                 playSynthBeep(soundOn, "click");
                 setViewMode("close");
@@ -2935,7 +2917,7 @@ export default function RetroPCPortfolio() {
             </button>
           </div>
 
-          {(viewMode === "gameboy" || viewMode === "camera") && (
+          {viewMode === "camera" && (
             <button
               type="button"
               onClick={() => {
