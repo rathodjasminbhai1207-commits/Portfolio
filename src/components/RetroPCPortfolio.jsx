@@ -113,10 +113,8 @@ const PIXEL_ICONS = {
 };
 
 const DESKTOP_PAGES = [
-  { id: "work", label: "Work" },
+  { id: "work", label: "Projects" },
   { id: "about", label: "About me" },
-  { id: "services", label: "Services" },
-  { id: "journal", label: "Journal" },
   { id: "contact", label: "Contact" },
   { id: "cv", label: "CV" }
 ];
@@ -211,72 +209,6 @@ const WORK_PROJECTS = [
     alt: "A tablet showing a photo gallery on a dark velvet sofa",
     category: "Website",
     summary: "Editorial Framer website and fast touch gallery built for an independent interior architecture practice."
-  }
-];
-
-const SERVICES_LIST = [
-  {
-    title: "Identity",
-    desc: "Name, mark, type and colour, with a guide your team will actually open.",
-    price: "From €4,000",
-    time: "4 to 6 weeks",
-    cta: "Book an identity",
-    items: ["Logo and wordmark", "Type and colour", "One-page guide", "Files for print and screen"]
-  },
-  {
-    title: "Packaging",
-    desc: "Boxes, pouches and labels drawn to the dieline and checked on press.",
-    price: "From €3,000",
-    time: "Per range, 3 to 5 weeks",
-    cta: "Book packaging",
-    items: ["Dielines in every size", "Artwork per flavour or range", "Press check", "Handover to your printer"]
-  },
-  {
-    title: "Websites",
-    desc: "Designed and built in Framer, quick on a phone and easy for you to edit.",
-    price: "From €3,500",
-    time: "3 to 5 weeks",
-    cta: "Book a website",
-    items: ["Design and build", "CMS for work and news", "Search and sharing setup", "A handover call"]
-  },
-  {
-    title: "Launch kits",
-    desc: "Press boxes, store art and trailers for small game studios.",
-    price: "From €5,000",
-    time: "6 to 8 weeks",
-    cta: "Book a launch kit",
-    items: ["Key art", "Store page assets", "Press box", "Trailer edit"]
-  }
-];
-
-const JOURNAL_ENTRIES = [
-  {
-    date: "Oct 13, 2026",
-    tag: "Process",
-    title: "Put your brief on one page",
-    excerpt: "What to write before you contact a designer, and why one honest page does more than a long questionnaire.",
-    body: "A useful brief fits on one sheet: what you make, who buys it, what feels wrong right now, and when it needs to launch. Skip twenty-page moodboards—clarity on three constraints saves two weeks of guessing."
-  },
-  {
-    date: "Sep 16, 2026",
-    tag: "Print",
-    title: "Getting a short print run right the first time",
-    excerpt: "Five hundred boxes leave little room for mistakes, so here is how I prepare files, proofs and paper for a small run.",
-    body: "Request physical wet proofs on the exact stock you plan to run, keep overprint black deliberate on dark board, and leave generous bleed near folds so score cracking never exposes raw paper edge."
-  },
-  {
-    date: "Aug 19, 2026",
-    tag: "Web",
-    title: "A website you can keep up yourself",
-    excerpt: "A small business site should change as often as the business does, so I build Framer sites the owners update themselves.",
-    body: "Every component gets tied cleanly to a single CMS collection with plain-English fields. Swap a seasonal menu or launch a new product row without filing a developer ticket."
-  },
-  {
-    date: "Jul 15, 2026",
-    tag: "Craft",
-    title: "Test it at the shop door",
-    excerpt: "A design that works on screen can fail on a sunny counter three metres away.",
-    body: "Print your packaging label at 1:1 scale on office paper, tape it to a real tin, and step back four paces under warm indoor light before approving final plates."
   }
 ];
 
@@ -902,7 +834,6 @@ export default function RetroPCPortfolio() {
   const [activePage, setActivePage] = useState(null);
   const [windowMaximized, setWindowMaximized] = useState(false);
   const [selectedWork, setSelectedWork] = useState(null);
-  const [selectedJournal, setSelectedJournal] = useState(null);
   const [processIdx, setProcessIdx] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
   const [cdMusicPlaying, setCdMusicPlaying] = useState(false);
@@ -1204,7 +1135,6 @@ export default function RetroPCPortfolio() {
         playSynthBeep(soundOn, "power_on");
         setActivePage(null);
         setSelectedWork(null);
-        setSelectedJournal(null);
         setPoweredOn(true);
         setBooting(true);
         setWarmAnimKey((n) => n + 1);
@@ -1220,7 +1150,6 @@ export default function RetroPCPortfolio() {
     playSynthBeep(soundOn, soundKind);
     setActivePage(null);
     setSelectedWork(null);
-    setSelectedJournal(null);
     setPoweredOn(true);
     setBooting(true);
     setWarmAnimKey((n) => n + 1);
@@ -1374,7 +1303,6 @@ export default function RetroPCPortfolio() {
     setHoveredIconId(null);
     setHoveredTaskKey(null);
     setSelectedWork(null);
-    setSelectedJournal(null);
     setWindowMaximized(false);
     setActivePage(pageId);
   };
@@ -1687,7 +1615,7 @@ export default function RetroPCPortfolio() {
                         <div>
                           <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#f4f4f5]/25 pb-3">
                             <h2 className="crt-hero-glow font-jersey text-4xl text-[#f4f4f5] sm:text-6xl">
-                              Work
+                              Projects
                             </h2>
                             <span className="text-xs text-[#f4f4f5]/65">Newest first · 10 projects</span>
                           </div>
@@ -1739,7 +1667,7 @@ export default function RetroPCPortfolio() {
                             onClick={() => setSelectedWork(null)}
                             className="cursor-none border border-[#f4f4f5]/50 px-3 py-1 text-xs text-[#f4f4f5] hover:bg-[#f4f4f5] hover:text-[#070709]"
                           >
-                            ← Back to Work
+                            ← Back to Projects
                           </button>
                           <div className="grid gap-6 md:grid-cols-12">
                             <div className="overflow-hidden border border-[#f4f4f5]/35 md:col-span-7">
@@ -1953,110 +1881,6 @@ export default function RetroPCPortfolio() {
                         </div>
                       )}
 
-                      {/* SERVICES */}
-                      {activePage === "services" && (
-                        <div className="space-y-6">
-                          <div className="border-b border-[#f4f4f5]/25 pb-4">
-                            <h2 className="crt-hero-glow font-jersey text-5xl text-[#f4f4f5]">
-                              Services
-                            </h2>
-                            <p className="mt-1 text-sm text-[#ffffff]/85">
-                              Four things I do, alone or together. Most projects use two. Prices are
-                              where projects usually start.
-                            </p>
-                          </div>
-                          <div className="grid gap-4 md:grid-cols-2">
-                            {SERVICES_LIST.map((srv) => (
-                              <div
-                                key={srv.title}
-                                className="flex flex-col justify-between border border-[#f4f4f5]/35 bg-[#f4f4f5]/[0.04] p-5"
-                              >
-                                <div>
-                                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                    <h3 className="font-jersey text-3xl text-[#ffffff]">
-                                      {srv.title}
-                                    </h3>
-                                    <span className="text-sm font-bold text-[#f4f4f5]">
-                                      {srv.price}
-                                    </span>
-                                  </div>
-                                  <p className="mt-1 text-xs text-[#f4f4f5]/65">{srv.time}</p>
-                                  <p className="mt-3 text-xs leading-relaxed text-[#ffffff]/90">
-                                    {srv.desc}
-                                  </p>
-                                  <ul className="mt-4 space-y-1 border-t border-[#f4f4f5]/20 pt-3 text-xs text-[#f4f4f5]/85">
-                                    {srv.items.map((it) => (
-                                      <li key={it}>— {it}</li>
-                                    ))}
-                                  </ul>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setContactAbout(
-                                      srv.title === "Launch kits" ? "Something else" : srv.title
-                                    );
-                                    openPage("contact");
-                                  }}
-                                  className="mt-5 cursor-none border border-[#f4f4f5] py-2 text-xs font-bold text-[#f4f4f5] transition-colors hover:bg-[#f4f4f5] hover:text-[#070709]"
-                                >
-                                  {srv.cta}
-                                </button>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* JOURNAL */}
-                      {activePage === "journal" && !selectedJournal && (
-                        <div className="space-y-4">
-                          <h2 className="crt-hero-glow font-jersey text-5xl text-[#f4f4f5]">
-                            Journal
-                          </h2>
-                          <div className="divide-y divide-[#f4f4f5]/25 border-y border-[#f4f4f5]/25">
-                            {JOURNAL_ENTRIES.map((post) => (
-                              <button
-                                key={post.title}
-                                type="button"
-                                onClick={() => setSelectedJournal(post)}
-                                className="flex w-full cursor-none flex-col gap-1.5 py-4 text-left transition-colors hover:bg-[#f4f4f5]/10 hover:px-3"
-                              >
-                                <div className="flex items-center justify-between text-xs text-[#f4f4f5]/65">
-                                  <span>{post.date}</span>
-                                  <span>{post.tag}</span>
-                                </div>
-                                <h3 className="text-lg font-bold text-[#ffffff]">{post.title}</h3>
-                                <p className="text-xs leading-relaxed text-[#f4f4f5]/80">
-                                  {post.excerpt}
-                                </p>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {activePage === "journal" && selectedJournal && (
-                        <div className="space-y-4">
-                          <button
-                            type="button"
-                            onClick={() => setSelectedJournal(null)}
-                            className="cursor-none border border-[#f4f4f5]/50 px-3 py-1 text-xs text-[#f4f4f5] hover:bg-[#f4f4f5] hover:text-[#070709]"
-                          >
-                            ← Back to Journal
-                          </button>
-                          <p className="text-xs text-[#f4f4f5]/70">
-                            {selectedJournal.date} · {selectedJournal.tag}
-                          </p>
-                          <h2 className="crt-hero-glow font-jersey text-4xl text-[#ffffff]">
-                            {selectedJournal.title}
-                          </h2>
-                          <p className="text-sm leading-relaxed text-[#ffffff]/90">
-                            {selectedJournal.body}
-                          </p>
-                        </div>
-                      )}
-
                       {/* CONTACT */}
                       {activePage === "contact" && (
                         <div className="grid gap-8 md:grid-cols-12">
@@ -2215,7 +2039,7 @@ export default function RetroPCPortfolio() {
                 {/* Left: 5 Square Mechanical Keys + Vertical Rule + Now Status */}
                 <div className="flex min-w-0 items-center gap-2 sm:gap-4">
                   <div className="flex shrink-0 items-center gap-1.5">
-                    {DESKTOP_PAGES.slice(0, 5).map((p) => {
+                    {DESKTOP_PAGES.map((p) => {
                       const isLit = activePage === p.id || hoveredTaskKey === p.id;
                       return (
                         <div key={p.id} className="relative">
