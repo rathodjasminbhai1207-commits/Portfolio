@@ -49,10 +49,10 @@ function playArcadeTone(freqStart, freqEnd, dur = 0.08, type = "square", gainPea
 }
 
 const CONSOLE_PALETTE = {
-  lightest: "#f4f4f5",
-  light: "#d4d4d8",
-  dark: "#3f3f46",
-  darkest: "#070709"
+  lightest: "#070709",
+  light: "#141418",
+  dark: "#71717a",
+  darkest: "#f4f4f5"
 };
 
 const CONSOLE_GAMES = [
@@ -691,9 +691,12 @@ export function RetroArcadeConsole({ soundEnabled = true, onEject }) {
       }
 
       if (mode === "gameover") {
-        ctx.fillStyle = pal.darkest;
+        ctx.fillStyle = "rgba(7, 7, 9, 0.94)";
         ctx.fillRect(46, 44, W - 92, 110);
-        ctx.fillStyle = pal.lightest;
+        ctx.strokeStyle = "#f4f4f5";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(46, 44, W - 92, 110);
+        ctx.fillStyle = "#f4f4f5";
         ctx.font = 'bold 18px "Chivo Mono", monospace';
         ctx.textAlign = "center";
         ctx.fillText("GAME OVER", W / 2, 78);
@@ -702,6 +705,12 @@ export function RetroArcadeConsole({ soundEnabled = true, onEject }) {
         ctx.font = 'bold 10px "Chivo Mono", monospace';
         ctx.fillText("PRESS ENTER / START TO RETRY", W / 2, 126);
         ctx.fillText("PRESS M / MENU FOR GAMES LIST", W / 2, 142);
+      }
+
+      // Subtle CRT phosphor scanlines over game display
+      ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
+      for (let sy = 0; sy < H; sy += 4) {
+        ctx.fillRect(0, sy, W, 1);
       }
 
       rafId = requestAnimationFrame(draw);
