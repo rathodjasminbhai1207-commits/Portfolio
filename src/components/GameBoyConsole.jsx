@@ -723,7 +723,7 @@ export default function GameBoyConsole({
     <div
       style={{
         left: "22.2%",
-        top: "64.5%",
+        top: "70.056%",
         width: "4.95%",
         aspectRatio: "579 / 997"
       }}

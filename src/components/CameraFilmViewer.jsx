@@ -176,7 +176,7 @@ export default function CameraFilmViewer({
     <div
       style={{
         left: "27.80%",
-        top: "9.75%",
+        top: "15.306%",
         width: "5.10%",
         aspectRatio: "926 / 636"
       }}
