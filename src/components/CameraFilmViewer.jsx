@@ -186,7 +186,7 @@ export default function CameraFilmViewer({
     <div
       style={{
         left: "27.80%",
-        top: "9.25%",
+        top: "9.97%",
         width: "5.10%",
         aspectRatio: "926 / 636"
       }}
@@ -220,16 +220,16 @@ export default function CameraFilmViewer({
         </div>
       )}
 
-      {/* Grounded Shelf Contact Shadow Resting On Top Plane of Walnut Plank (Anchors Camera On Shelf) */}
+      {/* Grounded Shelf Contact Shadow Resting Firmly On Top of Walnut Plank */}
       <div
         aria-hidden="true"
         style={{
-          left: "-5%",
-          right: "0%",
-          bottom: "-3.5%",
-          height: "13%",
+          left: "-6%",
+          right: "-2%",
+          bottom: "-6%",
+          height: "15%",
           background:
-            "radial-gradient(ellipse 60% 55% at 46% 52%, rgba(8, 5, 3, 0.88) 0%, rgba(12, 7, 4, 0.45) 58%, transparent 100%)",
+            "radial-gradient(ellipse 64% 58% at 48% 48%, rgba(6, 3, 1, 0.94) 0%, rgba(12, 6, 3, 0.52) 60%, transparent 100%)",
           filter: "blur(3px)"
         }}
         className="pointer-events-none absolute transition-all duration-700"
