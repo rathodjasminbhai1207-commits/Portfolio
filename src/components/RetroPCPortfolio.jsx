@@ -1380,7 +1380,7 @@ export default function RetroPCPortfolio() {
   };
 
   const pageLabel = useMemo(() => {
-    if (activePage === "cd_video") return "ARCADE_CD.EXE";
+    if (activePage === "cd_video") return "GAMES.EXE";
     return DESKTOP_PAGES.find((p) => p.id === activePage)?.label || "";
   }, [activePage]);
 
@@ -2785,7 +2785,7 @@ export default function RetroPCPortfolio() {
               >
                 <img
                   src="/retro-pc/cd-desk-sprite.png"
-                  alt="JAZZ-OS Portfolio CD"
+                  alt="JAZZ-OS Game CD"
                   draggable={false}
                   style={{ opacity: nightLamp ? 0 : 1 }}
                   className="h-full w-full max-w-none select-none transition-opacity duration-700 ease-in-out"
@@ -2815,7 +2815,7 @@ export default function RetroPCPortfolio() {
                     ? cdHint
                     : cdStage === "tray_open"
                       ? "Click / Drag CD"
-                      : "Portfolio CD"}
+                      : "Game CD"}
                 </span>
                 <svg
                   viewBox="0 0 10 6"
