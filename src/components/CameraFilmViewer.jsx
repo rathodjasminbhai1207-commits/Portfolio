@@ -186,7 +186,7 @@ export default function CameraFilmViewer({
     <div
       style={{
         left: "27.80%",
-        top: "9.97%",
+        top: "9.75%",
         width: "5.10%",
         aspectRatio: "926 / 636"
       }}
@@ -220,22 +220,22 @@ export default function CameraFilmViewer({
         </div>
       )}
 
-      {/* Grounded Shelf Contact Shadow Resting Firmly On Top of Walnut Plank */}
+      {/* Grounded Shelf Contact Shadow Tightly Along Base Seam (Zero Spill Below Shelf Top Line) */}
       <div
         aria-hidden="true"
         style={{
-          left: "-6%",
-          right: "-2%",
-          bottom: "-6%",
-          height: "15%",
+          left: "-2%",
+          right: "-1%",
+          bottom: "0%",
+          height: "6%",
           background:
-            "radial-gradient(ellipse 64% 58% at 48% 48%, rgba(6, 3, 1, 0.94) 0%, rgba(12, 6, 3, 0.52) 60%, transparent 100%)",
-          filter: "blur(3px)"
+            "radial-gradient(ellipse 56% 52% at 48% 55%, rgba(8, 5, 3, 0.85) 0%, rgba(12, 6, 3, 0.35) 60%, transparent 100%)",
+          filter: "blur(2px)"
         }}
         className="pointer-events-none absolute transition-all duration-700"
       />
 
-      {/* Crisp 926x636 HD Rear Camera Body Sprite Seated On Shelf with Natural Dim Corner Shading */}
+      {/* Crisp 926x636 HD Rear Camera Body Sprite Seated Flush On Shelf Top Edge */}
       <img
         src="/retro-pc/camera-hd.png"
         alt="Retro 35mm Camera on Shelf"
@@ -243,11 +243,11 @@ export default function CameraFilmViewer({
         style={{
           filter: nightLamp
             ? isZoomed
-              ? "brightness(0.74) sepia(0.16) contrast(1.04) drop-shadow(-4px 5px 8px rgba(0,0,0,0.84))"
-              : "brightness(0.24) sepia(0.22) contrast(1.06) drop-shadow(-3px 4px 7px rgba(0,0,0,0.92))"
+              ? "brightness(0.74) sepia(0.16) contrast(1.04) drop-shadow(-3px -1px 6px rgba(0,0,0,0.75))"
+              : "brightness(0.24) sepia(0.22) contrast(1.06) drop-shadow(-2px -1px 5px rgba(0,0,0,0.85))"
             : isZoomed
-              ? "brightness(0.82) sepia(0.15) saturate(0.95) contrast(1.03) drop-shadow(-4px 5px 8px rgba(18,10,5,0.62))"
-              : "brightness(0.74) sepia(0.18) saturate(0.94) contrast(1.04) drop-shadow(-3px 4px 6px rgba(18,10,5,0.58))"
+              ? "brightness(0.82) sepia(0.15) saturate(0.95) contrast(1.03) drop-shadow(-3px -1px 6px rgba(18,10,5,0.45))"
+              : "brightness(0.74) sepia(0.18) saturate(0.94) contrast(1.04) drop-shadow(-2px -1px 5px rgba(18,10,5,0.42))"
         }}
         className="pointer-events-none h-full w-full transition-all duration-700 ease-in-out select-none"
       />
