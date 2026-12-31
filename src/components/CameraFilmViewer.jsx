@@ -80,7 +80,6 @@ export default function CameraFilmViewer({
   const [gridMode, setGridMode] = useState(false);
   const [showHud, setShowHud] = useState(true);
   const [shutterFlash, setShutterFlash] = useState(false);
-  const [pressedBtn, setPressedBtn] = useState(null);
   const [dragOffset, setDragOffset] = useState(0);
 
   const dragStartXRef = useRef(null);
@@ -88,11 +87,6 @@ export default function CameraFilmViewer({
   const count = images.length;
   const k = Math.max(1, scaleK || 1);
   const hudFont = Math.max(7, k * 1.05);
-
-  const flashButton = useCallback((btn) => {
-    setPressedBtn(btn);
-    setTimeout(() => setPressedBtn((cur) => (cur === btn ? null : cur)), 130);
-  }, []);
 
   const goTo = useCallback(
     (nextIdx) => {
@@ -105,14 +99,13 @@ export default function CameraFilmViewer({
   );
 
   const triggerShutter = useCallback(() => {
-    flashButton("shutter");
     setShutterFlash(true);
     setTimeout(() => setShutterFlash(false), 160);
     if (soundEnabled !== false) {
       playCameraAudio("beep");
       setTimeout(() => playCameraAudio("shutter"), 70);
     }
-  }, [flashButton, soundEnabled]);
+  }, [soundEnabled]);
 
   useEffect(() => {
     if (!isZoomed) {
@@ -135,24 +128,21 @@ export default function CameraFilmViewer({
       if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
       if (e.key === "ArrowRight") {
         e.preventDefault();
-        flashButton("right");
         goTo(idx + 1);
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
-        flashButton("left");
         goTo(idx - 1);
       } else if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         triggerShutter();
       } else if (e.key === "m" || e.key === "M") {
-        flashButton("menu");
         setGridMode((g) => !g);
         if (soundEnabled !== false) playCameraAudio("advance");
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [screenOn, idx, goTo, triggerShutter, flashButton, soundEnabled]);
+  }, [screenOn, idx, goTo, triggerShutter, soundEnabled]);
 
   const handlePointerDown = (e) => {
     if (!screenOn || gridMode) return;
@@ -449,184 +439,131 @@ export default function CameraFilmViewer({
         )}
       </div>
 
-      {/* Interactive Physical Camera Controls Active Once Camera Zoom Completes */}
-      {screenOn && (
-        <>
-          <button
-            type="button"
-            aria-label="Shutter button"
-            title="Shutter (Space)"
-            onClick={(e) => {
-              e.stopPropagation();
-              triggerShutter();
-            }}
-            style={{
-              left: "76.2%",
-              top: "14.2%",
-              width: "9.2%",
-              height: "9.5%",
-              background: pressedBtn === "shutter" ? "rgba(255,255,255,0.28)" : "transparent"
-            }}
-            className="absolute z-30 cursor-pointer rounded-full transition-colors duration-100"
-          />
-
-          <button
-            type="button"
-            aria-label="Toggle photo grid"
-            title="Grid View"
-            onClick={(e) => {
-              e.stopPropagation();
-              flashButton("play");
+      {/* Interactive Physical Camera Controls Active Once Camera Zoom Completes (Zero white click mark) */}
+      {screenOn &&
+        [
+          {
+            label: "Shutter button",
+            title: "Shutter (Space)",
+            left: "76.2%",
+            top: "14.2%",
+            width: "9.2%",
+            height: "9.5%",
+            onClick: triggerShutter
+          },
+          {
+            label: "Toggle photo grid",
+            title: "Grid View",
+            left: "65.8%",
+            top: "26.5%",
+            width: "6.0%",
+            height: "8.8%",
+            onClick: () => {
               setGridMode((g) => !g);
               if (soundEnabled !== false) playCameraAudio("advance");
-            }}
-            style={{
-              left: "65.8%",
-              top: "26.5%",
-              width: "6.0%",
-              height: "8.8%",
-              background: pressedBtn === "play" ? "rgba(255,255,255,0.25)" : "transparent"
-            }}
-            className="absolute z-30 cursor-pointer rounded-full transition-colors duration-100"
-          />
-
-          <button
-            type="button"
-            aria-label="Camera MENU (Photo Grid)"
-            title="MENU / Grid"
-            onClick={(e) => {
-              e.stopPropagation();
-              flashButton("menu");
+            }
+          },
+          {
+            label: "Camera MENU (Photo Grid)",
+            title: "MENU / Grid",
+            left: "73.2%",
+            top: "47.8%",
+            width: "6.5%",
+            height: "9.4%",
+            onClick: () => {
               setGridMode((g) => !g);
               if (soundEnabled !== false) playCameraAudio("advance");
-            }}
-            style={{
-              left: "73.2%",
-              top: "47.8%",
-              width: "6.5%",
-              height: "9.4%",
-              background: pressedBtn === "menu" ? "rgba(255,255,255,0.24)" : "transparent"
-            }}
-            className="absolute z-30 cursor-pointer rounded-full transition-colors duration-100"
-          />
-
-          <button
-            type="button"
-            aria-label="Previous photo"
-            title="Previous Photo"
-            onClick={(e) => {
-              e.stopPropagation();
-              flashButton("left");
-              goTo(idx - 1);
-            }}
-            style={{
-              left: "73.5%",
-              top: "64.8%",
-              width: "5.2%",
-              height: "8.4%",
-              background: pressedBtn === "left" ? "rgba(255,255,255,0.24)" : "transparent"
-            }}
-            className="absolute z-30 cursor-pointer rounded-full transition-colors duration-100"
-          />
-          <button
-            type="button"
-            aria-label="Next photo"
-            title="Next Photo"
-            onClick={(e) => {
-              e.stopPropagation();
-              flashButton("right");
-              goTo(idx + 1);
-            }}
-            style={{
-              left: "82.6%",
-              top: "64.8%",
-              width: "5.2%",
-              height: "8.4%",
-              background: pressedBtn === "right" ? "rgba(255,255,255,0.24)" : "transparent"
-            }}
-            className="absolute z-30 cursor-pointer rounded-full transition-colors duration-100"
-          />
-          <button
-            type="button"
-            aria-label="Toggle info HUD"
-            onClick={(e) => {
-              e.stopPropagation();
-              flashButton("up");
+            }
+          },
+          {
+            label: "Previous photo",
+            title: "Previous Photo",
+            left: "73.5%",
+            top: "64.8%",
+            width: "5.2%",
+            height: "8.4%",
+            onClick: () => goTo(idx - 1)
+          },
+          {
+            label: "Next photo",
+            title: "Next Photo",
+            left: "82.6%",
+            top: "64.8%",
+            width: "5.2%",
+            height: "8.4%",
+            onClick: () => goTo(idx + 1)
+          },
+          {
+            label: "Toggle info HUD",
+            left: "78.0%",
+            top: "58.6%",
+            width: "5.2%",
+            height: "7.0%",
+            onClick: () => {
               setShowHud((h) => !h);
               if (soundEnabled !== false) playCameraAudio("advance");
-            }}
-            style={{
-              left: "78.0%",
-              top: "58.6%",
-              width: "5.2%",
-              height: "7.0%",
-              background: pressedBtn === "up" ? "rgba(255,255,255,0.24)" : "transparent"
-            }}
-            className="absolute z-30 cursor-pointer rounded-full transition-colors duration-100"
-          />
-          <button
-            type="button"
-            aria-label="Toggle grid view"
-            onClick={(e) => {
-              e.stopPropagation();
-              flashButton("down");
+            }
+          },
+          {
+            label: "Toggle grid view",
+            left: "78.0%",
+            top: "72.6%",
+            width: "5.2%",
+            height: "7.0%",
+            onClick: () => {
               setGridMode((g) => !g);
               if (soundEnabled !== false) playCameraAudio("advance");
-            }}
-            style={{
-              left: "78.0%",
-              top: "72.6%",
-              width: "5.2%",
-              height: "7.0%",
-              background: pressedBtn === "down" ? "rgba(255,255,255,0.24)" : "transparent"
-            }}
-            className="absolute z-30 cursor-pointer rounded-full transition-colors duration-100"
-          />
-          <button
-            type="button"
-            aria-label="OK / Shutter Capture"
-            title="OK"
-            onClick={(e) => {
-              e.stopPropagation();
+            }
+          },
+          {
+            label: "OK / Shutter Capture",
+            title: "OK",
+            left: "77.8%",
+            top: "64.6%",
+            width: "5.8%",
+            height: "8.6%",
+            onClick: () => {
               if (gridMode) {
-                flashButton("ok");
                 setGridMode(false);
                 if (soundEnabled !== false) playCameraAudio("advance");
               } else {
                 triggerShutter();
               }
-            }}
-            style={{
-              left: "77.8%",
-              top: "64.6%",
-              width: "5.8%",
-              height: "8.6%",
-              background: pressedBtn === "ok" ? "rgba(255,255,255,0.25)" : "transparent"
-            }}
-            className="absolute z-30 cursor-pointer rounded-full transition-colors duration-100"
-          />
-
-          <button
-            type="button"
-            aria-label="Camera DISP (Toggle HUD)"
-            title="DISP / HUD"
-            onClick={(e) => {
-              e.stopPropagation();
-              flashButton("disp");
+            }
+          },
+          {
+            label: "Camera DISP (Toggle HUD)",
+            title: "DISP / HUD",
+            left: "73.2%",
+            top: "81.8%",
+            width: "6.2%",
+            height: "8.8%",
+            onClick: () => {
               setShowHud((h) => !h);
               if (soundEnabled !== false) playCameraAudio("advance");
+            }
+          }
+        ].map((btn) => (
+          <button
+            key={btn.label}
+            type="button"
+            aria-label={btn.label}
+            title={btn.title}
+            onClick={(e) => {
+              e.stopPropagation();
+              btn.onClick();
             }}
             style={{
-              left: "73.2%",
-              top: "81.8%",
-              width: "6.2%",
-              height: "8.8%",
-              background: pressedBtn === "disp" ? "rgba(255,255,255,0.24)" : "transparent"
+              left: btn.left,
+              top: btn.top,
+              width: btn.width,
+              height: btn.height,
+              background: "transparent",
+              WebkitTapHighlightColor: "transparent"
             }}
-            className="absolute z-30 cursor-pointer rounded-full transition-colors duration-100"
+            className="absolute z-30 cursor-pointer rounded-full outline-none focus:outline-none"
           />
-        </>
-      )}
+        ))}
     </div>
   );
 }
