@@ -846,22 +846,25 @@ export default function RetroPCPortfolio() {
   const ytPlayerRef = useRef(null);
   const ytReadyRef = useRef(false);
   const ytPlayingRef = useRef(false);
-  const ytClipRef = useRef({ start: 0, end: 0, configured: false });
+  const ytClipRef = useRef({ start: 52, end: 66, configured: false });
   const ytLastSeekAtRef = useRef(0);
 
   // Ultra-soft ambient background bird audio (last ~14s of zt2sF1unTDs, looped cleanly at ~5% volume)
   useEffect(() => {
+    const BG_VIDEO_ID = "zt2sF1unTDs";
     const BG_VOLUME = 5;
     const BG_CLIP_SECONDS = 14;
-    const SEEK_COOLDOWN_MS = 3200;
+    const SEEK_COOLDOWN_MS = 3500;
     let disposed = false;
 
     const ensureTailClipBounds = (player) => {
       try {
         const dur = Number(player?.getDuration?.() || 0);
-        if (dur > BG_CLIP_SECONDS + 2) {
+        const vid = player?.getVideoData?.()?.video_id;
+        // Only trust duration once actual 67s bird video (not a short pre-roll ad) is loaded
+        if ((!vid || vid === BG_VIDEO_ID) && dur >= 55) {
           ytClipRef.current = {
-            start: Math.max(0, dur - BG_CLIP_SECONDS),
+            start: Math.max(0, Math.floor(dur - BG_CLIP_SECONDS - 1)),
             end: Math.max(0, dur - 0.8),
             configured: true
           };
@@ -872,6 +875,21 @@ export default function RetroPCPortfolio() {
       return ytClipRef.current;
     };
 
+    const isBirdAudioReadyAtTail = (player) => {
+      try {
+        const clip = ensureTailClipBounds(player);
+        if (!clip.configured) return false;
+        const vid = player?.getVideoData?.()?.video_id;
+        if (vid && vid !== BG_VIDEO_ID) return false;
+        const dur = Number(player?.getDuration?.() || 0);
+        if (dur > 0 && dur < 55) return false; // Pre-roll ad active -> keep muted
+        const cur = Number(player?.getCurrentTime?.() || 0);
+        return cur >= clip.start - 1.5 && cur <= clip.end + 0.5;
+      } catch {
+        return false;
+      }
+    };
+
     const seekClipStart = (player, force = false) => {
       const clip = ensureTailClipBounds(player);
       if (!clip.configured) return false;
@@ -879,6 +897,7 @@ export default function RetroPCPortfolio() {
       if (!force && now - ytLastSeekAtRef.current < SEEK_COOLDOWN_MS) return false;
       ytLastSeekAtRef.current = now;
       try {
+        player.mute?.();
         player.seekTo?.(clip.start, true);
       } catch {
         // ignore seek errors
@@ -895,9 +914,7 @@ export default function RetroPCPortfolio() {
         }
         return;
       }
-      const clip = ensureTailClipBounds(player);
-      const cur = Number(player?.getCurrentTime?.() || 0);
-      if (!clip.configured || cur >= clip.start - 2.0) {
+      if (isBirdAudioReadyAtTail(player)) {
         try {
           player.unMute?.();
           player.setVolume?.(BG_VOLUME);
@@ -905,7 +922,7 @@ export default function RetroPCPortfolio() {
           // ignore
         }
       } else {
-        // Keep muted while jumping past pre-roll/head so zero glitch or unwanted voice plays
+        // Keep strictly muted during ads, wrong videos, or initial t=0 -> tail seek
         try {
           player.mute?.();
         } catch {
@@ -920,8 +937,7 @@ export default function RetroPCPortfolio() {
       try {
         const clip = ensureTailClipBounds(p);
         const cur = Number(p.getCurrentTime?.() || 0);
-        if (clip.configured && (cur < clip.start - 2 || cur >= clip.end - 0.8)) {
-          p.mute?.();
+        if (clip.configured && (cur < clip.start - 1.5 || cur >= clip.end - 0.8)) {
           seekClipStart(p);
         }
         syncMuteForPosition(p);
@@ -938,15 +954,15 @@ export default function RetroPCPortfolio() {
       ytPlayerRef.current = new window.YT.Player(ytHostRef.current, {
         width: "1",
         height: "1",
-        videoId: "zt2sF1unTDs",
+        videoId: BG_VIDEO_ID,
         playerVars: {
           autoplay: 1,
           controls: 0,
           disablekb: 1,
           fs: 0,
           iv_load_policy: 3,
-          loop: 1,
-          playlist: "zt2sF1unTDs",
+          start: 52,
+          end: 66,
           playsinline: 1,
           rel: 0,
           origin: typeof window !== "undefined" ? window.location.origin : undefined
@@ -956,15 +972,13 @@ export default function RetroPCPortfolio() {
             if (disposed) return;
             ytReadyRef.current = true;
             try {
-              // Start muted until seek settles on last 14s to avoid buffering pops/t=0 audio
+              // Keep muted until verified on tail clip of zt2sF1unTDs (never unmute pre-roll ad)
               event.target.mute?.();
               event.target.setVolume?.(BG_VOLUME);
-              const clip = ensureTailClipBounds(event.target);
-              if (clip.configured) {
-                seekClipStart(event.target, true);
-              }
+              ensureTailClipBounds(event.target);
               if (soundOnRef.current) {
                 event.target.playVideo?.();
+                syncMuteForPosition(event.target);
               }
             } catch {
               // ignore autoplay restriction
@@ -976,11 +990,22 @@ export default function RetroPCPortfolio() {
             if (event.data === PS.PLAYING) {
               ytPlayingRef.current = true;
               try {
+                const vid = event.target.getVideoData?.()?.video_id;
+                const dur = Number(event.target.getDuration?.() || 0);
+                // Guard: ignore/mute ads; if unrelated video autoplayed, reload our bird clip
+                if (vid && vid !== BG_VIDEO_ID && dur >= 55) {
+                  event.target.mute?.();
+                  event.target.loadVideoById?.({
+                    videoId: BG_VIDEO_ID,
+                    startSeconds: 52,
+                    endSeconds: 66
+                  });
+                  return;
+                }
                 const clip = ensureTailClipBounds(event.target);
                 if (clip.configured) {
                   const cur = Number(event.target.getCurrentTime?.() || 0);
-                  if (cur < clip.start - 2.0 || cur >= clip.end - 0.8) {
-                    event.target.mute?.();
+                  if (cur < clip.start - 1.5 || cur >= clip.end - 0.8) {
                     seekClipStart(event.target);
                   }
                 }
@@ -994,9 +1019,13 @@ export default function RetroPCPortfolio() {
               ytPlayingRef.current = false;
               if (soundOnRef.current) {
                 try {
-                  seekClipStart(event.target, true);
-                  event.target.setVolume?.(BG_VOLUME);
-                  event.target.playVideo?.();
+                  const clip = ensureTailClipBounds(event.target);
+                  event.target.mute?.();
+                  event.target.loadVideoById?.({
+                    videoId: BG_VIDEO_ID,
+                    startSeconds: clip.configured ? clip.start : 52,
+                    endSeconds: clip.configured ? Math.ceil(clip.end) : 66
+                  });
                 } catch {
                   // ignore loop restart error
                 }
@@ -1028,9 +1057,12 @@ export default function RetroPCPortfolio() {
       if (!p || !ytReadyRef.current || !soundOnRef.current || !ytPlayingRef.current) return;
       try {
         const clip = ensureTailClipBounds(p);
-        if (!clip.configured) return;
+        if (!clip.configured) {
+          p.mute?.();
+          return;
+        }
         const cur = Number(p.getCurrentTime?.() || 0);
-        if (cur >= clip.end - 0.8 || cur < clip.start - 2.0) {
+        if (cur >= clip.end - 0.8 || cur < clip.start - 1.5) {
           seekClipStart(p);
         } else {
           syncMuteForPosition(p);
@@ -1061,7 +1093,7 @@ export default function RetroPCPortfolio() {
       ytPlayerRef.current = null;
       ytReadyRef.current = false;
       ytPlayingRef.current = false;
-      ytClipRef.current = { start: 0, end: 0, configured: false };
+      ytClipRef.current = { start: 52, end: 66, configured: false };
       ytLastSeekAtRef.current = 0;
     };
   }, []);
@@ -1073,16 +1105,27 @@ export default function RetroPCPortfolio() {
       if (soundOn) {
         const clip = ytClipRef.current;
         const cur = Number(p.getCurrentTime?.() || 0);
-        if (clip.configured && (cur < clip.start - 2.0 || cur >= clip.end - 0.8)) {
+        const dur = Number(p.getDuration?.() || 0);
+        const vid = p.getVideoData?.()?.video_id;
+        if (
+          !clip.configured ||
+          (vid && vid !== "zt2sF1unTDs") ||
+          (dur > 0 && dur < 55) ||
+          cur < clip.start - 1.5 ||
+          cur >= clip.end - 0.8
+        ) {
           p.mute?.();
-          ytLastSeekAtRef.current = Date.now();
-          p.seekTo?.(clip.start, true);
+          if (clip.configured && cur < clip.start - 1.5) {
+            ytLastSeekAtRef.current = Date.now();
+            p.seekTo?.(clip.start, true);
+          }
         } else {
           p.unMute?.();
         }
         p.setVolume?.(5);
         p.playVideo?.();
       } else {
+        p.mute?.();
         p.pauseVideo?.();
       }
     } catch {
@@ -2367,15 +2410,24 @@ export default function RetroPCPortfolio() {
                           playSynthBeep(true, "open");
                           if (ytPlayerRef.current && ytReadyRef.current) {
                             try {
-                              ytPlayerRef.current.unMute?.();
-                              ytPlayerRef.current.setVolume?.(6);
-                              if (ytClipRef.current.configured) {
-                                const cur = Number(ytPlayerRef.current.getCurrentTime?.() || 0);
-                                if (cur < ytClipRef.current.start - 1 || cur >= ytClipRef.current.end - 0.4) {
-                                  ytPlayerRef.current.seekTo?.(ytClipRef.current.start, true);
-                                }
+                              const p = ytPlayerRef.current;
+                              const clip = ytClipRef.current;
+                              const cur = Number(p.getCurrentTime?.() || 0);
+                              const dur = Number(p.getDuration?.() || 0);
+                              const vid = p.getVideoData?.()?.video_id;
+                              if (
+                                clip.configured &&
+                                (!vid || vid === "zt2sF1unTDs") &&
+                                (dur === 0 || dur >= 55) &&
+                                cur >= clip.start - 1.5 &&
+                                cur <= clip.end + 0.5
+                              ) {
+                                p.unMute?.();
+                              } else {
+                                p.mute?.();
                               }
-                              ytPlayerRef.current.playVideo?.();
+                              p.setVolume?.(5);
+                              p.playVideo?.();
                             } catch {
                               // ignore click resume error
                             }
