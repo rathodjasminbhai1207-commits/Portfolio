@@ -846,17 +846,41 @@ export default function RetroPCPortfolio() {
   const ytPlayerRef = useRef(null);
   const ytReadyRef = useRef(false);
   const ytPlayingRef = useRef(false);
+  const ytClipRef = useRef({ start: 0, end: 0, configured: false });
 
-  // Soft ambient background music ("Birds" - zt2sF1unTDs) via official YouTube IFrame API
+  // Ultra-soft ambient background bird audio (last ~14s of zt2sF1unTDs, looped at ~6% volume)
   useEffect(() => {
+    const BG_VOLUME = 6;
+    const BG_CLIP_SECONDS = 14;
     let disposed = false;
+
+    const ensureTailClipBounds = (player) => {
+      try {
+        const dur = Number(player?.getDuration?.() || 0);
+        if (dur > BG_CLIP_SECONDS + 2) {
+          ytClipRef.current = {
+            start: Math.max(0, dur - BG_CLIP_SECONDS),
+            end: Math.max(0, dur - 0.5),
+            configured: true
+          };
+        }
+      } catch {
+        // ignore metadata read errors
+      }
+      return ytClipRef.current;
+    };
 
     const tryStartAmbient = () => {
       const p = ytPlayerRef.current;
       if (!p || !ytReadyRef.current || !soundOnRef.current) return;
       try {
+        const clip = ensureTailClipBounds(p);
+        const cur = Number(p.getCurrentTime?.() || 0);
+        if (clip.configured && (cur < clip.start - 1 || cur >= clip.end - 0.4)) {
+          p.seekTo?.(clip.start, true);
+        }
         p.unMute?.();
-        p.setVolume?.(20);
+        p.setVolume?.(BG_VOLUME);
         p.playVideo?.();
       } catch {
         // ignore playback errors prior to gesture
@@ -888,10 +912,14 @@ export default function RetroPCPortfolio() {
             if (disposed) return;
             ytReadyRef.current = true;
             try {
-              event.target.setVolume?.(20);
+              const clip = ensureTailClipBounds(event.target);
+              event.target.setVolume?.(BG_VOLUME);
+              if (clip.configured) {
+                event.target.seekTo?.(clip.start, true);
+              }
               if (soundOnRef.current) {
                 event.target.unMute?.();
-                event.target.setVolume?.(20);
+                event.target.setVolume?.(BG_VOLUME);
                 event.target.playVideo?.();
               }
             } catch {
@@ -903,13 +931,27 @@ export default function RetroPCPortfolio() {
             if (!PS) return;
             if (event.data === PS.PLAYING) {
               ytPlayingRef.current = true;
+              try {
+                const clip = ensureTailClipBounds(event.target);
+                event.target.setVolume?.(BG_VOLUME);
+                if (clip.configured) {
+                  const cur = Number(event.target.getCurrentTime?.() || 0);
+                  if (cur < clip.start - 1.2 || cur >= clip.end - 0.35) {
+                    event.target.seekTo?.(clip.start, true);
+                  }
+                }
+              } catch {
+                // ignore seek error
+              }
             } else if (event.data === PS.PAUSED || event.data === PS.BUFFERING) {
               ytPlayingRef.current = false;
             } else if (event.data === PS.ENDED) {
               ytPlayingRef.current = false;
               if (soundOnRef.current) {
                 try {
-                  event.target.seekTo?.(0);
+                  const clip = ensureTailClipBounds(event.target);
+                  event.target.seekTo?.(clip.configured ? clip.start : 0, true);
+                  event.target.setVolume?.(BG_VOLUME);
                   event.target.playVideo?.();
                 } catch {
                   // ignore loop restart error
@@ -937,6 +979,21 @@ export default function RetroPCPortfolio() {
       }
     }
 
+    const clipLoopId = window.setInterval(() => {
+      const p = ytPlayerRef.current;
+      if (!p || !ytReadyRef.current || !soundOnRef.current || !ytPlayingRef.current) return;
+      try {
+        const clip = ensureTailClipBounds(p);
+        if (!clip.configured) return;
+        const cur = Number(p.getCurrentTime?.() || 0);
+        if (cur >= clip.end - 0.35 || cur < clip.start - 1.5) {
+          p.seekTo?.(clip.start, true);
+        }
+      } catch {
+        // ignore poll error
+      }
+    }, 350);
+
     const onFirstUserGesture = () => {
       if (!soundOnRef.current || ytPlayingRef.current) return;
       tryStartAmbient();
@@ -947,6 +1004,7 @@ export default function RetroPCPortfolio() {
 
     return () => {
       disposed = true;
+      window.clearInterval(clipLoopId);
       window.removeEventListener("pointerdown", onFirstUserGesture, { capture: true });
       window.removeEventListener("keydown", onFirstUserGesture, { capture: true });
       try {
@@ -957,6 +1015,7 @@ export default function RetroPCPortfolio() {
       ytPlayerRef.current = null;
       ytReadyRef.current = false;
       ytPlayingRef.current = false;
+      ytClipRef.current = { start: 0, end: 0, configured: false };
     };
   }, []);
 
@@ -965,8 +1024,15 @@ export default function RetroPCPortfolio() {
     if (!p || !ytReadyRef.current) return;
     try {
       if (soundOn) {
+        const clip = ytClipRef.current;
+        if (clip.configured) {
+          const cur = Number(p.getCurrentTime?.() || 0);
+          if (cur < clip.start - 1 || cur >= clip.end - 0.4) {
+            p.seekTo?.(clip.start, true);
+          }
+        }
         p.unMute?.();
-        p.setVolume?.(20);
+        p.setVolume?.(6);
         p.playVideo?.();
       } else {
         p.pauseVideo?.();
@@ -2254,7 +2320,13 @@ export default function RetroPCPortfolio() {
                           if (ytPlayerRef.current && ytReadyRef.current) {
                             try {
                               ytPlayerRef.current.unMute?.();
-                              ytPlayerRef.current.setVolume?.(20);
+                              ytPlayerRef.current.setVolume?.(6);
+                              if (ytClipRef.current.configured) {
+                                const cur = Number(ytPlayerRef.current.getCurrentTime?.() || 0);
+                                if (cur < ytClipRef.current.start - 1 || cur >= ytClipRef.current.end - 0.4) {
+                                  ytPlayerRef.current.seekTo?.(ytClipRef.current.start, true);
+                                }
+                              }
                               ytPlayerRef.current.playVideo?.();
                             } catch {
                               // ignore click resume error
