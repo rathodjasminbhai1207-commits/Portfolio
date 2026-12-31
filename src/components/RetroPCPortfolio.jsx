@@ -1441,16 +1441,43 @@ export default function RetroPCPortfolio() {
     return () => window.removeEventListener("keydown", onEsc);
   }, [viewMode]);
 
-  const openPage = (pageId) => {
+  /** Open a desktop section inside the CRT window, or launch external CV directly. */
+  const openPage = (pageId, { skipWindowOpen = false } = {}) => {
     playSynthBeep(soundOn, "open");
     setHddBusy(true);
     window.setTimeout(() => setHddBusy(false), 260);
     setHoveredIconId(null);
     setHoveredTaskKey(null);
+    if (pageId === "cv") {
+      if (!skipWindowOpen) {
+        window.open(RESUME_CV_URL, "_blank", "noopener,noreferrer");
+      }
+      return;
+    }
     setSelectedWork(null);
     setWindowMaximized(false);
     setActivePage(pageId);
   };
+
+  /** Return shared link/button element config so CV opens directly without duplicating markup. */
+  const getPageTriggerConfig = (pageId) =>
+    pageId === "cv"
+      ? {
+          Tag: "a",
+          props: {
+            href: RESUME_CV_URL,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            onClick: () => openPage("cv", { skipWindowOpen: true })
+          }
+        }
+      : {
+          Tag: "button",
+          props: {
+            type: "button",
+            onClick: () => openPage(pageId)
+          }
+        };
 
   const pageLabel = useMemo(() => {
     if (activePage === "cd_video") return "GAMES.EXE";
@@ -1564,13 +1591,13 @@ export default function RetroPCPortfolio() {
                   >
                     {DESKTOP_PAGES.map((page) => {
                       const isHighlighted = activePage === page.id || hoveredIconId === page.id;
+                      const { Tag: ItemTag, props: itemProps } = getPageTriggerConfig(page.id);
                       return (
-                        <button
+                        <ItemTag
                           key={page.id}
-                          type="button"
+                          {...itemProps}
                           onMouseEnter={() => setHoveredIconId(page.id)}
                           onMouseLeave={() => setHoveredIconId(null)}
-                          onClick={() => openPage(page.id)}
                           className={`group flex w-full touch-manipulation cursor-none flex-col items-center gap-1.5 text-center focus-visible:outline-2 focus-visible:outline-[#f4f4f5] ${geom.showRoom ? "w-[96px] gap-2" : ""}`}
                         >
                           <div>
@@ -1608,7 +1635,7 @@ export default function RetroPCPortfolio() {
                               {page.label}
                             </span>
                           </span>
-                        </button>
+                        </ItemTag>
                       );
                     })}
                   </nav>
@@ -2198,6 +2225,7 @@ export default function RetroPCPortfolio() {
                   <div className="flex shrink-0 items-center gap-1.5">
                     {DESKTOP_PAGES.map((p) => {
                       const isLit = activePage === p.id || hoveredTaskKey === p.id;
+                      const { Tag: KeyTag, props: keyProps } = getPageTriggerConfig(p.id);
                       return (
                         <div key={p.id} className="relative">
                           {hoveredTaskKey === p.id && (
@@ -2208,12 +2236,11 @@ export default function RetroPCPortfolio() {
                               {p.label}
                             </span>
                           )}
-                          <button
-                            type="button"
+                          <KeyTag
+                            {...keyProps}
                             aria-label={p.label}
                             onMouseEnter={() => setHoveredTaskKey(p.id)}
                             onMouseLeave={() => setHoveredTaskKey(null)}
-                            onClick={() => openPage(p.id)}
                             className={`as-key touch-manipulation cursor-none ${geom.showRoom ? "h-[36px] w-[36px]" : "h-[30px] w-[30px]"
                               } ${isLit ? "as-lit" : "text-[#f4f4f5]"}`}
                           >
@@ -2223,7 +2250,7 @@ export default function RetroPCPortfolio() {
                               glow={false}
                               color={isLit ? "#070709" : "#f4f4f5"}
                             />
-                          </button>
+                          </KeyTag>
                         </div>
                       );
                     })}
