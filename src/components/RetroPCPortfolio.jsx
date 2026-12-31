@@ -112,6 +112,9 @@ const PIXEL_ICONS = {
   }
 };
 
+const RESUME_CV_URL =
+  "https://drive.google.com/file/d/1SMNIENrw3Oton4CZSeTWmr0XuJG1EUCe/view?usp=drive_link";
+
 const DESKTOP_PAGES = [
   { id: "work", label: "Projects" },
   { id: "about", label: "About me" },
@@ -2125,7 +2128,19 @@ export default function RetroPCPortfolio() {
                                 Designer &amp; Creative Developer · Kalamaja, Tallinn
                               </p>
                             </div>
-                            <span className="font-bold text-[#f4f4f5]">hello@milovarga.ee</span>
+                            <div className="flex flex-col items-start gap-2 sm:items-end">
+                              <span className="font-bold text-[#f4f4f5]">hello@milovarga.ee</span>
+                              <a
+                                href={RESUME_CV_URL}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => playSynthBeep(soundOn, "open")}
+                                style={{ boxShadow: "2px 2px 0 #52525b" }}
+                                className="inline-flex touch-manipulation cursor-none items-center gap-1.5 bg-[#f4f4f5] px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-[#070709] transition-colors hover:bg-[#ffffff]"
+                              >
+                                View Resume / CV ↗
+                              </a>
+                            </div>
                           </div>
                           <div className="grid gap-6 md:grid-cols-2">
                             <div className="space-y-3">
