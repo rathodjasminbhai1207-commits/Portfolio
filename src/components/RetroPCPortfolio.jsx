@@ -835,10 +835,146 @@ export default function RetroPCPortfolio() {
   const [windowMaximized, setWindowMaximized] = useState(false);
   const [selectedWork, setSelectedWork] = useState(null);
   const [processIdx, setProcessIdx] = useState(0);
-  const [soundOn, setSoundOn] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
   const [cdMusicPlaying, setCdMusicPlaying] = useState(false);
   const [cdTrackIdx, setCdTrackIdx] = useState(0);
   const [clockText, setClockText] = useState("00:00");
+
+  const soundOnRef = useRef(soundOn);
+  soundOnRef.current = soundOn;
+  const ytHostRef = useRef(null);
+  const ytPlayerRef = useRef(null);
+  const ytReadyRef = useRef(false);
+  const ytPlayingRef = useRef(false);
+
+  // Soft ambient background music ("Birds" - zt2sF1unTDs) via official YouTube IFrame API
+  useEffect(() => {
+    let disposed = false;
+
+    const tryStartAmbient = () => {
+      const p = ytPlayerRef.current;
+      if (!p || !ytReadyRef.current || !soundOnRef.current) return;
+      try {
+        p.unMute?.();
+        p.setVolume?.(20);
+        p.playVideo?.();
+      } catch {
+        // ignore playback errors prior to gesture
+      }
+    };
+
+    const initPlayer = () => {
+      if (disposed || !ytHostRef.current || ytPlayerRef.current) return;
+      if (!window.YT || !window.YT.Player) return;
+
+      ytPlayerRef.current = new window.YT.Player(ytHostRef.current, {
+        width: "1",
+        height: "1",
+        videoId: "zt2sF1unTDs",
+        playerVars: {
+          autoplay: 1,
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          iv_load_policy: 3,
+          loop: 1,
+          playlist: "zt2sF1unTDs",
+          playsinline: 1,
+          rel: 0,
+          origin: typeof window !== "undefined" ? window.location.origin : undefined
+        },
+        events: {
+          onReady: (event) => {
+            if (disposed) return;
+            ytReadyRef.current = true;
+            try {
+              event.target.setVolume?.(20);
+              if (soundOnRef.current) {
+                event.target.unMute?.();
+                event.target.setVolume?.(20);
+                event.target.playVideo?.();
+              }
+            } catch {
+              // ignore autoplay restriction
+            }
+          },
+          onStateChange: (event) => {
+            const PS = window.YT?.PlayerState;
+            if (!PS) return;
+            if (event.data === PS.PLAYING) {
+              ytPlayingRef.current = true;
+            } else if (event.data === PS.PAUSED || event.data === PS.BUFFERING) {
+              ytPlayingRef.current = false;
+            } else if (event.data === PS.ENDED) {
+              ytPlayingRef.current = false;
+              if (soundOnRef.current) {
+                try {
+                  event.target.seekTo?.(0);
+                  event.target.playVideo?.();
+                } catch {
+                  // ignore loop restart error
+                }
+              }
+            }
+          }
+        }
+      });
+    };
+
+    if (window.YT && window.YT.Player) {
+      initPlayer();
+    } else {
+      const prevReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        if (typeof prevReady === "function") prevReady();
+        initPlayer();
+      };
+      if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+        const tag = document.createElement("script");
+        tag.src = "https://www.youtube.com/iframe_api";
+        tag.async = true;
+        document.head.appendChild(tag);
+      }
+    }
+
+    const onFirstUserGesture = () => {
+      if (!soundOnRef.current || ytPlayingRef.current) return;
+      tryStartAmbient();
+    };
+
+    window.addEventListener("pointerdown", onFirstUserGesture, { capture: true, passive: true });
+    window.addEventListener("keydown", onFirstUserGesture, { capture: true, passive: true });
+
+    return () => {
+      disposed = true;
+      window.removeEventListener("pointerdown", onFirstUserGesture, { capture: true });
+      window.removeEventListener("keydown", onFirstUserGesture, { capture: true });
+      try {
+        ytPlayerRef.current?.destroy?.();
+      } catch {
+        // ignore destroy errors
+      }
+      ytPlayerRef.current = null;
+      ytReadyRef.current = false;
+      ytPlayingRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const p = ytPlayerRef.current;
+    if (!p || !ytReadyRef.current) return;
+    try {
+      if (soundOn) {
+        p.unMute?.();
+        p.setVolume?.(20);
+        p.playVideo?.();
+      } else {
+        p.pauseVideo?.();
+      }
+    } catch {
+      // ignore toggle error
+    }
+  }, [soundOn]);
 
   // Persistent Lo-Fi / Synth CD Soundtrack sequencer while CD is mounted & powered ON
   useEffect(() => {
@@ -2113,7 +2249,24 @@ export default function RetroPCPortfolio() {
                       onClick={() => {
                         const next = !soundOn;
                         setSoundOn(next);
-                        if (next) playSynthBeep(true, "open");
+                        if (next) {
+                          playSynthBeep(true, "open");
+                          if (ytPlayerRef.current && ytReadyRef.current) {
+                            try {
+                              ytPlayerRef.current.unMute?.();
+                              ytPlayerRef.current.setVolume?.(20);
+                              ytPlayerRef.current.playVideo?.();
+                            } catch {
+                              // ignore click resume error
+                            }
+                          }
+                        } else {
+                          try {
+                            ytPlayerRef.current?.pauseVideo?.();
+                          } catch {
+                            // ignore pause error
+                          }
+                        }
                       }}
                       className={`as-key touch-manipulation cursor-none ${geom.showRoom ? "h-[36px] w-[36px]" : "h-[30px] w-[30px]"
                         } ${soundOn || hoveredTaskKey === "sound" ? "as-lit" : "text-[#f4f4f5]"}`}
@@ -2756,6 +2909,14 @@ export default function RetroPCPortfolio() {
           )}
         </div>
       )}
+
+      {/* Hidden Soft Background Music Player (YouTube: Birds - zt2sF1unTDs) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed -top-[9999px] -left-[9999px] h-[1px] w-[1px] overflow-hidden opacity-0"
+      >
+        <div ref={ytHostRef} />
+      </div>
     </div>
   );
 }
