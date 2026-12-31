@@ -1458,7 +1458,7 @@ export default function RetroPCPortfolio() {
 
   return (
     <div
-      className={`crt-env crt-custom-cursor relative h-[100dvh] w-screen overflow-hidden bg-[#121215] select-none ${viewMode === "room" ? "crt-view-room" : "crt-view-close"
+      className={`crt-env crt-custom-cursor relative h-[100dvh] w-screen overflow-hidden bg-[#070709] select-none ${viewMode === "room" ? "crt-view-room" : "crt-view-close"
         }`}
     >
       {/* MOBILE BLURRED DESKTOP ROOM BACKGROUND BEHIND CURVED CRT SCREEN */}
@@ -1488,7 +1488,7 @@ export default function RetroPCPortfolio() {
           width: `${geom.w}px`,
           height: `${geom.h}px`,
           clipPath: geom.showRoom
-            ? "inset(2px round 36px)"
+            ? `inset(-2px round ${Math.round(geom.k * 10)}px)`
             : "inset(0px round 28px)"
         }}
         className={`fixed z-10 overflow-hidden bg-[#070709] text-[#f4f4f5] transition-all duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)] ${poweredOn ? "crt-warm-enter" : ""
@@ -2311,7 +2311,9 @@ export default function RetroPCPortfolio() {
           top: `${geom.y}px`,
           width: `${geom.w}px`,
           height: `${geom.h}px`,
-          clipPath: geom.showRoom ? "inset(2px round 36px)" : "inset(0px round 28px)"
+          clipPath: geom.showRoom
+            ? `inset(-2px round ${Math.round(geom.k * 10)}px)`
+            : "inset(0px round 28px)"
         }}
         className="pointer-events-none fixed z-20 overflow-hidden transition-all duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)]"
       >
