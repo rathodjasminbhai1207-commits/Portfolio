@@ -841,7 +841,7 @@ export default function RetroPCPortfolio() {
   const [soundOn, setSoundOn] = useState(true);
   const [cdMusicPlaying, setCdMusicPlaying] = useState(false);
   const [cdTrackIdx, setCdTrackIdx] = useState(0);
-  const [clockDisplay, setClockDisplay] = useState({ time: "00:00", date: "-- --- ----" });
+  const [clockDisplay, setClockDisplay] = useState({ time: "12:00 AM", date: "--/--/----" });
 
   const soundOnRef = useRef(soundOn);
   soundOnRef.current = soundOn;
@@ -1236,25 +1236,24 @@ export default function RetroPCPortfolio() {
     };
   }, [viewMode, cdStage]);
 
-  // Live visitor time & date for bottom-right taskbar tray
+  // Live visitor time & date matching Windows taskbar style (e.g., 9:31 AM / 1/1/2027)
   useEffect(() => {
-    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     const tick = () => {
       try {
         const now = new Date();
         const rawHours = now.getHours();
         const period = rawHours >= 12 ? "PM" : "AM";
-        const hh12 = String(rawHours % 12 || 12).padStart(2, "0");
+        const h12 = rawHours % 12 || 12;
         const mm = String(now.getMinutes()).padStart(2, "0");
-        const dd = String(now.getDate()).padStart(2, "0");
-        const mon = MONTHS[now.getMonth()];
+        const d = now.getDate();
+        const m = now.getMonth() + 1;
         const yyyy = now.getFullYear();
         setClockDisplay({
-          time: `${hh12}:${mm} ${period}`,
-          date: `${dd} ${mon} ${yyyy}`
+          time: `${h12}:${mm} ${period}`,
+          date: `${d}/${m}/${yyyy}`
         });
       } catch {
-        setClockDisplay({ time: "00:00 AM", date: "-- --- ----" });
+        setClockDisplay({ time: "12:00 AM", date: "--/--/----" });
       }
     };
     tick();
@@ -2322,21 +2321,11 @@ export default function RetroPCPortfolio() {
                   </div>
 
                   <div
-                    className={`flex flex-col items-end justify-center text-right tabular-nums leading-[1.15] ${geom.showRoom ? "gap-0.5" : "gap-[1px]"
+                    className={`flex flex-col items-end justify-center text-right font-medium text-[#f4f4f5] tabular-nums leading-[1.25] ${geom.showRoom ? "gap-[2px] text-[13px]" : "gap-[1px] text-[10px] sm:text-[11px]"
                       }`}
                   >
-                    <span
-                      className={`font-semibold text-[#f4f4f5] ${geom.showRoom ? "text-[14px]" : "text-[11px] sm:text-xs"
-                        }`}
-                    >
-                      {clockDisplay.time}
-                    </span>
-                    <span
-                      className={`font-medium text-[#f4f4f5]/75 ${geom.showRoom ? "text-[11px]" : "text-[9px] sm:text-[10px]"
-                        }`}
-                    >
-                      {clockDisplay.date}
-                    </span>
+                    <span>{clockDisplay.time}</span>
+                    <span className="text-[#f4f4f5]/90">{clockDisplay.date}</span>
                   </div>
                 </div>
               </footer>
