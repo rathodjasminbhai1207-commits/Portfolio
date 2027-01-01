@@ -299,6 +299,47 @@ const DAILY_TOOLS = [
   { id: "illustrator", name: "Illustrator" }
 ];
 
+const CONTACT_CHANNELS = [
+  {
+    id: "linkedin",
+    label: "LinkedIn",
+    handle: "in/jasmin-rathod-9545a232b",
+    hint: "Profile & work updates",
+    href: "https://www.linkedin.com/in/jasmin-rathod-9545a232b",
+    action: "OPEN ↗",
+    external: true
+  },
+  {
+    id: "email",
+    label: "Email",
+    handle: "rathodjasminbhai1207@gmail.com",
+    hint: "Direct inbox",
+    href: "mailto:rathodjasminbhai1207@gmail.com",
+    action: "MAIL ↗",
+    copyValue: "rathodjasminbhai1207@gmail.com",
+    external: false
+  },
+  {
+    id: "whatsapp",
+    label: "WhatsApp",
+    handle: "+91 76005 80542",
+    hint: "Quick chat & calls",
+    href: "https://wa.me/917600580542",
+    action: "CHAT ↗",
+    copyValue: "+91 76005 80542",
+    external: true
+  },
+  {
+    id: "github",
+    label: "GitHub",
+    handle: "@rathodjasminbhai1207-commits",
+    hint: "Code & experiments",
+    href: "https://github.com/rathodjasminbhai1207-commits",
+    action: "REPOS ↗",
+    external: true
+  }
+];
+
 function AboutPillarIcon({ id }) {
   const paths = {
     experience:
@@ -318,7 +359,15 @@ function AboutPillarIcon({ id }) {
     photoshop:
       "M1 1h14v14H1V1ZM2 2v12h12V2H2ZM4 5h3v1h1v2H7v1H5v2H4V5ZM5 6v2h2V6H5ZM9 7h3v1h-2v1h2v2H9v-1h2V9H9V7Z",
     illustrator:
-      "M1 1h14v14H1V1ZM2 2v12h12V2H2ZM5 5h2v1h1v5H7V9H5v2H4V6h1V5ZM5 6v2h2V6H5ZM10 5h1v1h-1V5ZM10 7h1v4h-1V7Z"
+      "M1 1h14v14H1V1ZM2 2v12h12V2H2ZM5 5h2v1h1v5H7V9H5v2H4V6h1V5ZM5 6v2h2V6H5ZM10 5h1v1h-1V5ZM10 7h1v4h-1V7Z",
+    linkedin:
+      "M1 1h14v14H1V1ZM2 2v12h12V2H2ZM4 4h2v2H4V4ZM4 7h2v5H4V7ZM7 7h2v1h1V7h2v1h1v4h-2V9H9v3H7V7Z",
+    email:
+      "M1 3h14v10H1V3ZM2 4v1h1v1h2v1h2v1h2V7h2V6h2V5h1V4H2ZM2 6v6h12V6h-1v1h-2v1H9v1H7V8H5V7H3V6H2Z",
+    whatsapp:
+      "M4 2h8v1h2v2h1v6h-1v2h-2v1H5l-3 1 1-3V5h1V3h1V2Zm1 3v1h1v2h1v1h2v1h2v-1h-1V8H9V7H8V6H6V5H5Z",
+    github:
+      "M5 2h6v1h2v2h1v5h-1v2h-2v2H9v-2H7v2H5v-2H3v-2H2V5h1V3h2V2ZM5 6v2h2V6H5ZM9 6v2h2V6H9ZM6 10h4v1H6v-1Z"
   };
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges" className="h-full w-full">
@@ -1146,12 +1195,16 @@ export default function RetroPCPortfolio() {
     };
   }, []);
 
-  // Contact Form State
-  const [contactFrom, setContactFrom] = useState("");
-  const [contactEmail, setContactEmail] = useState("");
-  const [contactAbout, setContactAbout] = useState("Identity");
-  const [contactMsg, setContactMsg] = useState("");
-  const [contactSent, setContactSent] = useState(false);
+  // Contact Copy Feedback State
+  const [copiedContactId, setCopiedContactId] = useState(null);
+  const copyContactDetail = (id, value) => {
+    playSynthBeep(soundOn, "open");
+    navigator.clipboard?.writeText(value).catch(() => {});
+    setCopiedContactId(id);
+    window.setTimeout(() => {
+      setCopiedContactId((prev) => (prev === id ? null : prev));
+    }, 1800);
+  };
 
   // Cycle only the trailing focus point line-by-line while keeping hero bio text static
   useEffect(() => {
@@ -2062,89 +2115,109 @@ export default function RetroPCPortfolio() {
 
                       {/* CONTACT */}
                       {activePage === "contact" && (
-                        <div className="grid gap-8 md:grid-cols-12">
-                          <form
-                            onSubmit={(e) => {
-                              e.preventDefault();
-                              if (!contactMsg.trim()) return;
-                              playSynthBeep(soundOn, "open");
-                              setContactSent(true);
-                              setContactFrom("");
-                              setContactEmail("");
-                              setContactMsg("");
-                            }}
-                            className="space-y-3 border border-[#f4f4f5]/35 p-5 md:col-span-7"
-                          >
-                            <h2 className="crt-hero-glow font-jersey text-4xl text-[#f4f4f5]">
-                              New message
-                            </h2>
-                            <div className="text-xs text-[#f4f4f5]/75">
-                              To: <strong className="text-[#ffffff]">Jazz</strong>
+                        <div className="space-y-6">
+                          <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#f4f4f5]/25 pb-4">
+                            <div>
+                              <h2 className="crt-hero-glow font-jersey text-5xl text-[#f4f4f5]">
+                                Let&apos;s Connect
+                              </h2>
+                              <p className="mt-1 text-xs text-[#f4f4f5]/75">
+                                Jasmin Rathod · UI / UX Designer &amp; Vibe Coder
+                              </p>
                             </div>
-                            <input
-                              type="text"
-                              placeholder="From (Your name)"
-                              value={contactFrom}
-                              onChange={(e) => setContactFrom(e.target.value)}
-                              className="w-full border border-[#f4f4f5]/40 bg-[#070709] px-3 py-2 text-[16px] text-[#ffffff] placeholder:text-[#52525b] focus:border-[#f4f4f5] focus:outline-none sm:text-xs"
-                            />
-                            <input
-                              type="email"
-                              placeholder="Email"
-                              value={contactEmail}
-                              onChange={(e) => setContactEmail(e.target.value)}
-                              className="w-full border border-[#f4f4f5]/40 bg-[#070709] px-3 py-2 text-[16px] text-[#ffffff] placeholder:text-[#52525b] focus:border-[#f4f4f5] focus:outline-none sm:text-xs"
-                            />
-                            <div className="flex flex-wrap gap-1.5">
-                              {["Identity", "Packaging", "Website", "Something else"].map((opt) => (
-                                <button
-                                  key={opt}
-                                  type="button"
-                                  onClick={() => setContactAbout(opt)}
-                                  className={`touch-manipulation cursor-none border px-3 py-1.5 text-xs sm:px-2.5 sm:py-1 ${contactAbout === opt
-                                    ? "border-[#f4f4f5] bg-[#f4f4f5] font-bold text-[#070709]"
-                                    : "border-[#f4f4f5]/35 text-[#f4f4f5]"
-                                    }`}
-                                >
-                                  {opt}
-                                </button>
-                              ))}
-                            </div>
-                            <textarea
-                              rows={4}
-                              placeholder="Message"
-                              value={contactMsg}
-                              onChange={(e) => setContactMsg(e.target.value)}
-                              className="w-full border border-[#f4f4f5]/40 bg-[#070709] px-3 py-2 text-[16px] text-[#ffffff] placeholder:text-[#52525b] focus:border-[#f4f4f5] focus:outline-none sm:text-xs"
-                            />
-                            <button
-                              type="submit"
-                              className="w-full cursor-none bg-[#f4f4f5] py-2.5 text-xs font-bold uppercase text-[#070709]"
-                            >
-                              {contactSent ? "Sent — Replies within two working days" : "Send"}
-                            </button>
-                          </form>
+                            <span className="inline-flex items-center gap-2 border border-[#f4f4f5]/50 bg-[#f4f4f5]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#f4f4f5]">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#f4f4f5] shadow-[0_0_6px_#f4f4f5]" />
+                              Open to Collaborations
+                            </span>
+                          </div>
 
-                          <div className="space-y-4 text-xs md:col-span-5">
+                          <div className="grid gap-3.5 sm:grid-cols-2">
+                            {CONTACT_CHANNELS.map((ch) => (
+                              <a
+                                key={ch.id}
+                                href={ch.href}
+                                target={ch.external ? "_blank" : undefined}
+                                rel={ch.external ? "noopener noreferrer" : undefined}
+                                onClick={() => playSynthBeep(soundOn, "open")}
+                                style={{ boxShadow: "3px 3px 0 #52525b" }}
+                                className="group flex flex-col justify-between border border-[#f4f4f5]/45 bg-[#070709] p-4 transition-colors duration-150 hover:border-[#ffffff] hover:bg-[#f4f4f5]/[0.06] touch-manipulation cursor-none"
+                              >
+                                <div className="flex items-start justify-between gap-3">
+                                  <div className="flex items-center gap-3">
+                                    <div
+                                      style={{ boxShadow: "2px 2px 0 #52525b" }}
+                                      className="h-9 w-9 shrink-0 border border-[#f4f4f5] bg-[#070709] p-2 text-[#f4f4f5] transition-colors group-hover:bg-[#f4f4f5] group-hover:text-[#070709]"
+                                    >
+                                      <AboutPillarIcon id={ch.id} />
+                                    </div>
+                                    <div>
+                                      <p className="text-xs font-bold uppercase tracking-wider text-[#ffffff]">
+                                        {ch.label}
+                                      </p>
+                                      <p className="text-[11px] text-[#f4f4f5]/60">{ch.hint}</p>
+                                    </div>
+                                  </div>
+                                  <span className="border border-[#f4f4f5]/35 bg-[#070709] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#f4f4f5] group-hover:bg-[#f4f4f5] group-hover:text-[#070709]">
+                                    {ch.action}
+                                  </span>
+                                </div>
+
+                                <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#f4f4f5]/15 pt-2.5">
+                                  <span className="truncate text-xs font-semibold text-[#ffffff]">
+                                    {ch.handle}
+                                  </span>
+                                  {ch.copyValue && (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        copyContactDetail(ch.id, ch.copyValue);
+                                      }}
+                                      className="shrink-0 cursor-none border border-[#f4f4f5]/40 bg-[#070709] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#f4f4f5] hover:bg-[#f4f4f5] hover:text-[#070709]"
+                                    >
+                                      {copiedContactId === ch.id ? "COPIED ✓" : "COPY"}
+                                    </button>
+                                  )}
+                                </div>
+                              </a>
+                            ))}
+                          </div>
+
+                          <div className="grid gap-4 border-t border-[#f4f4f5]/25 pt-4 text-xs sm:grid-cols-3">
                             <div>
-                              <p className="text-[#f4f4f5]/60">Write to</p>
-                              <p className="mt-0.5 text-sm font-bold text-[#ffffff]">
-                                hello@milovarga.ee
+                              <p className="text-[10px] font-bold uppercase tracking-widest text-[#f4f4f5]/55">
+                                Location
+                              </p>
+                              <p className="mt-1 font-medium text-[#ffffff]">
+                                Ahmedabad, Gujarat, India
                               </p>
                             </div>
                             <div>
-                              <p className="text-[#f4f4f5]/60">Studio</p>
-                              <p className="mt-0.5 text-[#ffffff]">Kalamaja, Tallinn, Estonia</p>
-                            </div>
-                            <div>
-                              <p className="text-[#f4f4f5]/60">Booking</p>
-                              <p className="mt-0.5 text-[#ffffff]">
-                                New projects from March. Four a season.
+                              <p className="text-[10px] font-bold uppercase tracking-widest text-[#f4f4f5]/55">
+                                Direct Call
                               </p>
+                              <a
+                                href="tel:+917600580542"
+                                onClick={() => playSynthBeep(soundOn, "open")}
+                                className="mt-1 inline-block cursor-none font-medium text-[#ffffff] underline decoration-[#f4f4f5]/40 underline-offset-4 hover:decoration-[#ffffff]"
+                              >
+                                +91 76005 80542
+                              </a>
                             </div>
                             <div>
-                              <p className="text-[#f4f4f5]/60">Elsewhere</p>
-                              <p className="mt-0.5 text-[#ffffff]">Instagram · Behance · LinkedIn</p>
+                              <p className="text-[10px] font-bold uppercase tracking-widest text-[#f4f4f5]/55">
+                                Resume PDF
+                              </p>
+                              <a
+                                href={RESUME_CV_URL}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => playSynthBeep(soundOn, "open")}
+                                className="mt-1 inline-block cursor-none font-bold text-[#f4f4f5] underline decoration-[#f4f4f5]/40 underline-offset-4 hover:text-[#ffffff] hover:decoration-[#ffffff]"
+                              >
+                                Open Jasmin-Resume.pdf ↗
+                              </a>
                             </div>
                           </div>
                         </div>
