@@ -841,7 +841,7 @@ export default function RetroPCPortfolio() {
   const [soundOn, setSoundOn] = useState(true);
   const [cdMusicPlaying, setCdMusicPlaying] = useState(false);
   const [cdTrackIdx, setCdTrackIdx] = useState(0);
-  const [clockText, setClockText] = useState("00:00");
+  const [clockDisplay, setClockDisplay] = useState({ time: "00:00", date: "-- --- ----" });
 
   const soundOnRef = useRef(soundOn);
   soundOnRef.current = soundOn;
@@ -1236,20 +1236,29 @@ export default function RetroPCPortfolio() {
     };
   }, [viewMode, cdStage]);
 
-  // Live visitor clock matching 24h taskbar format in reference image
+  // Live visitor time & date for bottom-right taskbar tray
   useEffect(() => {
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     const tick = () => {
       try {
         const now = new Date();
-        const hh = String(now.getHours()).padStart(2, "0");
+        const rawHours = now.getHours();
+        const period = rawHours >= 12 ? "PM" : "AM";
+        const hh12 = String(rawHours % 12 || 12).padStart(2, "0");
         const mm = String(now.getMinutes()).padStart(2, "0");
-        setClockText(`${hh}:${mm}`);
+        const dd = String(now.getDate()).padStart(2, "0");
+        const mon = MONTHS[now.getMonth()];
+        const yyyy = now.getFullYear();
+        setClockDisplay({
+          time: `${hh12}:${mm} ${period}`,
+          date: `${dd} ${mon} ${yyyy}`
+        });
       } catch {
-        setClockText("00:00");
+        setClockDisplay({ time: "00:00 AM", date: "-- --- ----" });
       }
     };
     tick();
-    const id = window.setInterval(tick, 15000);
+    const id = window.setInterval(tick, 10000);
     return () => window.clearInterval(id);
   }, []);
 
@@ -2267,18 +2276,8 @@ export default function RetroPCPortfolio() {
                   </span>
                 </div>
 
-                {/* Right: Dot + Booking from March + Vertical Rule + Sound Key + Live Time */}
-                <div className={`flex shrink-0 items-center ${geom.showRoom ? "gap-[18px]" : "gap-2 sm:gap-3"}`}>
-                  <div className={`items-center gap-2 ${geom.showRoom ? "flex" : "hidden sm:flex"}`}>
-                    <span className="h-2 w-2 rounded-full bg-[#f4f4f5] shadow-[0_0_8px_#f4f4f5]" />
-                    <span className="text-[13px] text-[#f4f4f5]/90">Booking from March</span>
-                  </div>
-
-                  <span
-                    aria-hidden="true"
-                    className={`h-7 w-px shrink-0 bg-[#f4f4f5]/40 ${geom.showRoom ? "inline-block" : "hidden"}`}
-                  />
-
+                {/* Right: Sound Key + Live Time & Date */}
+                <div className={`flex shrink-0 items-center ${geom.showRoom ? "gap-[16px]" : "gap-2 sm:gap-3"}`}>
                   <div className="relative">
                     {hoveredTaskKey === "sound" && (
                       <span
@@ -2322,12 +2321,23 @@ export default function RetroPCPortfolio() {
                     </button>
                   </div>
 
-                  <span
-                    className={`font-semibold text-[#f4f4f5] tabular-nums ${geom.showRoom ? "text-[15px]" : "text-xs sm:text-sm"
+                  <div
+                    className={`flex flex-col items-end justify-center text-right tabular-nums leading-[1.15] ${geom.showRoom ? "gap-0.5" : "gap-[1px]"
                       }`}
                   >
-                    {clockText}
-                  </span>
+                    <span
+                      className={`font-semibold text-[#f4f4f5] ${geom.showRoom ? "text-[14px]" : "text-[11px] sm:text-xs"
+                        }`}
+                    >
+                      {clockDisplay.time}
+                    </span>
+                    <span
+                      className={`font-medium text-[#f4f4f5]/75 ${geom.showRoom ? "text-[11px]" : "text-[9px] sm:text-[10px]"
+                        }`}
+                    >
+                      {clockDisplay.date}
+                    </span>
+                  </div>
                 </div>
               </footer>
             </div>
