@@ -330,12 +330,12 @@ const CONTACT_CHANNELS = [
     external: true
   },
   {
-    id: "github",
-    label: "GitHub",
-    handle: "@rathodjasminbhai1207-commits",
-    hint: "Code & experiments",
-    href: "https://github.com/rathodjasminbhai1207-commits",
-    action: "REPOS ↗",
+    id: "instagram",
+    label: "Instagram",
+    handle: "@damnnn_jazzzzzz",
+    hint: "Visuals & creative feed",
+    href: "https://www.instagram.com/damnnn_jazzzzzz/",
+    action: "FOLLOW ↗",
     external: true
   }
 ];
@@ -366,8 +366,8 @@ function AboutPillarIcon({ id }) {
       "M1 3h14v10H1V3ZM2 4v1h1v1h2v1h2v1h2V7h2V6h2V5h1V4H2ZM2 6v6h12V6h-1v1h-2v1H9v1H7V8H5V7H3V6H2Z",
     whatsapp:
       "M4 2h8v1h2v2h1v6h-1v2h-2v1H5l-3 1 1-3V5h1V3h1V2Zm1 3v1h1v2h1v1h2v1h2v-1h-1V8H9V7H8V6H6V5H5Z",
-    github:
-      "M5 2h6v1h2v2h1v5h-1v2h-2v2H9v-2H7v2H5v-2H3v-2H2V5h1V3h2V2ZM5 6v2h2V6H5ZM9 6v2h2V6H9ZM6 10h4v1H6v-1Z"
+    instagram:
+      "M3 2h10v1h1v10h-1v1H3v-1H2V3h1V2Zm0 2v8h10V4H3Zm7 1h2v1h-2V5ZM6 6h4v1h1v3h-1v1H6v-1H5V7h1V6Zm1 1v3h2V7H7Z"
   };
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges" className="h-full w-full">
