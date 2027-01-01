@@ -113,12 +113,13 @@ const PIXEL_ICONS = {
 };
 
 const RESUME_CV_URL = "/Jasmin-Resume.pdf";
+const AMBIENT_BG_VOLUME = 2;
 
 const DESKTOP_PAGES = [
   { id: "work", label: "Projects" },
   { id: "about", label: "About me" },
   { id: "contact", label: "Contact" },
-  { id: "cv", label: "CV" }
+  { id: "cv", label: "Resume" }
 ];
 
 const WORK_PROJECTS = [
@@ -849,10 +850,9 @@ export default function RetroPCPortfolio() {
   const ytReadyRef = useRef(false);
   const ytPlayingRef = useRef(false);
 
-  // Pure glitch-free ambient background audio (only zt2sF1unTDs at soft 5% volume)
+  // Pure glitch-free ambient background audio (only zt2sF1unTDs at whisper-soft 2% volume)
   useEffect(() => {
     const BG_VIDEO_ID = "zt2sF1unTDs";
-    const BG_VOLUME = 5;
     let disposed = false;
 
     const tryStartAmbient = () => {
@@ -860,7 +860,7 @@ export default function RetroPCPortfolio() {
       if (!p || !ytReadyRef.current || !soundOnRef.current) return;
       try {
         p.unMute?.();
-        p.setVolume?.(BG_VOLUME);
+        p.setVolume?.(AMBIENT_BG_VOLUME);
         p.playVideo?.();
       } catch {
         // ignore playback errors prior to gesture
@@ -892,10 +892,10 @@ export default function RetroPCPortfolio() {
             if (disposed) return;
             ytReadyRef.current = true;
             try {
-              event.target.setVolume?.(BG_VOLUME);
+              event.target.setVolume?.(AMBIENT_BG_VOLUME);
               if (soundOnRef.current) {
                 event.target.unMute?.();
-                event.target.setVolume?.(BG_VOLUME);
+                event.target.setVolume?.(AMBIENT_BG_VOLUME);
                 event.target.playVideo?.();
               }
             } catch {
@@ -908,7 +908,7 @@ export default function RetroPCPortfolio() {
             if (event.data === PS.PLAYING) {
               ytPlayingRef.current = true;
               try {
-                event.target.setVolume?.(BG_VOLUME);
+                event.target.setVolume?.(AMBIENT_BG_VOLUME);
               } catch {
                 // ignore
               }
@@ -974,7 +974,7 @@ export default function RetroPCPortfolio() {
     try {
       if (soundOn) {
         p.unMute?.();
-        p.setVolume?.(5);
+        p.setVolume?.(AMBIENT_BG_VOLUME);
         p.playVideo?.();
       } else {
         p.pauseVideo?.();
@@ -2148,7 +2148,7 @@ export default function RetroPCPortfolio() {
                           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#f4f4f5]/30 pb-3">
                             <div>
                               <h2 className="crt-hero-glow font-jersey text-5xl text-[#f4f4f5]">
-                                Jazz — CV
+                                Jazz — Resume
                               </h2>
                               <p className="text-[#ffffff]/80">
                                 Designer &amp; Creative Developer · Kalamaja, Tallinn
@@ -2164,7 +2164,7 @@ export default function RetroPCPortfolio() {
                                 style={{ boxShadow: "2px 2px 0 #52525b" }}
                                 className="inline-flex touch-manipulation cursor-none items-center gap-1.5 bg-[#f4f4f5] px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-[#070709] transition-colors hover:bg-[#ffffff]"
                               >
-                                View Resume / CV ↗
+                                View Resume ↗
                               </a>
                             </div>
                           </div>
@@ -2301,7 +2301,7 @@ export default function RetroPCPortfolio() {
                           if (ytPlayerRef.current && ytReadyRef.current) {
                             try {
                               ytPlayerRef.current.unMute?.();
-                              ytPlayerRef.current.setVolume?.(5);
+                              ytPlayerRef.current.setVolume?.(AMBIENT_BG_VOLUME);
                               ytPlayerRef.current.playVideo?.();
                             } catch {
                               // ignore click resume error
