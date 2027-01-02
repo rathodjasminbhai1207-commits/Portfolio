@@ -881,45 +881,6 @@ function computeRoomGeom(mode = "room") {
   };
 }
 
-/** Generate a smooth barrel-distortion RGBA map so flat UI borders bend gently like curved CRT glass. */
-function buildCrtBarrelDisplacement(width, height) {
-  if (typeof document === "undefined" || !width || !height) {
-    return { url: "", scalePx: 0 };
-  }
-  const size = 192;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return { url: "", scalePx: 0 };
-
-  const img = ctx.createImageData(size, size);
-  const data = img.data;
-  const kx = 0.026;
-  const ky = 0.032;
-  const maxShiftX = kx * 0.5 * width;
-  const maxShiftY = ky * 0.5 * height;
-  const maxPx = Math.max(maxShiftX, maxShiftY, 1);
-
-  for (let py = 0; py < size; py += 1) {
-    const ny = (py / (size - 1)) * 2 - 1;
-    for (let px = 0; px < size; px += 1) {
-      const nx = (px / (size - 1)) * 2 - 1;
-      const dxNorm = -kx * nx * (1 - ny * ny);
-      const dyNorm = -ky * ny * (1 - nx * nx);
-      const dxPx = dxNorm * 0.5 * width;
-      const dyPx = dyNorm * 0.5 * height;
-      const idx = (py * size + px) * 4;
-      data[idx] = Math.max(0, Math.min(255, Math.round(128 + (dxPx / maxPx) * 127)));
-      data[idx + 1] = Math.max(0, Math.min(255, Math.round(128 + (dyPx / maxPx) * 127)));
-      data[idx + 2] = 128;
-      data[idx + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  return { url: canvas.toDataURL("image/png"), scalePx: Math.round(maxPx * 2) };
-}
-
 export default function RetroPCPortfolio() {
   const isMobileStartup =
     typeof window !== "undefined" && (window.innerWidth < 640 || window.innerHeight < 480);
@@ -1108,7 +1069,7 @@ export default function RetroPCPortfolio() {
   const [copiedContactId, setCopiedContactId] = useState(null);
   const copyContactDetail = (id, value) => {
     playSynthBeep(soundOn, "open");
-    navigator.clipboard?.writeText(value).catch(() => {});
+    navigator.clipboard?.writeText(value).catch(() => { });
     setCopiedContactId(id);
     window.setTimeout(() => {
       setCopiedContactId((prev) => (prev === id ? null : prev));
@@ -1179,10 +1140,6 @@ export default function RetroPCPortfolio() {
 
   // Real Old-Theme CRT Room & Glass Cutout Coordinate Math (computed synchronously on mount so button never slides on page reload)
   const [geom, setGeom] = useState(() => computeRoomGeom("room"));
-  const crtBarrel = useMemo(
-    () => buildCrtBarrelDisplacement(Math.round(geom.w), Math.round(geom.h)),
-    [geom.w, geom.h]
-  );
 
   useEffect(() => {
     const compute = () => {
@@ -1436,21 +1393,21 @@ export default function RetroPCPortfolio() {
   const getPageTriggerConfig = (pageId) =>
     pageId === "cv"
       ? {
-          Tag: "a",
-          props: {
-            href: RESUME_CV_URL,
-            target: "_blank",
-            rel: "noopener noreferrer",
-            onClick: () => openPage("cv", { skipWindowOpen: true })
-          }
+        Tag: "a",
+        props: {
+          href: RESUME_CV_URL,
+          target: "_blank",
+          rel: "noopener noreferrer",
+          onClick: () => openPage("cv", { skipWindowOpen: true })
         }
+      }
       : {
-          Tag: "button",
-          props: {
-            type: "button",
-            onClick: () => openPage(pageId)
-          }
-        };
+        Tag: "button",
+        props: {
+          type: "button",
+          onClick: () => openPage(pageId)
+        }
+      };
 
   const pageLabel = useMemo(() => {
     if (activePage === "cd_video") return "GAMES.EXE";
@@ -1464,7 +1421,7 @@ export default function RetroPCPortfolio() {
       className={`crt-env crt-custom-cursor relative h-[100dvh] w-screen overflow-hidden bg-[#070709] select-none ${viewMode === "room" ? "crt-view-room" : "crt-view-close"
         }`}
     >
-      {/* Shared SVG CRT Curved Tube ClipPath & Subtle Barrel Distortion Filter */}
+      {/* Shared SVG CRT Curved Tube ClipPath */}
       <svg
         aria-hidden="true"
         width="0"
@@ -1473,34 +1430,8 @@ export default function RetroPCPortfolio() {
       >
         <defs>
           <clipPath id="crt-tube-clip" clipPathUnits="objectBoundingBox">
-            <path d="M 0.044,0.014 Q 0.5,0 0.956,0.014 Q 0.989,0.014 0.989,0.054 Q 1,0.5 0.989,0.946 Q 0.989,0.986 0.956,0.986 Q 0.5,1 0.044,0.986 Q 0.011,0.986 0.011,0.946 Q 0,0.5 0.011,0.054 Q 0.011,0.014 0.044,0.014 Z" />
+            <path d="M 0.036,0.004 Q 0.5,0 0.964,0.004 Q 0.996,0.004 0.996,0.046 Q 1,0.5 0.996,0.954 Q 0.996,0.996 0.964,0.996 Q 0.5,1 0.036,0.996 Q 0.004,0.996 0.004,0.954 Q 0,0.5 0.004,0.046 Q 0.004,0.004 0.036,0.004 Z" />
           </clipPath>
-          {crtBarrel.url && (
-            <filter
-              id="crt-barrel-curve"
-              x="0%"
-              y="0%"
-              width="100%"
-              height="100%"
-              colorInterpolationFilters="sRGB"
-              primitiveUnits="userSpaceOnUse"
-            >
-              <feImage
-                href={crtBarrel.url}
-                width={Math.round(geom.w)}
-                height={Math.round(geom.h)}
-                preserveAspectRatio="none"
-                result="dispMap"
-              />
-              <feDisplacementMap
-                in="SourceGraphic"
-                in2="dispMap"
-                scale={crtBarrel.scalePx}
-                xChannelSelector="R"
-                yChannelSelector="G"
-              />
-            </filter>
-          )}
         </defs>
       </svg>
 
@@ -1535,213 +1466,248 @@ export default function RetroPCPortfolio() {
         className={`fixed z-10 overflow-hidden bg-[#070709] text-[#f4f4f5] transition-all duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)] ${poweredOn ? "crt-warm-enter" : ""
           }`}
       >
-        <div
-          style={crtBarrel.url ? { filter: "url(#crt-barrel-curve)" } : undefined}
-          className="h-full w-full"
-        >
-        {poweredOn ? (
-          booting ? (
-            <div
-              style={
-                geom.showRoom
-                  ? {
-                    width: "1120px",
-                    height: "792.84px",
-                    transform: `scale(${geom.scale})`,
-                    transformOrigin: "top left"
-                  }
-                  : { width: "100%", height: "100%" }
-              }
-              className={`crt-text-glow relative flex flex-col justify-between overflow-hidden font-chivo text-[#f4f4f5] transition-transform duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)] ${geom.showRoom ? "p-[64px]" : "p-5 sm:p-6"}`}
-            >
-              <div className={`space-y-3 ${geom.showRoom ? "text-[17px]" : "text-xs sm:text-sm"}`}>
-                <div className="mb-6 flex items-center justify-between border-b border-[#f4f4f5]/30 pb-3 text-[13px] opacity-80">
-                  <span>JAZZ-PC SYSTEM MONITOR // POST</span>
-                  <span>REV 1.04</span>
-                </div>
-                {BIOS_BOOT_LINES.slice(0, bootStep).map((line, i) => (
-                  <p key={i} className="min-h-[1.3em] tracking-wide">
-                    {line}
-                    {i === bootStep - 1 && <span className="crt-caret" aria-hidden="true" />}
-                  </p>
-                ))}
-              </div>
-              <p className="text-[12px] text-[#f4f4f5]/60">
-                Initializing monochrome phosphor desktop...
-              </p>
-            </div>
-          ) : (
-            <div
-              style={
-                geom.showRoom
-                  ? {
-                    width: "1120px",
-                    height: "792.84px",
-                    transform: `scale(${geom.scale})`,
-                    transformOrigin: "top left"
-                  }
-                  : { width: "100%", height: "100%" }
-              }
-              className="crt-text-glow relative flex flex-col justify-between overflow-hidden font-chivo text-[#f4f4f5] transition-transform duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)]"
-            >
-              {/* DESKTOP WORKSPACE */}
+          {poweredOn ? (
+            booting ? (
               <div
-                className={`relative flex-1 ${geom.showRoom ? "overflow-hidden" : "overflow-y-auto overscroll-contain"}`}
+                style={
+                  geom.showRoom
+                    ? {
+                      width: "1120px",
+                      height: "792.84px",
+                      transform: `scale(${geom.scale})`,
+                      transformOrigin: "top left"
+                    }
+                    : { width: "100%", height: "100%" }
+                }
+                className={`crt-text-glow relative flex flex-col justify-between overflow-hidden font-chivo text-[#f4f4f5] transition-transform duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)] ${geom.showRoom ? "p-[64px]" : "p-5 sm:p-6"}`}
               >
+                <div className={`space-y-3 ${geom.showRoom ? "text-[17px]" : "text-xs sm:text-sm"}`}>
+                  <div className="mb-6 flex items-center justify-between border-b border-[#f4f4f5]/30 pb-3 text-[13px] opacity-80">
+                    <span>JAZZ-PC SYSTEM MONITOR // POST</span>
+                    <span>REV 1.04</span>
+                  </div>
+                  {BIOS_BOOT_LINES.slice(0, bootStep).map((line, i) => (
+                    <p key={i} className="min-h-[1.3em] tracking-wide">
+                      {line}
+                      {i === bootStep - 1 && <span className="crt-caret" aria-hidden="true" />}
+                    </p>
+                  ))}
+                </div>
+                <p className="text-[12px] text-[#f4f4f5]/60">
+                  Initializing monochrome phosphor desktop...
+                </p>
+              </div>
+            ) : (
+              <div
+                style={
+                  geom.showRoom
+                    ? {
+                      width: "1120px",
+                      height: "792.84px",
+                      transform: `scale(${geom.scale})`,
+                      transformOrigin: "top left"
+                    }
+                    : { width: "100%", height: "100%" }
+                }
+                className="crt-text-glow relative flex flex-col justify-between overflow-hidden font-chivo text-[#f4f4f5] transition-transform duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)]"
+              >
+                {/* DESKTOP WORKSPACE */}
                 <div
-                  className={
-                    geom.showRoom
-                      ? "relative block h-full p-0"
-                      : "flex min-h-full flex-col justify-between px-4 pt-8 pb-7 sm:px-5 sm:pt-7 sm:pb-6"
-                  }
+                  className={`relative flex-1 ${geom.showRoom ? "overflow-hidden" : "overflow-y-auto overscroll-contain"}`}
                 >
-                  {/* Left 2x3 Pixel Icons Grid (3x2 portrait / 6x1 landscape on mobile) */}
-                  <nav
-                    aria-label="Pages"
+                  <div
                     className={
                       geom.showRoom
-                        ? "absolute top-[62px] left-[64px] grid grid-cols-2 gap-x-[48px] gap-y-[22px]"
-                        : "grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-6 sm:gap-3"
+                        ? "relative block h-full p-0"
+                        : "flex min-h-full flex-col justify-between px-4 pt-8 pb-7 sm:px-5 sm:pt-7 sm:pb-6"
                     }
                   >
-                    {DESKTOP_PAGES.map((page) => {
-                      const isHighlighted = activePage === page.id || hoveredIconId === page.id;
-                      const { Tag: ItemTag, props: itemProps } = getPageTriggerConfig(page.id);
-                      return (
-                        <ItemTag
-                          key={page.id}
-                          {...itemProps}
-                          onMouseEnter={() => setHoveredIconId(page.id)}
-                          onMouseLeave={() => setHoveredIconId(null)}
-                          className={`group flex w-full touch-manipulation cursor-none flex-col items-center gap-1.5 text-center focus-visible:outline-2 focus-visible:outline-[#f4f4f5] ${geom.showRoom ? "w-[96px] gap-2" : ""}`}
-                        >
-                          <div>
-                            <PixelSvg
-                              id={page.id}
-                              size={geom.showRoom ? 44 : 36}
-                              highlighted={isHighlighted}
-                            />
-                          </div>
-                          <span
-                            className={`relative inline-flex items-center justify-center leading-tight ${geom.showRoom ? "px-2.5 py-[3px] text-[14px]" : "px-2 py-[3px] text-[12px]"}`}
+                    {/* Left 2x3 Pixel Icons Grid (3x2 portrait / 6x1 landscape on mobile) */}
+                    <nav
+                      aria-label="Pages"
+                      className={
+                        geom.showRoom
+                          ? "absolute top-[62px] left-[64px] grid grid-cols-2 gap-x-[48px] gap-y-[22px]"
+                          : "grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-6 sm:gap-3"
+                      }
+                    >
+                      {DESKTOP_PAGES.map((page) => {
+                        const isHighlighted = activePage === page.id || hoveredIconId === page.id;
+                        const { Tag: ItemTag, props: itemProps } = getPageTriggerConfig(page.id);
+                        return (
+                          <ItemTag
+                            key={page.id}
+                            {...itemProps}
+                            onMouseEnter={() => setHoveredIconId(page.id)}
+                            onMouseLeave={() => setHoveredIconId(null)}
+                            className={`group flex w-full touch-manipulation cursor-none flex-col items-center gap-1.5 text-center focus-visible:outline-2 focus-visible:outline-[#f4f4f5] ${geom.showRoom ? "w-[96px] gap-2" : ""}`}
                           >
+                            <div>
+                              <PixelSvg
+                                id={page.id}
+                                size={geom.showRoom ? 44 : 36}
+                                highlighted={isHighlighted}
+                              />
+                            </div>
                             <span
-                              aria-hidden="true"
-                              style={{ filter: "drop-shadow(0 0 7px rgba(244, 244, 245, 0.65))" }}
-                              className={`pointer-events-none absolute inset-0 transition-opacity duration-75 ${isHighlighted
-                                ? "opacity-100"
-                                : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
-                                }`}
+                              className={`relative inline-flex items-center justify-center leading-tight ${geom.showRoom ? "px-2.5 py-[3px] text-[14px]" : "px-2 py-[3px] text-[12px]"}`}
                             >
                               <span
-                                className="block h-full w-full bg-[#f4f4f5]"
-                                style={{
-                                  clipPath:
-                                    "polygon(3px 2px, 14px 2px, 14px 1px, 54% 1px, 54% 0px, calc(100% - 2px) 0px, calc(100% - 2px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 2px) calc(100% - 3px), calc(100% - 2px) 100%, 4px 100%, 4px calc(100% - 2px), 1px calc(100% - 2px), 1px calc(100% - 5px), 0px calc(100% - 5px), 0px 4px, 3px 4px)"
-                                }}
-                              />
+                                aria-hidden="true"
+                                style={{ filter: "drop-shadow(0 0 7px rgba(244, 244, 245, 0.65))" }}
+                                className={`pointer-events-none absolute inset-0 transition-opacity duration-75 ${isHighlighted
+                                  ? "opacity-100"
+                                  : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+                                  }`}
+                              >
+                                <span
+                                  className="block h-full w-full bg-[#f4f4f5]"
+                                  style={{
+                                    clipPath:
+                                      "polygon(3px 2px, 14px 2px, 14px 1px, 54% 1px, 54% 0px, calc(100% - 2px) 0px, calc(100% - 2px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 2px) calc(100% - 3px), calc(100% - 2px) 100%, 4px 100%, 4px calc(100% - 2px), 1px calc(100% - 2px), 1px calc(100% - 5px), 0px calc(100% - 5px), 0px 4px, 3px 4px)"
+                                  }}
+                                />
+                              </span>
+                              <span
+                                className={`relative z-10 transition-colors duration-75 ${isHighlighted
+                                  ? "font-semibold text-[#070709] [text-shadow:none]"
+                                  : "font-medium text-[#f4f4f5] group-hover:font-semibold group-hover:text-[#070709] group-hover:[text-shadow:none] group-focus-visible:font-semibold group-focus-visible:text-[#070709] group-focus-visible:[text-shadow:none]"
+                                  }`}
+                              >
+                                {page.label}
+                              </span>
                             </span>
-                            <span
-                              className={`relative z-10 transition-colors duration-75 ${isHighlighted
-                                ? "font-semibold text-[#070709] [text-shadow:none]"
-                                : "font-medium text-[#f4f4f5] group-hover:font-semibold group-hover:text-[#070709] group-hover:[text-shadow:none] group-focus-visible:font-semibold group-focus-visible:text-[#070709] group-focus-visible:[text-shadow:none]"
-                                }`}
-                            >
-                              {page.label}
-                            </span>
-                          </span>
-                        </ItemTag>
-                      );
-                    })}
-                  </nav>
+                          </ItemTag>
+                        );
+                      })}
+                    </nav>
 
-                  {/* Right Static Bio + Inline Cycling Journey Point + Giant Hey, I'am Jazz Title */}
-                  <div
-                    className={
-                      geom.showRoom
-                        ? "absolute right-[76px] bottom-[68px] flex w-[880px] flex-col items-end gap-[16px]"
-                        : "mt-3 mb-2 flex flex-col gap-1.5"
-                    }
-                  >
-                    <p
+                    {/* Right Static Bio + Inline Cycling Journey Point + Giant Hey, I'am Jazz Title */}
+                    <div
                       className={
                         geom.showRoom
-                          ? "min-h-[76px] w-[390px] text-[15px] leading-[1.32] text-[#f4f4f5]/90"
-                          : "min-h-[42px] max-w-[420px] text-[11.5px] leading-[1.35] text-[#f4f4f5]/90"
+                          ? "absolute right-[76px] bottom-[68px] flex w-[880px] flex-col items-end gap-[16px]"
+                          : "mt-3 mb-2 flex flex-col gap-1.5"
                       }
                     >
-                      <span>{STATIC_HERO_BIO} </span>
-                      <span className="font-semibold text-[#ffffff]">{visibleJourneyPoint}</span>
-                      <span className="crt-caret" aria-hidden="true" />
-                    </p>
-                    <h1
-                      className={
-                        geom.showRoom
-                          ? "crt-hero-glow whitespace-nowrap font-jersey text-[148px] leading-[0.78] font-normal tracking-normal text-[#f4f4f5]"
-                          : "crt-hero-glow whitespace-nowrap font-jersey text-[clamp(2.5rem,14vw,4.25rem)] leading-[0.82] font-normal tracking-normal text-[#f4f4f5]"
-                      }
-                    >
-                      Hey, I'am Jazz
-                    </h1>
+                      <p
+                        className={
+                          geom.showRoom
+                            ? "min-h-[76px] w-[390px] text-[15px] leading-[1.32] text-[#f4f4f5]/90"
+                            : "min-h-[42px] max-w-[420px] text-[11.5px] leading-[1.35] text-[#f4f4f5]/90"
+                        }
+                      >
+                        <span>{STATIC_HERO_BIO} </span>
+                        <span className="font-semibold text-[#ffffff]">{visibleJourneyPoint}</span>
+                        <span className="crt-caret" aria-hidden="true" />
+                      </p>
+                      <h1
+                        className={
+                          geom.showRoom
+                            ? "crt-hero-glow whitespace-nowrap font-jersey text-[148px] leading-[0.78] font-normal tracking-normal text-[#f4f4f5]"
+                            : "crt-hero-glow whitespace-nowrap font-jersey text-[clamp(2.5rem,14vw,4.25rem)] leading-[0.82] font-normal tracking-normal text-[#f4f4f5]"
+                        }
+                      >
+                        Hey, I'am Jazz
+                      </h1>
+                    </div>
+
+                    {/* Bottom Prompt Above Horizontal Rule */}
+                    {geom.showRoom && (
+                      <p className="absolute bottom-[10px] left-[64px] text-[13px] text-[#f4f4f5]/80">
+                        Open an icon to see a page
+                      </p>
+                    )}
                   </div>
 
-                  {/* Bottom Prompt Above Horizontal Rule */}
-                  {geom.showRoom && (
-                    <p className="absolute bottom-[10px] left-[64px] text-[13px] text-[#f4f4f5]/80">
-                      Open an icon to see a page
-                    </p>
-                  )}
-                </div>
-
-                {/* ACTIVE WINDOW OVERLAY INSIDE CRT SCREEN */}
-                {activePage && (
-                  <div
-                    role="dialog"
-                    aria-label={pageLabel}
-                    className={`absolute z-30 flex flex-col overflow-hidden rounded-none border-2 border-[#f4f4f5] bg-[#070709]/98 shadow-[0_0_40px_rgba(7,7,9,0.95)] transition-all duration-300 ease-out ${windowMaximized
-                      ? geom.showRoom
-                        ? "inset-x-[48px] top-[34px] bottom-[24px]"
-                        : "inset-1.5 sm:inset-2.5"
-                      : geom.showRoom
-                        ? "inset-x-[136px] top-[64px] bottom-[52px]"
-                        : "inset-3.5 sm:inset-6"
-                      }`}
-                  >
+                  {/* ACTIVE WINDOW OVERLAY INSIDE CRT SCREEN */}
+                  {activePage && (
                     <div
-                      onDoubleClick={() => {
-                        playSynthBeep(soundOn, "click");
-                        setWindowMaximized((v) => !v);
-                      }}
-                      className="flex shrink-0 items-center justify-between gap-2 border-b-2 border-[#070709] bg-[#f4f4f5] px-3 py-1.5 text-[#070709] [text-shadow:none] sm:px-3.5"
+                      role="dialog"
+                      aria-label={pageLabel}
+                      className={`absolute z-30 flex flex-col overflow-hidden rounded-none border-2 border-[#f4f4f5] bg-[#070709]/98 shadow-[0_0_40px_rgba(7,7,9,0.95)] transition-all duration-300 ease-out ${windowMaximized
+                        ? geom.showRoom
+                          ? "inset-x-[48px] top-[34px] bottom-[24px]"
+                          : "inset-1.5 sm:inset-2.5"
+                        : geom.showRoom
+                          ? "inset-x-[136px] top-[64px] bottom-[52px]"
+                          : "inset-3.5 sm:inset-6"
+                        }`}
                     >
-                      <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-[#070709] sm:text-[14px]">
-                        <button
-                          type="button"
-                          onClick={() => setActivePage(null)}
-                          className="shrink-0 cursor-none hover:underline"
-                        >
-                          Desktop
-                        </button>
-                        <span className="shrink-0">/</span>
-                        <span className="truncate font-bold text-[#070709]">{pageLabel}</span>
-                      </div>
+                      <div
+                        onDoubleClick={() => {
+                          playSynthBeep(soundOn, "click");
+                          setWindowMaximized((v) => !v);
+                        }}
+                        className="flex shrink-0 items-center justify-between gap-2 border-b-2 border-[#070709] bg-[#f4f4f5] px-3 py-1.5 text-[#070709] [text-shadow:none] sm:px-3.5"
+                      >
+                        <div className="flex min-w-0 items-center gap-2 text-xs font-semibold text-[#070709] sm:text-[14px]">
+                          <button
+                            type="button"
+                            onClick={() => setActivePage(null)}
+                            className="shrink-0 cursor-none hover:underline"
+                          >
+                            Desktop
+                          </button>
+                          <span className="shrink-0">/</span>
+                          <span className="truncate font-bold text-[#070709]">{pageLabel}</span>
+                        </div>
 
-                      <div className="flex shrink-0 items-center gap-2">
-                        <button
-                          type="button"
-                          aria-label={windowMaximized ? "Restore small screen" : "Maximize full screen"}
-                          title={windowMaximized ? "Restore" : "Maximize"}
-                          onClick={() => {
-                            playSynthBeep(soundOn, "click");
-                            setWindowMaximized((v) => !v);
-                          }}
-                          style={{
-                            borderRadius: 0,
-                            boxShadow: "inset 1px 1px 0 #ffffff, 2px 2px 0 rgba(0, 0, 0, 0.55)"
-                          }}
-                          className="flex h-7 w-7 touch-manipulation cursor-none items-center justify-center rounded-none border border-[#e4e4e7] bg-[#141418] text-[#f4f4f5] outline-none transition-transform duration-75 hover:bg-[#27272a] focus:outline-none active:translate-x-[1px] active:translate-y-[1px] active:shadow-none sm:h-[26px] sm:w-[26px]"
-                        >
-                          {windowMaximized ? (
+                        <div className="flex shrink-0 items-center gap-2">
+                          <button
+                            type="button"
+                            aria-label={windowMaximized ? "Restore small screen" : "Maximize full screen"}
+                            title={windowMaximized ? "Restore" : "Maximize"}
+                            onClick={() => {
+                              playSynthBeep(soundOn, "click");
+                              setWindowMaximized((v) => !v);
+                            }}
+                            style={{
+                              borderRadius: 0,
+                              boxShadow: "inset 1px 1px 0 #ffffff, 2px 2px 0 rgba(0, 0, 0, 0.55)"
+                            }}
+                            className="flex h-7 w-7 touch-manipulation cursor-none items-center justify-center rounded-none border border-[#e4e4e7] bg-[#141418] text-[#f4f4f5] outline-none transition-transform duration-75 hover:bg-[#27272a] focus:outline-none active:translate-x-[1px] active:translate-y-[1px] active:shadow-none sm:h-[26px] sm:w-[26px]"
+                          >
+                            {windowMaximized ? (
+                              <svg
+                                viewBox="0 0 12 12"
+                                aria-hidden="true"
+                                shapeRendering="crispEdges"
+                                className="h-3.5 w-3.5"
+                              >
+                                <path
+                                  d="M4 1h7v7H9V3H4V1ZM1 4h7v7H1V4Zm1.5 2v3.5h4V6h-4Z"
+                                  fill="currentColor"
+                                />
+                              </svg>
+                            ) : (
+                              <svg
+                                viewBox="0 0 12 12"
+                                aria-hidden="true"
+                                shapeRendering="crispEdges"
+                                className="h-3.5 w-3.5"
+                              >
+                                <rect x="2" y="2" width="8" height="2" fill="currentColor" />
+                                <rect x="2" y="8" width="8" height="2" fill="currentColor" />
+                                <rect x="2" y="2" width="2" height="8" fill="currentColor" />
+                                <rect x="8" y="2" width="2" height="8" fill="currentColor" />
+                              </svg>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={`Close ${pageLabel}`}
+                            title="Close"
+                            onClick={() => {
+                              playSynthBeep(soundOn, "click");
+                              setActivePage(null);
+                            }}
+                            style={{
+                              borderRadius: 0,
+                              boxShadow: "inset 1px 1px 0 #ffffff, 2px 2px 0 rgba(0, 0, 0, 0.55)"
+                            }}
+                            className="flex h-7 w-7 touch-manipulation cursor-none items-center justify-center rounded-none border border-[#e4e4e7] bg-[#141418] text-[#f4f4f5] outline-none transition-transform duration-75 hover:bg-[#27272a] focus:outline-none active:translate-x-[1px] active:translate-y-[1px] active:shadow-none sm:h-[26px] sm:w-[26px]"
+                          >
                             <svg
                               viewBox="0 0 12 12"
                               aria-hidden="true"
@@ -1749,630 +1715,590 @@ export default function RetroPCPortfolio() {
                               className="h-3.5 w-3.5"
                             >
                               <path
-                                d="M4 1h7v7H9V3H4V1ZM1 4h7v7H1V4Zm1.5 2v3.5h4V6h-4Z"
+                                d="M2 2h2v1h1v1h2V3h1V2h2v2H9v1H8v2h1v1h1v2H8V9H7V8H5v1H4v1H2V8h1V7h1V5H3V4H2V2Z"
                                 fill="currentColor"
                               />
                             </svg>
-                          ) : (
-                            <svg
-                              viewBox="0 0 12 12"
-                              aria-hidden="true"
-                              shapeRendering="crispEdges"
-                              className="h-3.5 w-3.5"
-                            >
-                              <rect x="2" y="2" width="8" height="2" fill="currentColor" />
-                              <rect x="2" y="8" width="8" height="2" fill="currentColor" />
-                              <rect x="2" y="2" width="2" height="8" fill="currentColor" />
-                              <rect x="8" y="2" width="2" height="8" fill="currentColor" />
-                            </svg>
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`Close ${pageLabel}`}
-                          title="Close"
-                          onClick={() => {
-                            playSynthBeep(soundOn, "click");
-                            setActivePage(null);
-                          }}
-                          style={{
-                            borderRadius: 0,
-                            boxShadow: "inset 1px 1px 0 #ffffff, 2px 2px 0 rgba(0, 0, 0, 0.55)"
-                          }}
-                          className="flex h-7 w-7 touch-manipulation cursor-none items-center justify-center rounded-none border border-[#e4e4e7] bg-[#141418] text-[#f4f4f5] outline-none transition-transform duration-75 hover:bg-[#27272a] focus:outline-none active:translate-x-[1px] active:translate-y-[1px] active:shadow-none sm:h-[26px] sm:w-[26px]"
-                        >
-                          <svg
-                            viewBox="0 0 12 12"
-                            aria-hidden="true"
-                            shapeRendering="crispEdges"
-                            className="h-3.5 w-3.5"
-                          >
-                            <path
-                              d="M2 2h2v1h1v1h2V3h1V2h2v2H9v1H8v2h1v1h1v2H8V9H7V8H5v1H4v1H2V8h1V7h1V5H3V4H2V2Z"
-                              fill="currentColor"
-                            />
-                          </svg>
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-7">
-                      {/* WORK */}
-                      {activePage === "work" && !selectedWork && (
-                        <div>
-                          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#f4f4f5]/25 pb-3">
-                            <h2 className="crt-hero-glow font-jersey text-4xl text-[#f4f4f5] sm:text-6xl">
-                              Projects
-                            </h2>
-                            <span className="text-xs text-[#f4f4f5]/65">
-                              Newest first · {WORK_PROJECTS.length} projects
-                            </span>
-                          </div>
-                          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                            {WORK_PROJECTS.map((proj) => (
-                              <button
-                                key={proj.id}
-                                type="button"
-                                onClick={() => {
-                                  playSynthBeep(soundOn, "open");
-                                  setSelectedWork(proj);
-                                }}
-                                className="group cursor-none text-left"
-                              >
-                                <div className="relative aspect-[4/3] overflow-hidden rounded-none border border-[#f4f4f5]/35 bg-[#070709] transition-all duration-200 group-hover:border-[#ffffff] group-hover:shadow-[0_0_12px_rgba(244,244,245,0.38)]">
-                                  <img
-                                    src={proj.image}
-                                    alt={proj.alt}
-                                    loading="lazy"
-                                    className="h-full w-full object-cover grayscale contrast-125 brightness-95 transition-all duration-300 group-hover:scale-[1.07] group-hover:brightness-105"
-                                  />
-                                </div>
-                                <div className="mt-2.5 flex flex-col items-center text-center">
-                                  <span className="relative inline-flex items-center justify-center px-3 py-0.5 text-base font-bold leading-tight">
-                                    <span
-                                      aria-hidden="true"
-                                      style={{ filter: "drop-shadow(0 0 6px rgba(244, 244, 245, 0.55))" }}
-                                      className="pointer-events-none absolute inset-0 rounded-none bg-[#f4f4f5] opacity-0 transition-opacity duration-100 group-hover:opacity-100 group-focus-visible:opacity-100"
-                                    />
-                                    <span className="relative z-10 text-[#ffffff] transition-colors duration-100 group-hover:text-[#070709] group-hover:[text-shadow:none] group-focus-visible:text-[#070709] group-focus-visible:[text-shadow:none]">
-                                      {proj.name}
-                                    </span>
-                                  </span>
-                                  <p className="mt-1 text-xs text-[#f4f4f5]/60 transition-colors duration-100 group-hover:text-[#f4f4f5]/90">
-                                    {proj.year}
-                                  </p>
-                                </div>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* WORK DETAIL */}
-                      {activePage === "work" && selectedWork && (
-                        <div className="space-y-5">
-                          <button
-                            type="button"
-                            onClick={() => setSelectedWork(null)}
-                            className="cursor-none border border-[#f4f4f5]/50 px-3 py-1 text-xs text-[#f4f4f5] hover:bg-[#f4f4f5] hover:text-[#070709]"
-                          >
-                            ← Back to Projects
                           </button>
-                          <div className="grid gap-6 md:grid-cols-12">
-                            <div className="overflow-hidden border border-[#f4f4f5]/35 md:col-span-7">
-                              <img
-                                src={selectedWork.image}
-                                alt={selectedWork.alt}
-                                className="aspect-[4/3] w-full object-cover grayscale contrast-115"
-                              />
-                            </div>
-                            <div className="space-y-4 md:col-span-5">
-                              <p className="text-xs text-[#f4f4f5]/70">
-                                {selectedWork.category} · {selectedWork.year}
-                              </p>
-                              <h2 className="crt-hero-glow font-jersey text-5xl text-[#f4f4f5]">
-                                {selectedWork.name}
+                        </div>
+                      </div>
+
+                      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-7">
+                        {/* WORK */}
+                        {activePage === "work" && !selectedWork && (
+                          <div>
+                            <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#f4f4f5]/25 pb-3">
+                              <h2 className="crt-hero-glow font-jersey text-4xl text-[#f4f4f5] sm:text-6xl">
+                                Projects
                               </h2>
-                              <p className="text-sm leading-relaxed text-[#ffffff]">
-                                {selectedWork.summary}
-                              </p>
-                              <div className="flex flex-wrap gap-2.5">
-                                {selectedWork.figmaUrl && (
-                                  <a
-                                    href={selectedWork.figmaUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={() => playSynthBeep(soundOn, "open")}
-                                    className="inline-flex touch-manipulation cursor-none items-center gap-1.5 bg-[#f4f4f5] px-4 py-2 text-xs font-bold text-[#070709] hover:bg-[#ffffff]"
-                                  >
-                                    View in Figma ↗
-                                  </a>
-                                )}
+                              <span className="text-xs text-[#f4f4f5]/65">
+                                Newest first · {WORK_PROJECTS.length} projects
+                              </span>
+                            </div>
+                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                              {WORK_PROJECTS.map((proj) => (
                                 <button
+                                  key={proj.id}
                                   type="button"
-                                  onClick={() => openPage("contact")}
-                                  className={`cursor-none px-4 py-2 text-xs font-bold ${selectedWork.figmaUrl
-                                    ? "border border-[#f4f4f5]/50 text-[#f4f4f5] hover:bg-[#f4f4f5] hover:text-[#070709]"
-                                    : "bg-[#f4f4f5] text-[#070709]"
-                                    }`}
+                                  onClick={() => {
+                                    playSynthBeep(soundOn, "open");
+                                    setSelectedWork(proj);
+                                  }}
+                                  className="group cursor-none text-left"
                                 >
-                                  Connect for similar project →
+                                  <div className="relative aspect-[4/3] overflow-hidden rounded-none border border-[#f4f4f5]/35 bg-[#070709] transition-all duration-200 group-hover:border-[#ffffff] group-hover:shadow-[0_0_12px_rgba(244,244,245,0.38)]">
+                                    <img
+                                      src={proj.image}
+                                      alt={proj.alt}
+                                      loading="lazy"
+                                      className="h-full w-full object-cover grayscale contrast-125 brightness-95 transition-all duration-300 group-hover:scale-[1.07] group-hover:brightness-105"
+                                    />
+                                  </div>
+                                  <div className="mt-2.5 flex flex-col items-center text-center">
+                                    <span className="relative inline-flex items-center justify-center px-3 py-0.5 text-base font-bold leading-tight">
+                                      <span
+                                        aria-hidden="true"
+                                        style={{ filter: "drop-shadow(0 0 6px rgba(244, 244, 245, 0.55))" }}
+                                        className="pointer-events-none absolute inset-0 rounded-none bg-[#f4f4f5] opacity-0 transition-opacity duration-100 group-hover:opacity-100 group-focus-visible:opacity-100"
+                                      />
+                                      <span className="relative z-10 text-[#ffffff] transition-colors duration-100 group-hover:text-[#070709] group-hover:[text-shadow:none] group-focus-visible:text-[#070709] group-focus-visible:[text-shadow:none]">
+                                        {proj.name}
+                                      </span>
+                                    </span>
+                                    <p className="mt-1 text-xs text-[#f4f4f5]/60 transition-colors duration-100 group-hover:text-[#f4f4f5]/90">
+                                      {proj.year}
+                                    </p>
+                                  </div>
                                 </button>
-                              </div>
+                              ))}
                             </div>
                           </div>
-                        </div>
-                      )}
+                        )}
 
-                      {/* ABOUT ME */}
-                      {activePage === "about" && (
-                        <div className="space-y-8">
-                          <div className="grid items-start gap-6 md:grid-cols-12 md:gap-8">
-                            <div className="space-y-4 md:col-span-7">
-                              <h2 className="crt-hero-glow font-jersey text-5xl text-[#f4f4f5]">
-                                About me
-                              </h2>
-                              <div className="space-y-1">
-                                <p className="text-lg font-bold tracking-tight text-[#ffffff] sm:text-xl">
-                                  Hello, I&apos;m Jasmin Rathod.
-                                </p>
-                                <span className="inline-block border border-[#f4f4f5]/45 bg-[#f4f4f5]/10 px-2.5 py-0.5 text-xs font-bold tracking-wide uppercase text-[#f4f4f5]">
-                                  UI/UX Designer
-                                </span>
-                              </div>
-                              <p className="text-sm leading-relaxed text-[#ffffff]/90 sm:text-[15px]">
-                                I&apos;m a passionate UI/UX Designer with 1+ year of experience at
-                                KOKO STUDIO. I enjoy transforming ideas into meaningful digital
-                                experiences through creative thinking, user-focused design, and
-                                attention to detail. My goal is to create interfaces that are not
-                                only visually appealing but also simple, intuitive, and enjoyable
-                                to use.
-                              </p>
-                            </div>
-                            <div className="border border-[#f4f4f5]/35 bg-[#f4f4f5]/5 p-2.5 md:col-span-5">
-                              <div className="overflow-hidden border border-[#f4f4f5]/25 bg-[#070709]">
+                        {/* WORK DETAIL */}
+                        {activePage === "work" && selectedWork && (
+                          <div className="space-y-5">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedWork(null)}
+                              className="cursor-none border border-[#f4f4f5]/50 px-3 py-1 text-xs text-[#f4f4f5] hover:bg-[#f4f4f5] hover:text-[#070709]"
+                            >
+                              ← Back to Projects
+                            </button>
+                            <div className="grid gap-6 md:grid-cols-12">
+                              <div className="overflow-hidden border border-[#f4f4f5]/35 md:col-span-7">
                                 <img
-                                  src="/about-jasmin.jpg"
-                                  alt="Jasmin Rathod — UI/UX Designer"
-                                  className="aspect-[4/5] w-full object-cover object-top grayscale contrast-115 transition-all duration-300 hover:scale-[1.02] hover:grayscale-0 hover:contrast-100"
+                                  src={selectedWork.image}
+                                  alt={selectedWork.alt}
+                                  className="aspect-[4/3] w-full object-cover grayscale contrast-115"
                                 />
                               </div>
-                              <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] text-[#f4f4f5]/80">
-                                <span className="font-bold text-[#ffffff]">Jasmin Rathod</span>
-                                <span>1+ Yr · KOKO STUDIO</span>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* 1. Experience / Expertise / My Focus (Two-column clean monochrome icon rows) */}
-                          <div className="grid items-start gap-5 border-t border-[#f4f4f5]/25 pt-6 md:grid-cols-12">
-                            <div className="md:col-span-4">
-                              <h3 className="crt-hero-glow font-jersey text-4xl text-[#f4f4f5]">
-                                Experience
-                              </h3>
-                              <p className="mt-1 text-xs text-[#f4f4f5]/65">
-                                1+ Year of Experience
-                              </p>
-                            </div>
-
-                            <div className="divide-y divide-[#f4f4f5]/20 rounded-none border border-[#f4f4f5]/35 bg-[#f4f4f5]/[0.02] md:col-span-8">
-                              {EXPERIENCE_ROWS.map((row) => (
-                                <div
-                                  key={row.id}
-                                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-[#f4f4f5]/[0.06]"
-                                >
-                                  <div className="flex min-w-0 items-center gap-3.5">
-                                    <div
-                                      style={{ boxShadow: "2px 2px 0 #52525b" }}
-                                      className="h-9 w-9 shrink-0 rounded-none border border-[#f4f4f5] bg-[#070709] p-2 text-[#f4f4f5]"
+                              <div className="space-y-4 md:col-span-5">
+                                <p className="text-xs text-[#f4f4f5]/70">
+                                  {selectedWork.category} · {selectedWork.year}
+                                </p>
+                                <h2 className="crt-hero-glow font-jersey text-5xl text-[#f4f4f5]">
+                                  {selectedWork.name}
+                                </h2>
+                                <p className="text-sm leading-relaxed text-[#ffffff]">
+                                  {selectedWork.summary}
+                                </p>
+                                <div className="flex flex-wrap gap-2.5">
+                                  {selectedWork.figmaUrl && (
+                                    <a
+                                      href={selectedWork.figmaUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      onClick={() => playSynthBeep(soundOn, "open")}
+                                      className="inline-flex touch-manipulation cursor-none items-center gap-1.5 bg-[#f4f4f5] px-4 py-2 text-xs font-bold text-[#070709] hover:bg-[#ffffff]"
                                     >
-                                      <AboutPillarIcon id={row.id} />
-                                    </div>
-                                    <div className="min-w-0">
-                                      <p className="text-xs font-bold text-[#ffffff] sm:text-sm">
-                                        {row.title}
-                                      </p>
-                                      <p className="mt-0.5 text-[11px] leading-snug text-[#f4f4f5]/75">
-                                        {row.subtitle}
-                                      </p>
-                                    </div>
-                                  </div>
-
-                                  <span className="shrink-0 rounded-none border border-[#f4f4f5]/35 bg-[#070709] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#f4f4f5]/85">
-                                    {row.period}
-                                  </span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-
-                          {/* 2. Tools I Design With (Centered monochrome old pixel icon row) */}
-                          <div className="border border-[#f4f4f5]/30 bg-[#f4f4f5]/[0.03] px-4 py-6 text-center">
-                            <p className="text-[10px] font-bold uppercase tracking-widest text-[#f4f4f5]/60">
-                              Tools
-                            </p>
-                            <h3 className="crt-hero-glow mt-1 font-jersey text-3xl text-[#f4f4f5] sm:text-4xl">
-                              Tools I Design With
-                            </h3>
-
-                            <div className="mx-auto mt-6 flex max-w-2xl flex-wrap items-start justify-center gap-4 sm:gap-5">
-                              {DAILY_TOOLS.map((tool) => (
-                                <div
-                                  key={tool.id}
-                                  className="group flex w-[84px] flex-col items-center gap-2 sm:w-[92px]"
-                                >
-                                  <div
-                                    style={{ boxShadow: "3px 3px 0 #52525b" }}
-                                    className="h-11 w-11 rounded-none border border-[#f4f4f5] bg-[#070709] p-2 text-[#f4f4f5] transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:bg-[#f4f4f5] group-hover:text-[#070709]"
-                                  >
-                                    <AboutPillarIcon id={tool.id} />
-                                  </div>
-                                  <p className="text-[11px] font-bold text-[#ffffff]">
-                                    {tool.name}
-                                  </p>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-
-                          <div className="border border-[#f4f4f5]/35 p-4 sm:p-5">
-                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#f4f4f5]/25 pb-3 text-xs">
-                              <span className="font-bold uppercase tracking-wider">
-                                How a project runs · Setup: your project
-                              </span>
-                              <span>{PROCESS_STEPS[processIdx].step}</span>
-                            </div>
-                            <div className="mt-4">
-                              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                <h3 className="font-jersey text-3xl text-[#ffffff]">
-                                  {PROCESS_STEPS[processIdx].title}
-                                </h3>
-                                <span className="text-xs text-[#f4f4f5]/75">
-                                  {PROCESS_STEPS[processIdx].time}
-                                </span>
-                              </div>
-                              <p className="mt-2 text-sm text-[#ffffff]/90">
-                                {PROCESS_STEPS[processIdx].desc}
-                              </p>
-                              <p className="mt-2 text-xs font-bold text-[#f4f4f5]">
-                                {PROCESS_STEPS[processIdx].out}
-                              </p>
-                              <div className="mt-4 flex gap-2">
-                                <button
-                                  type="button"
-                                  disabled={processIdx === 0}
-                                  onClick={() => setProcessIdx((i) => Math.max(0, i - 1))}
-                                  className="cursor-none border border-[#f4f4f5] px-3 py-1 text-xs disabled:opacity-35"
-                                >
-                                  Back
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={processIdx === PROCESS_STEPS.length - 1}
-                                  onClick={() =>
-                                    setProcessIdx((i) => Math.min(PROCESS_STEPS.length - 1, i + 1))
-                                  }
-                                  className="cursor-none bg-[#f4f4f5] px-3 py-1 text-xs font-bold text-[#070709] disabled:opacity-35"
-                                >
-                                  Next
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* 3. Slow Seamless Black & White Photo Scroll Strip (No text) */}
-                          <div className="overflow-hidden border-t border-[#f4f4f5]/25 pt-5">
-                            <div className="animate-memory-scroll">
-                              {[0, 1].map((dupIdx) => (
-                                <div key={dupIdx} className="flex shrink-0 gap-3 pr-3">
-                                  {MEMORY_IMAGES.map((src, idx) => (
-                                    <div
-                                      key={`${dupIdx}-${idx}`}
-                                      style={{ boxShadow: "2px 2px 0 #52525b" }}
-                                      className="group h-[148px] w-[138px] shrink-0 overflow-hidden rounded-none border border-[#f4f4f5]/40 bg-[#070709] p-1 transition-colors duration-200 hover:border-[#ffffff] sm:h-[172px] sm:w-[168px]"
-                                    >
-                                      <img
-                                        src={src}
-                                        alt=""
-                                        loading="lazy"
-                                        className="h-full w-full object-cover object-center grayscale contrast-115 transition-all duration-300 group-hover:scale-[1.03] group-hover:grayscale-0 group-hover:contrast-100"
-                                      />
-                                    </div>
-                                  ))}
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* CONTACT */}
-                      {activePage === "contact" && (
-                        <div className="space-y-6">
-                          <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#f4f4f5]/25 pb-4">
-                            <div>
-                              <h2 className="crt-hero-glow font-jersey text-5xl text-[#f4f4f5]">
-                                Let&apos;s Connect
-                              </h2>
-                              <p className="mt-1 text-xs text-[#f4f4f5]/75">
-                                Jasmin Rathod · UI / UX Designer &amp; Vibe Coder
-                              </p>
-                            </div>
-                            <span className="inline-flex items-center gap-2 border border-[#f4f4f5]/50 bg-[#f4f4f5]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#f4f4f5]">
-                              <span className="h-1.5 w-1.5 rounded-full bg-[#f4f4f5] shadow-[0_0_6px_#f4f4f5]" />
-                              Open to Collaborations
-                            </span>
-                          </div>
-
-                          <div className="grid gap-3.5 sm:grid-cols-2">
-                            {CONTACT_CHANNELS.map((ch) => (
-                              <a
-                                key={ch.id}
-                                href={ch.href}
-                                target={ch.external ? "_blank" : undefined}
-                                rel={ch.external ? "noopener noreferrer" : undefined}
-                                onClick={() => playSynthBeep(soundOn, "open")}
-                                style={{ boxShadow: "3px 3px 0 #52525b" }}
-                                className="group flex flex-col justify-between border border-[#f4f4f5]/45 bg-[#070709] p-4 transition-colors duration-150 hover:border-[#ffffff] hover:bg-[#f4f4f5]/[0.06] touch-manipulation cursor-none"
-                              >
-                                <div className="flex items-start justify-between gap-3">
-                                  <div className="flex items-center gap-3">
-                                    <div
-                                      style={{ boxShadow: "2px 2px 0 #52525b" }}
-                                      className="h-9 w-9 shrink-0 border border-[#f4f4f5] bg-[#070709] p-2 text-[#f4f4f5] transition-colors group-hover:bg-[#f4f4f5] group-hover:text-[#070709]"
-                                    >
-                                      <AboutPillarIcon id={ch.id} />
-                                    </div>
-                                    <div>
-                                      <p className="text-xs font-bold uppercase tracking-wider text-[#ffffff]">
-                                        {ch.label}
-                                      </p>
-                                      <p className="text-[11px] text-[#f4f4f5]/60">{ch.hint}</p>
-                                    </div>
-                                  </div>
-                                  <span className="border border-[#f4f4f5]/35 bg-[#070709] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#f4f4f5] group-hover:bg-[#f4f4f5] group-hover:text-[#070709]">
-                                    {ch.action}
-                                  </span>
-                                </div>
-
-                                <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#f4f4f5]/15 pt-2.5">
-                                  <span className="truncate text-xs font-semibold text-[#ffffff]">
-                                    {ch.handle}
-                                  </span>
-                                  {ch.copyValue && (
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                        copyContactDetail(ch.id, ch.copyValue);
-                                      }}
-                                      className="shrink-0 cursor-none border border-[#f4f4f5]/40 bg-[#070709] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#f4f4f5] hover:bg-[#f4f4f5] hover:text-[#070709]"
-                                    >
-                                      {copiedContactId === ch.id ? "COPIED ✓" : "COPY"}
-                                    </button>
+                                      View in Figma ↗
+                                    </a>
                                   )}
+                                  <button
+                                    type="button"
+                                    onClick={() => openPage("contact")}
+                                    className={`cursor-none px-4 py-2 text-xs font-bold ${selectedWork.figmaUrl
+                                      ? "border border-[#f4f4f5]/50 text-[#f4f4f5] hover:bg-[#f4f4f5] hover:text-[#070709]"
+                                      : "bg-[#f4f4f5] text-[#070709]"
+                                      }`}
+                                  >
+                                    Connect for similar project →
+                                  </button>
                                 </div>
-                              </a>
-                            ))}
+                              </div>
+                            </div>
                           </div>
+                        )}
 
-                          <div className="grid gap-4 border-t border-[#f4f4f5]/25 pt-4 text-xs sm:grid-cols-3">
-                            <div>
-                              <p className="text-[10px] font-bold uppercase tracking-widest text-[#f4f4f5]/55">
-                                Location
-                              </p>
-                              <p className="mt-1 font-medium text-[#ffffff]">
-                                Ahmedabad, Gujarat, India
-                              </p>
-                            </div>
-                            <div>
-                              <p className="text-[10px] font-bold uppercase tracking-widest text-[#f4f4f5]/55">
-                                Direct Call
-                              </p>
-                              <a
-                                href="tel:+917600580542"
-                                onClick={() => playSynthBeep(soundOn, "open")}
-                                className="mt-1 inline-block cursor-none font-medium text-[#ffffff] underline decoration-[#f4f4f5]/40 underline-offset-4 hover:decoration-[#ffffff]"
-                              >
-                                +91 76005 80542
-                              </a>
-                            </div>
-                            <div>
-                              <p className="text-[10px] font-bold uppercase tracking-widest text-[#f4f4f5]/55">
-                                Resume PDF
-                              </p>
-                              <a
-                                href={RESUME_CV_URL}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={() => playSynthBeep(soundOn, "open")}
-                                className="mt-1 inline-block cursor-none font-bold text-[#f4f4f5] underline decoration-[#f4f4f5]/40 underline-offset-4 hover:text-[#ffffff] hover:decoration-[#ffffff]"
-                              >
-                                Open Jasmin-Resume.pdf ↗
-                              </a>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* CV */}
-                      {activePage === "cv" && (
-                        <div className="space-y-5 text-xs">
-                          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#f4f4f5]/30 pb-3">
-                            <div>
-                              <h2 className="crt-hero-glow font-jersey text-5xl text-[#f4f4f5]">
-                                Jazz — Resume
-                              </h2>
-                              <p className="text-[#ffffff]/80">
-                                Designer &amp; Creative Developer · Kalamaja, Tallinn
-                              </p>
-                            </div>
-                            <div className="flex flex-col items-start gap-2 sm:items-end">
-                              <span className="font-bold text-[#f4f4f5]">hello@milovarga.ee</span>
-                              <a
-                                href={RESUME_CV_URL}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={() => playSynthBeep(soundOn, "open")}
-                                style={{ boxShadow: "2px 2px 0 #52525b" }}
-                                className="inline-flex touch-manipulation cursor-none items-center gap-1.5 bg-[#f4f4f5] px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-[#070709] transition-colors hover:bg-[#ffffff]"
-                              >
-                                View Resume ↗
-                              </a>
-                            </div>
-                          </div>
-                          <div className="grid gap-6 md:grid-cols-2">
-                            <div className="space-y-3">
-                              <p className="font-bold uppercase text-[#f4f4f5]">Experience</p>
-                              {TIMELINE.map((t) => (
-                                <div key={t.year} className="border-l-2 border-[#f4f4f5]/40 pl-3">
-                                  <span className="font-bold text-[#f4f4f5]">{t.year}</span>
-                                  <p className="text-[#ffffff]">{t.text}</p>
+                        {/* ABOUT ME */}
+                        {activePage === "about" && (
+                          <div className="space-y-8">
+                            <div className="grid items-start gap-6 md:grid-cols-12 md:gap-8">
+                              <div className="space-y-4 md:col-span-7">
+                                <h2 className="crt-hero-glow font-jersey text-5xl text-[#f4f4f5]">
+                                  About me
+                                </h2>
+                                <div className="space-y-1">
+                                  <p className="text-lg font-bold tracking-tight text-[#ffffff] sm:text-xl">
+                                    Hello, I&apos;m Jasmin Rathod.
+                                  </p>
+                                  <span className="inline-block border border-[#f4f4f5]/45 bg-[#f4f4f5]/10 px-2.5 py-0.5 text-xs font-bold tracking-wide uppercase text-[#f4f4f5]">
+                                    UI/UX Designer
+                                  </span>
                                 </div>
+                                <p className="text-sm leading-relaxed text-[#ffffff]/90 sm:text-[15px]">
+                                  I&apos;m a passionate UI/UX Designer with 1+ year of experience at
+                                  KOKO STUDIO. I enjoy transforming ideas into meaningful digital
+                                  experiences through creative thinking, user-focused design, and
+                                  attention to detail. My goal is to create interfaces that are not
+                                  only visually appealing but also simple, intuitive, and enjoyable
+                                  to use.
+                                </p>
+                              </div>
+                              <div className="border border-[#f4f4f5]/35 bg-[#f4f4f5]/5 p-2.5 md:col-span-5">
+                                <div className="overflow-hidden border border-[#f4f4f5]/25 bg-[#070709]">
+                                  <img
+                                    src="/about-jasmin.jpg"
+                                    alt="Jasmin Rathod — UI/UX Designer"
+                                    className="aspect-[4/5] w-full object-cover object-top grayscale contrast-115 transition-all duration-300 hover:scale-[1.02] hover:grayscale-0 hover:contrast-100"
+                                  />
+                                </div>
+                                <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] text-[#f4f4f5]/80">
+                                  <span className="font-bold text-[#ffffff]">Jasmin Rathod</span>
+                                  <span>1+ Yr · KOKO STUDIO</span>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* 1. Experience / Expertise / My Focus (Two-column clean monochrome icon rows) */}
+                            <div className="grid items-start gap-5 border-t border-[#f4f4f5]/25 pt-6 md:grid-cols-12">
+                              <div className="md:col-span-4">
+                                <h3 className="crt-hero-glow font-jersey text-4xl text-[#f4f4f5]">
+                                  Experience
+                                </h3>
+                                <p className="mt-1 text-xs text-[#f4f4f5]/65">
+                                  1+ Year of Experience
+                                </p>
+                              </div>
+
+                              <div className="divide-y divide-[#f4f4f5]/20 rounded-none border border-[#f4f4f5]/35 bg-[#f4f4f5]/[0.02] md:col-span-8">
+                                {EXPERIENCE_ROWS.map((row) => (
+                                  <div
+                                    key={row.id}
+                                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-[#f4f4f5]/[0.06]"
+                                  >
+                                    <div className="flex min-w-0 items-center gap-3.5">
+                                      <div
+                                        style={{ boxShadow: "2px 2px 0 #52525b" }}
+                                        className="h-9 w-9 shrink-0 rounded-none border border-[#f4f4f5] bg-[#070709] p-2 text-[#f4f4f5]"
+                                      >
+                                        <AboutPillarIcon id={row.id} />
+                                      </div>
+                                      <div className="min-w-0">
+                                        <p className="text-xs font-bold text-[#ffffff] sm:text-sm">
+                                          {row.title}
+                                        </p>
+                                        <p className="mt-0.5 text-[11px] leading-snug text-[#f4f4f5]/75">
+                                          {row.subtitle}
+                                        </p>
+                                      </div>
+                                    </div>
+
+                                    <span className="shrink-0 rounded-none border border-[#f4f4f5]/35 bg-[#070709] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[#f4f4f5]/85">
+                                      {row.period}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* 2. Tools I Design With (Centered monochrome old pixel icon row) */}
+                            <div className="border border-[#f4f4f5]/30 bg-[#f4f4f5]/[0.03] px-4 py-6 text-center">
+                              <p className="text-[10px] font-bold uppercase tracking-widest text-[#f4f4f5]/60">
+                                Tools
+                              </p>
+                              <h3 className="crt-hero-glow mt-1 font-jersey text-3xl text-[#f4f4f5] sm:text-4xl">
+                                Tools I Design With
+                              </h3>
+
+                              <div className="mx-auto mt-6 flex max-w-2xl flex-wrap items-start justify-center gap-4 sm:gap-5">
+                                {DAILY_TOOLS.map((tool) => (
+                                  <div
+                                    key={tool.id}
+                                    className="group flex w-[84px] flex-col items-center gap-2 sm:w-[92px]"
+                                  >
+                                    <div
+                                      style={{ boxShadow: "3px 3px 0 #52525b" }}
+                                      className="h-11 w-11 rounded-none border border-[#f4f4f5] bg-[#070709] p-2 text-[#f4f4f5] transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:bg-[#f4f4f5] group-hover:text-[#070709]"
+                                    >
+                                      <AboutPillarIcon id={tool.id} />
+                                    </div>
+                                    <p className="text-[11px] font-bold text-[#ffffff]">
+                                      {tool.name}
+                                    </p>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+
+                            <div className="border border-[#f4f4f5]/35 p-4 sm:p-5">
+                              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#f4f4f5]/25 pb-3 text-xs">
+                                <span className="font-bold uppercase tracking-wider">
+                                  How a project runs · Setup: your project
+                                </span>
+                                <span>{PROCESS_STEPS[processIdx].step}</span>
+                              </div>
+                              <div className="mt-4">
+                                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                  <h3 className="font-jersey text-3xl text-[#ffffff]">
+                                    {PROCESS_STEPS[processIdx].title}
+                                  </h3>
+                                  <span className="text-xs text-[#f4f4f5]/75">
+                                    {PROCESS_STEPS[processIdx].time}
+                                  </span>
+                                </div>
+                                <p className="mt-2 text-sm text-[#ffffff]/90">
+                                  {PROCESS_STEPS[processIdx].desc}
+                                </p>
+                                <p className="mt-2 text-xs font-bold text-[#f4f4f5]">
+                                  {PROCESS_STEPS[processIdx].out}
+                                </p>
+                                <div className="mt-4 flex gap-2">
+                                  <button
+                                    type="button"
+                                    disabled={processIdx === 0}
+                                    onClick={() => setProcessIdx((i) => Math.max(0, i - 1))}
+                                    className="cursor-none border border-[#f4f4f5] px-3 py-1 text-xs disabled:opacity-35"
+                                  >
+                                    Back
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={processIdx === PROCESS_STEPS.length - 1}
+                                    onClick={() =>
+                                      setProcessIdx((i) => Math.min(PROCESS_STEPS.length - 1, i + 1))
+                                    }
+                                    className="cursor-none bg-[#f4f4f5] px-3 py-1 text-xs font-bold text-[#070709] disabled:opacity-35"
+                                  >
+                                    Next
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* 3. Slow Seamless Black & White Photo Scroll Strip (No text) */}
+                            <div className="overflow-hidden border-t border-[#f4f4f5]/25 pt-5">
+                              <div className="animate-memory-scroll">
+                                {[0, 1].map((dupIdx) => (
+                                  <div key={dupIdx} className="flex shrink-0 gap-3 pr-3">
+                                    {MEMORY_IMAGES.map((src, idx) => (
+                                      <div
+                                        key={`${dupIdx}-${idx}`}
+                                        style={{ boxShadow: "2px 2px 0 #52525b" }}
+                                        className="group h-[148px] w-[138px] shrink-0 overflow-hidden rounded-none border border-[#f4f4f5]/40 bg-[#070709] p-1 transition-colors duration-200 hover:border-[#ffffff] sm:h-[172px] sm:w-[168px]"
+                                      >
+                                        <img
+                                          src={src}
+                                          alt=""
+                                          loading="lazy"
+                                          className="h-full w-full object-cover object-center grayscale contrast-115 transition-all duration-300 group-hover:scale-[1.03] group-hover:grayscale-0 group-hover:contrast-100"
+                                        />
+                                      </div>
+                                    ))}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* CONTACT */}
+                        {activePage === "contact" && (
+                          <div className="space-y-6">
+                            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#f4f4f5]/25 pb-4">
+                              <div>
+                                <h2 className="crt-hero-glow font-jersey text-5xl text-[#f4f4f5]">
+                                  Let&apos;s Connect
+                                </h2>
+                                <p className="mt-1 text-xs text-[#f4f4f5]/75">
+                                  Jasmin Rathod · UI / UX Designer &amp; Vibe Coder
+                                </p>
+                              </div>
+                              <span className="inline-flex items-center gap-2 border border-[#f4f4f5]/50 bg-[#f4f4f5]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#f4f4f5]">
+                                <span className="h-1.5 w-1.5 rounded-full bg-[#f4f4f5] shadow-[0_0_6px_#f4f4f5]" />
+                                Open to Collaborations
+                              </span>
+                            </div>
+
+                            <div className="grid gap-3.5 sm:grid-cols-2">
+                              {CONTACT_CHANNELS.map((ch) => (
+                                <a
+                                  key={ch.id}
+                                  href={ch.href}
+                                  target={ch.external ? "_blank" : undefined}
+                                  rel={ch.external ? "noopener noreferrer" : undefined}
+                                  onClick={() => playSynthBeep(soundOn, "open")}
+                                  style={{ boxShadow: "3px 3px 0 #52525b" }}
+                                  className="group flex flex-col justify-between border border-[#f4f4f5]/45 bg-[#070709] p-4 transition-colors duration-150 hover:border-[#ffffff] hover:bg-[#f4f4f5]/[0.06] touch-manipulation cursor-none"
+                                >
+                                  <div className="flex items-start justify-between gap-3">
+                                    <div className="flex items-center gap-3">
+                                      <div
+                                        style={{ boxShadow: "2px 2px 0 #52525b" }}
+                                        className="h-9 w-9 shrink-0 border border-[#f4f4f5] bg-[#070709] p-2 text-[#f4f4f5] transition-colors group-hover:bg-[#f4f4f5] group-hover:text-[#070709]"
+                                      >
+                                        <AboutPillarIcon id={ch.id} />
+                                      </div>
+                                      <div>
+                                        <p className="text-xs font-bold uppercase tracking-wider text-[#ffffff]">
+                                          {ch.label}
+                                        </p>
+                                        <p className="text-[11px] text-[#f4f4f5]/60">{ch.hint}</p>
+                                      </div>
+                                    </div>
+                                    <span className="border border-[#f4f4f5]/35 bg-[#070709] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#f4f4f5] group-hover:bg-[#f4f4f5] group-hover:text-[#070709]">
+                                      {ch.action}
+                                    </span>
+                                  </div>
+
+                                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#f4f4f5]/15 pt-2.5">
+                                    <span className="truncate text-xs font-semibold text-[#ffffff]">
+                                      {ch.handle}
+                                    </span>
+                                    {ch.copyValue && (
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.preventDefault();
+                                          e.stopPropagation();
+                                          copyContactDetail(ch.id, ch.copyValue);
+                                        }}
+                                        className="shrink-0 cursor-none border border-[#f4f4f5]/40 bg-[#070709] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#f4f4f5] hover:bg-[#f4f4f5] hover:text-[#070709]"
+                                      >
+                                        {copiedContactId === ch.id ? "COPIED ✓" : "COPY"}
+                                      </button>
+                                    )}
+                                  </div>
+                                </a>
                               ))}
                             </div>
-                            <div className="space-y-3">
-                              <p className="font-bold uppercase text-[#f4f4f5]">Practice</p>
-                              <p className="leading-relaxed text-[#ffffff]/90">
-                                Identities, packaging systems, dieline production, press checks, Framer
-                                websites and indie studio launch kits.
-                              </p>
-                              <p className="font-bold uppercase text-[#f4f4f5] pt-2">Recognition</p>
-                              <p className="text-[#ffffff]">
-                                European Design Awards Shortlist (2025)
-                              </p>
+
+                            <div className="grid gap-4 border-t border-[#f4f4f5]/25 pt-4 text-xs sm:grid-cols-3">
+                              <div>
+                                <p className="text-[10px] font-bold uppercase tracking-widest text-[#f4f4f5]/55">
+                                  Location
+                                </p>
+                                <p className="mt-1 font-medium text-[#ffffff]">
+                                  Ahmedabad, Gujarat, India
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-[10px] font-bold uppercase tracking-widest text-[#f4f4f5]/55">
+                                  Direct Call
+                                </p>
+                                <a
+                                  href="tel:+917600580542"
+                                  onClick={() => playSynthBeep(soundOn, "open")}
+                                  className="mt-1 inline-block cursor-none font-medium text-[#ffffff] underline decoration-[#f4f4f5]/40 underline-offset-4 hover:decoration-[#ffffff]"
+                                >
+                                  +91 76005 80542
+                                </a>
+                              </div>
+                              <div>
+                                <p className="text-[10px] font-bold uppercase tracking-widest text-[#f4f4f5]/55">
+                                  Resume PDF
+                                </p>
+                                <a
+                                  href={RESUME_CV_URL}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() => playSynthBeep(soundOn, "open")}
+                                  className="mt-1 inline-block cursor-none font-bold text-[#f4f4f5] underline decoration-[#f4f4f5]/40 underline-offset-4 hover:text-[#ffffff] hover:decoration-[#ffffff]"
+                                >
+                                  Open Jasmin-Resume.pdf ↗
+                                </a>
+                              </div>
                             </div>
                           </div>
-                        </div>
+                        )}
+
+                        {/* CV */}
+                        {activePage === "cv" && (
+                          <div className="space-y-5 text-xs">
+                            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#f4f4f5]/30 pb-3">
+                              <div>
+                                <h2 className="crt-hero-glow font-jersey text-5xl text-[#f4f4f5]">
+                                  Jazz — Resume
+                                </h2>
+                                <p className="text-[#ffffff]/80">
+                                  Designer &amp; Creative Developer · Kalamaja, Tallinn
+                                </p>
+                              </div>
+                              <div className="flex flex-col items-start gap-2 sm:items-end">
+                                <span className="font-bold text-[#f4f4f5]">hello@milovarga.ee</span>
+                                <a
+                                  href={RESUME_CV_URL}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() => playSynthBeep(soundOn, "open")}
+                                  style={{ boxShadow: "2px 2px 0 #52525b" }}
+                                  className="inline-flex touch-manipulation cursor-none items-center gap-1.5 bg-[#f4f4f5] px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-[#070709] transition-colors hover:bg-[#ffffff]"
+                                >
+                                  View Resume ↗
+                                </a>
+                              </div>
+                            </div>
+                            <div className="grid gap-6 md:grid-cols-2">
+                              <div className="space-y-3">
+                                <p className="font-bold uppercase text-[#f4f4f5]">Experience</p>
+                                {TIMELINE.map((t) => (
+                                  <div key={t.year} className="border-l-2 border-[#f4f4f5]/40 pl-3">
+                                    <span className="font-bold text-[#f4f4f5]">{t.year}</span>
+                                    <p className="text-[#ffffff]">{t.text}</p>
+                                  </div>
+                                ))}
+                              </div>
+                              <div className="space-y-3">
+                                <p className="font-bold uppercase text-[#f4f4f5]">Practice</p>
+                                <p className="leading-relaxed text-[#ffffff]/90">
+                                  Identities, packaging systems, dieline production, press checks, Framer
+                                  websites and indie studio launch kits.
+                                </p>
+                                <p className="font-bold uppercase text-[#f4f4f5] pt-2">Recognition</p>
+                                <p className="text-[#ffffff]">
+                                  European Design Awards Shortlist (2025)
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                        {/* CD-ROM AUTORUN LAUNCHER SUITE */}
+                        {activePage === "cd_video" && (
+                          <CdAutoRunLauncher
+                            onEject={handleCdButtonClick}
+                            onOpenPortfolioPage={openPage}
+                            experienceRows={EXPERIENCE_ROWS}
+                            tools={DAILY_TOOLS}
+                            soundEnabled={soundOn}
+                            musicPlaying={cdMusicPlaying}
+                            setMusicPlaying={setCdMusicPlaying}
+                            trackIdx={cdTrackIdx}
+                            setTrackIdx={setCdTrackIdx}
+                            onPlayClick={() => playSynthBeep(soundOn, "click")}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* EXACT BOTTOM CRT TASKBAR MATCHING SCREENSHOT 1:1 */}
+                <footer
+                  className={`relative z-20 flex shrink-0 items-center justify-between border-t border-[#f4f4f5]/35 bg-[#070709]/92 ${geom.showRoom
+                    ? "gap-4 px-[68px] pr-[84px] pt-[12px] pb-[22px]"
+                    : "gap-2 px-4 pt-2 pb-3 sm:px-5"
+                    }`}
+                >
+                  {/* Left: 5 Square Mechanical Keys + Vertical Rule + Now Status */}
+                  <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {DESKTOP_PAGES.map((p) => {
+                        const isLit = activePage === p.id || hoveredTaskKey === p.id;
+                        const { Tag: KeyTag, props: keyProps } = getPageTriggerConfig(p.id);
+                        return (
+                          <div key={p.id} className="relative">
+                            {hoveredTaskKey === p.id && (
+                              <span
+                                style={{ boxShadow: "2px 2px 0 #52525b" }}
+                                className="pointer-events-none absolute -top-[27px] left-0 z-30 bg-[#f4f4f5] px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-[#070709]"
+                              >
+                                {p.label}
+                              </span>
+                            )}
+                            <KeyTag
+                              {...keyProps}
+                              aria-label={p.label}
+                              onMouseEnter={() => setHoveredTaskKey(p.id)}
+                              onMouseLeave={() => setHoveredTaskKey(null)}
+                              className={`as-key touch-manipulation cursor-none ${geom.showRoom ? "h-[36px] w-[36px]" : "h-[30px] w-[30px]"
+                                } ${isLit ? "as-lit" : "text-[#f4f4f5]"}`}
+                            >
+                              <PixelSvg
+                                id={p.id}
+                                size={geom.showRoom ? 18 : 15}
+                                glow={false}
+                                color={isLit ? "#070709" : "#f4f4f5"}
+                              />
+                            </KeyTag>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <span
+                      aria-hidden="true"
+                      className={`h-7 w-px shrink-0 bg-[#f4f4f5]/40 ${geom.showRoom ? "inline-block" : "hidden"}`}
+                    />
+
+                    <span
+                      className={`truncate text-[13px] text-[#f4f4f5]/90 ${geom.showRoom ? "inline" : "hidden"}`}
+                    >
+                      Now: launch kit for Last Light, a game by Farol
+                    </span>
+                  </div>
+
+                  {/* Right: Sound Key + Live Time & Date */}
+                  <div className={`flex shrink-0 items-center ${geom.showRoom ? "gap-[16px]" : "gap-2 sm:gap-3"}`}>
+                    <div className="relative">
+                      {hoveredTaskKey === "sound" && (
+                        <span
+                          style={{ boxShadow: "2px 2px 0 #52525b" }}
+                          className="pointer-events-none absolute -top-[27px] left-1/2 z-30 -translate-x-1/2 bg-[#f4f4f5] px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-[#070709]"
+                        >
+                          {soundOn ? "Sound on" : "Sound off"}
+                        </span>
                       )}
-                      {/* CD-ROM AUTORUN LAUNCHER SUITE */}
-                      {activePage === "cd_video" && (
-                        <CdAutoRunLauncher
-                          onEject={handleCdButtonClick}
-                          onOpenPortfolioPage={openPage}
-                          experienceRows={EXPERIENCE_ROWS}
-                          tools={DAILY_TOOLS}
-                          soundEnabled={soundOn}
-                          musicPlaying={cdMusicPlaying}
-                          setMusicPlaying={setCdMusicPlaying}
-                          trackIdx={cdTrackIdx}
-                          setTrackIdx={setCdTrackIdx}
-                          onPlayClick={() => playSynthBeep(soundOn, "click")}
-                        />
-                      )}
+                      <button
+                        type="button"
+                        aria-label={soundOn ? "Mute sound" : "Enable sound"}
+                        onMouseEnter={() => setHoveredTaskKey("sound")}
+                        onMouseLeave={() => setHoveredTaskKey(null)}
+                        onClick={() => {
+                          const next = !soundOn;
+                          setSoundOn(next);
+                          if (next) {
+                            playSynthBeep(true, "open");
+                          }
+                        }}
+                        className={`as-key touch-manipulation cursor-none ${geom.showRoom ? "h-[36px] w-[36px]" : "h-[30px] w-[30px]"
+                          } ${soundOn || hoveredTaskKey === "sound" ? "as-lit" : "text-[#f4f4f5]"}`}
+                      >
+                        <SoundIcon on={soundOn} />
+                      </button>
+                    </div>
+
+                    <div
+                      className={`flex flex-col items-end justify-center text-right font-medium text-[#f4f4f5] tabular-nums leading-[1.25] ${geom.showRoom ? "gap-[2px] text-[13px]" : "gap-[1px] text-[10px] sm:text-[11px]"
+                        }`}
+                    >
+                      <span>{clockDisplay.time}</span>
+                      <span className="text-[#f4f4f5]/90">{clockDisplay.date}</span>
                     </div>
                   </div>
-                )}
+                </footer>
               </div>
-
-              {/* EXACT BOTTOM CRT TASKBAR MATCHING SCREENSHOT 1:1 */}
-              <footer
-                className={`relative z-20 flex shrink-0 items-center justify-between border-t border-[#f4f4f5]/35 bg-[#070709]/92 ${geom.showRoom
-                  ? "gap-4 px-[64px] pr-[80px] pt-[12px] pb-[18px]"
-                  : "gap-2 px-4 pt-2 pb-3 sm:px-5"
-                  }`}
-              >
-                {/* Left: 5 Square Mechanical Keys + Vertical Rule + Now Status */}
-                <div className="flex min-w-0 items-center gap-2 sm:gap-4">
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    {DESKTOP_PAGES.map((p) => {
-                      const isLit = activePage === p.id || hoveredTaskKey === p.id;
-                      const { Tag: KeyTag, props: keyProps } = getPageTriggerConfig(p.id);
-                      return (
-                        <div key={p.id} className="relative">
-                          {hoveredTaskKey === p.id && (
-                            <span
-                              style={{ boxShadow: "2px 2px 0 #52525b" }}
-                              className="pointer-events-none absolute -top-[27px] left-0 z-30 bg-[#f4f4f5] px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-[#070709]"
-                            >
-                              {p.label}
-                            </span>
-                          )}
-                          <KeyTag
-                            {...keyProps}
-                            aria-label={p.label}
-                            onMouseEnter={() => setHoveredTaskKey(p.id)}
-                            onMouseLeave={() => setHoveredTaskKey(null)}
-                            className={`as-key touch-manipulation cursor-none ${geom.showRoom ? "h-[36px] w-[36px]" : "h-[30px] w-[30px]"
-                              } ${isLit ? "as-lit" : "text-[#f4f4f5]"}`}
-                          >
-                            <PixelSvg
-                              id={p.id}
-                              size={geom.showRoom ? 18 : 15}
-                              glow={false}
-                              color={isLit ? "#070709" : "#f4f4f5"}
-                            />
-                          </KeyTag>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  <span
-                    aria-hidden="true"
-                    className={`h-7 w-px shrink-0 bg-[#f4f4f5]/40 ${geom.showRoom ? "inline-block" : "hidden"}`}
-                  />
-
-                  <span
-                    className={`truncate text-[13px] text-[#f4f4f5]/90 ${geom.showRoom ? "inline" : "hidden"}`}
-                  >
-                    Now: launch kit for Last Light, a game by Farol
-                  </span>
-                </div>
-
-                {/* Right: Sound Key + Live Time & Date */}
-                <div className={`flex shrink-0 items-center ${geom.showRoom ? "gap-[16px]" : "gap-2 sm:gap-3"}`}>
-                  <div className="relative">
-                    {hoveredTaskKey === "sound" && (
-                      <span
-                        style={{ boxShadow: "2px 2px 0 #52525b" }}
-                        className="pointer-events-none absolute -top-[27px] left-1/2 z-30 -translate-x-1/2 bg-[#f4f4f5] px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-[#070709]"
-                      >
-                        {soundOn ? "Sound on" : "Sound off"}
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      aria-label={soundOn ? "Mute sound" : "Enable sound"}
-                      onMouseEnter={() => setHoveredTaskKey("sound")}
-                      onMouseLeave={() => setHoveredTaskKey(null)}
-                      onClick={() => {
-                        const next = !soundOn;
-                        setSoundOn(next);
-                        if (next) {
-                          playSynthBeep(true, "open");
-                        }
-                      }}
-                      className={`as-key touch-manipulation cursor-none ${geom.showRoom ? "h-[36px] w-[36px]" : "h-[30px] w-[30px]"
-                        } ${soundOn || hoveredTaskKey === "sound" ? "as-lit" : "text-[#f4f4f5]"}`}
-                    >
-                      <SoundIcon on={soundOn} />
-                    </button>
-                  </div>
-
-                  <div
-                    className={`flex flex-col items-end justify-center text-right font-medium text-[#f4f4f5] tabular-nums leading-[1.25] ${geom.showRoom ? "gap-[2px] text-[13px]" : "gap-[1px] text-[10px] sm:text-[11px]"
-                      }`}
-                  >
-                    <span>{clockDisplay.time}</span>
-                    <span className="text-[#f4f4f5]/90">{clockDisplay.date}</span>
-                  </div>
-                </div>
-              </footer>
+            )
+          ) : (
+            <div
+              onClick={togglePower}
+              className="grid h-full w-full cursor-pointer place-items-center bg-[#010306] px-6 text-center"
+            >
+              <p className="font-sans text-sm font-medium text-white/35">
+                Press any key or the power button
+              </p>
             </div>
-          )
-        ) : (
-          <div
-            onClick={togglePower}
-            className="grid h-full w-full cursor-pointer place-items-center bg-[#010306] px-6 text-center"
-          >
-            <p className="font-sans text-sm font-medium text-white/35">
-              Press any key or the power button
-            </p>
-          </div>
-        )}
-        </div>
+          )}
       </div>
 
       {/* LAYER 2 (z-20): CRT GLASS SCANLINES, SUBTLE GRILLE, SPECULAR SHEEN & CURVED VIGNETTE */}
@@ -2387,36 +2313,31 @@ export default function RetroPCPortfolio() {
         }}
         className="pointer-events-none fixed z-20 overflow-hidden transition-all duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)]"
       >
+        {/* Convex CRT Glass Specular Dome Highlight */}
         <div
-          style={crtBarrel.url ? { filter: "url(#crt-barrel-curve)" } : undefined}
-          className="relative h-full w-full"
-        >
-          {/* Convex CRT Glass Specular Dome Highlight */}
-          <div
-            style={{
-              background:
-                "radial-gradient(ellipse 90% 80% at 32% 24%, rgba(255,255,255,0.045) 0%, rgba(244,244,245,0.03) 45%, transparent 72%)"
-            }}
-            className="absolute inset-0"
-          />
-          {/* Crisp Horizontal Scanlines Slicing Through Phosphor Display */}
-          <div
-            style={{
-              background:
-                "repeating-linear-gradient(to bottom, rgba(0,0,0,0.32) 0 1px, transparent 1px 3px)"
-            }}
-            className="absolute inset-0"
-          />
-          {/* Subtle Vertical Phosphor Pixel Grille */}
-          <div
-            style={{
-              background:
-                "repeating-linear-gradient(to right, rgba(244,244,245,0.03) 0 1px, transparent 1px 3px)"
-            }}
-            className="absolute inset-0"
-          />
-        </div>
-        {/* Deep Curved CRT Edge Shadow & Inner Tube Bevel Vignette */}
+          style={{
+            background:
+              "radial-gradient(ellipse 90% 80% at 32% 24%, rgba(255,255,255,0.045) 0%, rgba(244,244,245,0.03) 45%, transparent 72%)"
+          }}
+          className="absolute inset-0"
+        />
+        {/* Crisp Horizontal Scanlines Slicing Through Phosphor Display */}
+        <div
+          style={{
+            background:
+              "repeating-linear-gradient(to bottom, rgba(0,0,0,0.32) 0 1px, transparent 1px 3px)"
+          }}
+          className="absolute inset-0"
+        />
+        {/* Subtle Vertical Phosphor Pixel Grille */}
+        <div
+          style={{
+            background:
+              "repeating-linear-gradient(to right, rgba(244,244,245,0.03) 0 1px, transparent 1px 3px)"
+          }}
+          className="absolute inset-0"
+        />
+        {/* Outer Curved CRT Glass Corner Frame (kept clear of taskbar text & icons) */}
         <svg
           viewBox="0 0 1000 710"
           preserveAspectRatio="none"
@@ -2425,22 +2346,15 @@ export default function RetroPCPortfolio() {
           <path
             fill="#040406"
             fillRule="evenodd"
-            d="M 0,0 H 1000 V 710 H 0 Z M 46,16 Q 500,2 954,16 Q 984,16 984,48 Q 996,355 984,662 Q 984,694 954,694 Q 500,708 46,694 Q 16,694 16,662 Q 4,355 16,48 Q 16,16 46,16 Z"
-          />
-          <path
-            fill="none"
-            stroke="rgba(0,0,0,0.88)"
-            strokeWidth="16"
-            d="M 46,16 Q 500,2 954,16 Q 984,16 984,48 Q 996,355 984,662 Q 984,694 954,694 Q 500,708 46,694 Q 16,694 16,662 Q 4,355 16,48 Q 16,16 46,16 Z"
-            style={{ filter: "blur(6px)" }}
+            d="M 0,0 H 1000 V 710 H 0 Z M 36,3 Q 500,-1 964,3 Q 996,3 996,33 Q 1000,355 996,677 Q 996,707 964,707 Q 500,711 36,707 Q 4,707 4,677 Q 0,355 4,33 Q 4,3 36,3 Z"
           />
         </svg>
         <div
           style={{
             background:
-              "radial-gradient(ellipse 74% 72% at 50% 48%, transparent 54%, rgba(0,0,0,0.68) 100%)",
+              "radial-gradient(ellipse 84% 82% at 50% 48%, transparent 72%, rgba(0,0,0,0.42) 100%)",
             boxShadow:
-              "inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 36px 10px rgba(0,0,0,0.82)"
+              "inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 20px 3px rgba(0,0,0,0.52)"
           }}
           className="absolute inset-0"
         />
