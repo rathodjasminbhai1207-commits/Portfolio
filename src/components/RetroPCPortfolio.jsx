@@ -894,6 +894,45 @@ function computeRoomGeom(mode = "room") {
   };
 }
 
+/** Generate a smooth 512px barrel-distortion map for gentle, authentic CRT screen curvature. */
+function buildCrtBarrelDisplacement(width, height) {
+  if (typeof document === "undefined" || !width || !height) {
+    return { url: "", scalePx: 0 };
+  }
+  const size = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return { url: "", scalePx: 0 };
+
+  const img = ctx.createImageData(size, size);
+  const data = img.data;
+  const kx = 0.015;
+  const ky = 0.020;
+  const maxShiftX = kx * 0.5 * width;
+  const maxShiftY = ky * 0.5 * height;
+  const maxPx = Math.max(maxShiftX, maxShiftY, 1);
+
+  for (let py = 0; py < size; py += 1) {
+    const ny = (py / (size - 1)) * 2 - 1;
+    for (let px = 0; px < size; px += 1) {
+      const nx = (px / (size - 1)) * 2 - 1;
+      const dxNorm = -kx * nx * (1 - ny * ny);
+      const dyNorm = -ky * ny * (1 - nx * nx);
+      const dxPx = dxNorm * 0.5 * width;
+      const dyPx = dyNorm * 0.5 * height;
+      const idx = (py * size + px) * 4;
+      data[idx] = Math.max(0, Math.min(255, Math.round(128 + (dxPx / maxPx) * 127)));
+      data[idx + 1] = Math.max(0, Math.min(255, Math.round(128 + (dyPx / maxPx) * 127)));
+      data[idx + 2] = 128;
+      data[idx + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return { url: canvas.toDataURL("image/png"), scalePx: Math.round(maxPx * 2) };
+}
+
 export default function RetroPCPortfolio() {
   const isMobileStartup =
     typeof window !== "undefined" && (window.innerWidth < 640 || window.innerHeight < 480);
@@ -1153,6 +1192,10 @@ export default function RetroPCPortfolio() {
 
   // Real Old-Theme CRT Room & Glass Cutout Coordinate Math (computed synchronously on mount so button never slides on page reload)
   const [geom, setGeom] = useState(() => computeRoomGeom("room"));
+  const crtBarrel = useMemo(
+    () => buildCrtBarrelDisplacement(Math.round(geom.w), Math.round(geom.h)),
+    [geom.w, geom.h]
+  );
 
   useEffect(() => {
     const compute = () => {
@@ -1434,7 +1477,7 @@ export default function RetroPCPortfolio() {
       className={`crt-env crt-custom-cursor relative h-[100dvh] w-screen overflow-hidden bg-[#070709] select-none ${viewMode === "room" ? "crt-view-room" : "crt-view-close"
         }`}
     >
-      {/* Shared SVG CRT Curved Tube ClipPath */}
+      {/* Shared SVG CRT Curved Tube ClipPath & Smooth Barrel Curvature Filter */}
       <svg
         aria-hidden="true"
         width="0"
@@ -1443,8 +1486,34 @@ export default function RetroPCPortfolio() {
       >
         <defs>
           <clipPath id="crt-tube-clip" clipPathUnits="objectBoundingBox">
-            <path d="M 0.036,0.004 Q 0.5,0 0.964,0.004 Q 0.996,0.004 0.996,0.046 Q 1,0.5 0.996,0.954 Q 0.996,0.996 0.964,0.996 Q 0.5,1 0.036,0.996 Q 0.004,0.996 0.004,0.954 Q 0,0.5 0.004,0.046 Q 0.004,0.004 0.036,0.004 Z" />
+            <path d="M 0.044,0.008 Q 0.5,-0.002 0.956,0.008 Q 0.994,0.008 0.994,0.056 Q 1,0.5 0.994,0.944 Q 0.994,0.992 0.956,0.992 Q 0.5,1.002 0.044,0.992 Q 0.006,0.992 0.006,0.944 Q 0,0.5 0.006,0.056 Q 0.006,0.008 0.044,0.008 Z" />
           </clipPath>
+          {crtBarrel.url && (
+            <filter
+              id="crt-barrel-curve"
+              x="0%"
+              y="0%"
+              width="100%"
+              height="100%"
+              colorInterpolationFilters="sRGB"
+              primitiveUnits="userSpaceOnUse"
+            >
+              <feImage
+                href={crtBarrel.url}
+                width={Math.round(geom.w)}
+                height={Math.round(geom.h)}
+                preserveAspectRatio="none"
+                result="dispMap"
+              />
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="dispMap"
+                scale={crtBarrel.scalePx}
+                xChannelSelector="R"
+                yChannelSelector="G"
+              />
+            </filter>
+          )}
         </defs>
       </svg>
 
@@ -1479,6 +1548,10 @@ export default function RetroPCPortfolio() {
         className={`fixed z-10 overflow-hidden bg-[#070709] text-[#f4f4f5] transition-all duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)] ${poweredOn ? "crt-warm-enter" : ""
           }`}
       >
+        <div
+          style={crtBarrel.url ? { filter: "url(#crt-barrel-curve)" } : undefined}
+          className="h-full w-full"
+        >
           {poweredOn ? (
             booting ? (
               <div
@@ -2223,8 +2296,8 @@ export default function RetroPCPortfolio() {
                 {/* EXACT BOTTOM CRT TASKBAR MATCHING SCREENSHOT 1:1 */}
                 <footer
                   className={`relative z-20 flex shrink-0 items-center justify-between border-t border-[#f4f4f5]/35 bg-[#070709]/92 ${geom.showRoom
-                    ? "gap-4 px-[68px] pr-[84px] pt-[12px] pb-[22px]"
-                    : "gap-2 px-4 pt-2.5 pb-3.5 sm:px-6"
+                    ? "gap-4 px-[72px] pr-[88px] pt-[12px] pb-[24px]"
+                    : "gap-2 px-4 pt-2.5 pb-4 sm:px-6"
                     }`}
                 >
                   {/* Left: 5 Square Mechanical Keys + Vertical Rule + Now Status */}
@@ -2326,6 +2399,7 @@ export default function RetroPCPortfolio() {
               </p>
             </div>
           )}
+        </div>
       </div>
 
       {/* LAYER 2 (z-20): CRT GLASS SCANLINES, SUBTLE GRILLE, SPECULAR SHEEN & CURVED VIGNETTE */}
@@ -2340,31 +2414,33 @@ export default function RetroPCPortfolio() {
         }}
         className="pointer-events-none fixed z-20 overflow-hidden transition-all duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)]"
       >
-        {/* Convex CRT Glass Specular Dome Highlight */}
-        <div
-          style={{
-            background:
-              "radial-gradient(ellipse 90% 80% at 32% 24%, rgba(255,255,255,0.045) 0%, rgba(244,244,245,0.03) 45%, transparent 72%)"
-          }}
-          className="absolute inset-0"
-        />
-        {/* Crisp Horizontal Scanlines Slicing Through Phosphor Display */}
-        <div
-          style={{
-            background:
-              "repeating-linear-gradient(to bottom, rgba(0,0,0,0.32) 0 1px, transparent 1px 3px)"
-          }}
-          className="absolute inset-0"
-        />
-        {/* Subtle Vertical Phosphor Pixel Grille */}
-        <div
-          style={{
-            background:
-              "repeating-linear-gradient(to right, rgba(244,244,245,0.03) 0 1px, transparent 1px 3px)"
-          }}
-          className="absolute inset-0"
-        />
-        {/* Outer Curved CRT Glass Corner Frame (desktop CRT bezel only; mobile uses rounded-[28px] ring) */}
+        <div className="relative h-full w-full">
+          {/* Convex CRT Glass Specular Dome Highlight */}
+          <div
+            style={{
+              background:
+                "radial-gradient(ellipse 90% 80% at 32% 24%, rgba(255,255,255,0.045) 0%, rgba(244,244,245,0.03) 45%, transparent 72%)"
+            }}
+            className="absolute inset-0"
+          />
+          {/* Crisp Horizontal Scanlines Slicing Through Phosphor Display */}
+          <div
+            style={{
+              background:
+                "repeating-linear-gradient(to bottom, rgba(0,0,0,0.32) 0 1px, transparent 1px 3px)"
+            }}
+            className="absolute inset-0"
+          />
+          {/* Subtle Vertical Phosphor Pixel Grille */}
+          <div
+            style={{
+              background:
+                "repeating-linear-gradient(to right, rgba(244,244,245,0.03) 0 1px, transparent 1px 3px)"
+            }}
+            className="absolute inset-0"
+          />
+        </div>
+        {/* Outer Curved CRT Glass Corner Frame (desktop CRT bezel only; kept clear of taskbar text & icons) */}
         {geom.showRoom && (
           <svg
             viewBox="0 0 1000 710"
@@ -2374,7 +2450,7 @@ export default function RetroPCPortfolio() {
             <path
               fill="#040406"
               fillRule="evenodd"
-              d="M 0,0 H 1000 V 710 H 0 Z M 34,3 Q 500,-1 966,3 Q 997,3 997,32 Q 1000,355 997,678 Q 997,707 966,707 Q 500,711 34,707 Q 3,707 3,678 Q 0,355 3,32 Q 3,3 34,3 Z"
+              d="M 0,0 H 1000 V 710 H 0 Z M 44,6 Q 500,0 956,6 Q 994,6 994,40 Q 999,355 994,670 Q 994,704 956,704 Q 500,710 44,704 Q 6,704 6,670 Q 1,355 6,40 Q 6,6 44,6 Z"
             />
           </svg>
         )}
