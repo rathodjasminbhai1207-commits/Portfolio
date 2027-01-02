@@ -2346,15 +2346,15 @@ export default function RetroPCPortfolio() {
           <path
             fill="#040406"
             fillRule="evenodd"
-            d="M 0,0 H 1000 V 710 H 0 Z M 36,3 Q 500,-1 964,3 Q 996,3 996,33 Q 1000,355 996,677 Q 996,707 964,707 Q 500,711 36,707 Q 4,707 4,677 Q 0,355 4,33 Q 4,3 36,3 Z"
+            d="M 0,0 H 1000 V 710 H 0 Z M 34,3 Q 500,-1 966,3 Q 997,3 997,32 Q 1000,355 997,678 Q 997,707 966,707 Q 500,711 34,707 Q 3,707 3,678 Q 0,355 3,32 Q 3,3 34,3 Z"
           />
         </svg>
         <div
           style={{
             background:
-              "radial-gradient(ellipse 84% 82% at 50% 48%, transparent 72%, rgba(0,0,0,0.42) 100%)",
+              "radial-gradient(ellipse 84% 80% at 50% 45%, transparent 74%, rgba(0,0,0,0.28) 100%)",
             boxShadow:
-              "inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 20px 3px rgba(0,0,0,0.52)"
+              "inset 0 1px 0 rgba(255,255,255,0.06), inset 0 0 14px 2px rgba(0,0,0,0.34)"
           }}
           className="absolute inset-0"
         />
