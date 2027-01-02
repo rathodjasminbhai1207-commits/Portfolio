@@ -124,6 +124,18 @@ const DESKTOP_PAGES = [
 
 const WORK_PROJECTS = [
   {
+    id: "fidiots-web-ui",
+    name: "Fidiots Web UI",
+    year: "2026",
+    image: "/projects/fidiots-web-ui.jpg",
+    alt: "Studio MacBook Pro mockup displaying the Fidiots digital design agency website UI",
+    category: "Web UI/UX · Agency Website",
+    summary:
+      "Complete 5-page digital design agency website (Home, About Us, Our Services, Our Works, Contact) designed in Figma with bold yellow highlights, tactile cards, and sharp editorial hierarchy.",
+    figmaUrl:
+      "https://www.figma.com/design/uLqMgEwWQsaiXkEkX3t2hq/Fidiots-Web-UI?node-id=176-1795&t=hKPiJyNQk4MtaJb6-1"
+  },
+  {
     id: "bolo",
     name: "Bolo",
     year: "2025",
@@ -1849,7 +1861,9 @@ export default function RetroPCPortfolio() {
                             <h2 className="crt-hero-glow font-jersey text-4xl text-[#f4f4f5] sm:text-6xl">
                               Projects
                             </h2>
-                            <span className="text-xs text-[#f4f4f5]/65">Newest first · 10 projects</span>
+                            <span className="text-xs text-[#f4f4f5]/65">
+                              Newest first · {WORK_PROJECTS.length} projects
+                            </span>
                           </div>
                           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                             {WORK_PROJECTS.map((proj) => (
@@ -1919,13 +1933,29 @@ export default function RetroPCPortfolio() {
                               <p className="text-sm leading-relaxed text-[#ffffff]">
                                 {selectedWork.summary}
                               </p>
-                              <button
-                                type="button"
-                                onClick={() => openPage("contact")}
-                                className="cursor-none bg-[#f4f4f5] px-4 py-2 text-xs font-bold text-[#070709]"
-                              >
-                                Enquire about a similar project →
-                              </button>
+                              <div className="flex flex-wrap gap-2.5">
+                                {selectedWork.figmaUrl && (
+                                  <a
+                                    href={selectedWork.figmaUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={() => playSynthBeep(soundOn, "open")}
+                                    className="inline-flex touch-manipulation cursor-none items-center gap-1.5 bg-[#f4f4f5] px-4 py-2 text-xs font-bold text-[#070709] hover:bg-[#ffffff]"
+                                  >
+                                    View in Figma ↗
+                                  </a>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => openPage("contact")}
+                                  className={`cursor-none px-4 py-2 text-xs font-bold ${selectedWork.figmaUrl
+                                    ? "border border-[#f4f4f5]/50 text-[#f4f4f5] hover:bg-[#f4f4f5] hover:text-[#070709]"
+                                    : "bg-[#f4f4f5] text-[#070709]"
+                                    }`}
+                                >
+                                  Connect for similar project →
+                                </button>
+                              </div>
                             </div>
                           </div>
                         </div>
