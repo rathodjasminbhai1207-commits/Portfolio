@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import CdAutoRunLauncher, { CD_TRACKS } from "./CdAutoRunLauncher";
 import CameraFilmViewer from "./CameraFilmViewer";
-import AnimatedProjectMockup from "./AnimatedProjectMockup";
 
 // Exact 16x16 two-tone pixel icon rect coordinates from retro-pc.framer.website
 const PIXEL_ICONS = {
@@ -128,8 +127,7 @@ const WORK_PROJECTS = [
     name: "Fidiots Web UI",
     year: "2026",
     image: "/projects/fidiots-web-ui.jpg",
-    animatedMockup: "fidiots",
-    alt: "Animated studio MacBook Pro mockup showcasing the Fidiots digital design agency website UI",
+    alt: "Creative multi-device studio mockup displaying Fidiots website UI on MacBook Pro and iPhone",
     category: "Web UI/UX · Agency Website",
     summary:
       "Complete 5-page digital design agency website (Home, About Us, Our Services, Our Works, Contact) designed in Figma with bold yellow highlights, tactile cards, and sharp editorial hierarchy.",
@@ -1737,18 +1735,12 @@ export default function RetroPCPortfolio() {
                                 className="group cursor-none text-left"
                               >
                                 <div className="relative aspect-[4/3] overflow-hidden rounded-none border border-[#f4f4f5]/35 bg-[#070709] transition-all duration-200 group-hover:border-[#ffffff] group-hover:shadow-[0_0_12px_rgba(244,244,245,0.38)]">
-                                  {proj.animatedMockup === "fidiots" ? (
-                                    <div className="h-full w-full grayscale contrast-125 brightness-95 transition-all duration-300 group-hover:scale-[1.03] group-hover:brightness-105">
-                                      <AnimatedProjectMockup compact />
-                                    </div>
-                                  ) : (
-                                    <img
-                                      src={proj.image}
-                                      alt={proj.alt}
-                                      loading="lazy"
-                                      className="h-full w-full object-cover grayscale contrast-125 brightness-95 transition-all duration-300 group-hover:scale-[1.07] group-hover:brightness-105"
-                                    />
-                                  )}
+                                  <img
+                                    src={proj.image}
+                                    alt={proj.alt}
+                                    loading="lazy"
+                                    className="h-full w-full object-cover grayscale contrast-125 brightness-95 transition-all duration-300 group-hover:scale-[1.07] group-hover:brightness-105"
+                                  />
                                 </div>
                                 <div className="mt-2.5 flex flex-col items-center text-center">
                                   <span className="relative inline-flex items-center justify-center px-3 py-0.5 text-base font-bold leading-tight">
@@ -1783,17 +1775,11 @@ export default function RetroPCPortfolio() {
                           </button>
                           <div className="grid gap-6 md:grid-cols-12">
                             <div className="overflow-hidden border border-[#f4f4f5]/35 md:col-span-7">
-                              {selectedWork.animatedMockup === "fidiots" ? (
-                                <div className="aspect-[4/3] w-full grayscale contrast-115">
-                                  <AnimatedProjectMockup />
-                                </div>
-                              ) : (
-                                <img
-                                  src={selectedWork.image}
-                                  alt={selectedWork.alt}
-                                  className="aspect-[4/3] w-full object-cover grayscale contrast-115"
-                                />
-                              )}
+                              <img
+                                src={selectedWork.image}
+                                alt={selectedWork.alt}
+                                className="aspect-[4/3] w-full object-cover grayscale contrast-115"
+                              />
                             </div>
                             <div className="space-y-4 md:col-span-5">
                               <p className="text-xs text-[#f4f4f5]/70">
