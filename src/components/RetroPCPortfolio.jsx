@@ -123,6 +123,17 @@ const DESKTOP_PAGES = [
 
 const WORK_PROJECTS = [
   {
+    id: "nycu-corporate-uniforms",
+    name: "New York Corporate Uniforms",
+    year: "2026",
+    image: "/projects/nycu-uniforms-ui.jpg",
+    alt: "Editorial travertine studio mockup showing New York Corporate Uniforms live website on Apple Studio Display and iPad Pro",
+    category: "Live Website · Corporate Apparel",
+    summary:
+      "Live corporate uniform manufacturing website featuring the interactive Transform uniform comparison toggle, tailored brand storytelling, categorized product catalog, and responsive B2B inquiry flow.",
+    liveUrl: "https://newyorkcorporateuniforms.in/"
+  },
+  {
     id: "boxpool-web-ui",
     name: "Boxpool",
     year: "2026",
