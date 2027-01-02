@@ -123,6 +123,19 @@ const DESKTOP_PAGES = [
 
 const WORK_PROJECTS = [
   {
+    id: "boxpool-web-ui",
+    name: "Boxpool",
+    year: "2026",
+    image: "/projects/boxpool-web-ui.jpg",
+    alt: "Creative multi-device studio mockup displaying the live Boxpool packaging website on MacBook Pro and iPhone",
+    category: "Live Website · Packaging Brand",
+    summary:
+      "Live custom packaging and corrugated box brand website featuring interactive 3D packaging visuals, a structured All Products catalog, search filtering, and mobile-first UX.",
+    liveUrl: "https://boxpool.in/",
+    figmaUrl:
+      "https://www.figma.com/design/9y2Oaxwrvih9IIrI8j35fc/BOXPOOL-WEBSITE?node-id=0-1&t=kf7KAeNxaLUmSJ9m-1"
+  },
+  {
     id: "fidiots-web-ui",
     name: "Fidiots Web UI",
     year: "2026",
@@ -881,6 +894,45 @@ function computeRoomGeom(mode = "room") {
   };
 }
 
+/** Generate a smooth barrel-distortion RGBA map so flat UI borders bend gently like curved CRT glass. */
+function buildCrtBarrelDisplacement(width, height) {
+  if (typeof document === "undefined" || !width || !height) {
+    return { url: "", scalePx: 0 };
+  }
+  const size = 192;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return { url: "", scalePx: 0 };
+
+  const img = ctx.createImageData(size, size);
+  const data = img.data;
+  const kx = 0.026;
+  const ky = 0.032;
+  const maxShiftX = kx * 0.5 * width;
+  const maxShiftY = ky * 0.5 * height;
+  const maxPx = Math.max(maxShiftX, maxShiftY, 1);
+
+  for (let py = 0; py < size; py += 1) {
+    const ny = (py / (size - 1)) * 2 - 1;
+    for (let px = 0; px < size; px += 1) {
+      const nx = (px / (size - 1)) * 2 - 1;
+      const dxNorm = -kx * nx * (1 - ny * ny);
+      const dyNorm = -ky * ny * (1 - nx * nx);
+      const dxPx = dxNorm * 0.5 * width;
+      const dyPx = dyNorm * 0.5 * height;
+      const idx = (py * size + px) * 4;
+      data[idx] = Math.max(0, Math.min(255, Math.round(128 + (dxPx / maxPx) * 127)));
+      data[idx + 1] = Math.max(0, Math.min(255, Math.round(128 + (dyPx / maxPx) * 127)));
+      data[idx + 2] = 128;
+      data[idx + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return { url: canvas.toDataURL("image/png"), scalePx: Math.round(maxPx * 2) };
+}
+
 export default function RetroPCPortfolio() {
   const isMobileStartup =
     typeof window !== "undefined" && (window.innerWidth < 640 || window.innerHeight < 480);
@@ -1140,6 +1192,10 @@ export default function RetroPCPortfolio() {
 
   // Real Old-Theme CRT Room & Glass Cutout Coordinate Math (computed synchronously on mount so button never slides on page reload)
   const [geom, setGeom] = useState(() => computeRoomGeom("room"));
+  const crtBarrel = useMemo(
+    () => buildCrtBarrelDisplacement(Math.round(geom.w), Math.round(geom.h)),
+    [geom.w, geom.h]
+  );
 
   useEffect(() => {
     const compute = () => {
@@ -1421,7 +1477,7 @@ export default function RetroPCPortfolio() {
       className={`crt-env crt-custom-cursor relative h-[100dvh] w-screen overflow-hidden bg-[#070709] select-none ${viewMode === "room" ? "crt-view-room" : "crt-view-close"
         }`}
     >
-      {/* Shared SVG CRT Curved Tube ClipPath */}
+      {/* Shared SVG CRT Curved Tube ClipPath & Subtle Barrel Distortion Filter */}
       <svg
         aria-hidden="true"
         width="0"
@@ -1430,8 +1486,34 @@ export default function RetroPCPortfolio() {
       >
         <defs>
           <clipPath id="crt-tube-clip" clipPathUnits="objectBoundingBox">
-            <path d="M 0.036,0.004 Q 0.5,0 0.964,0.004 Q 0.996,0.004 0.996,0.046 Q 1,0.5 0.996,0.954 Q 0.996,0.996 0.964,0.996 Q 0.5,1 0.036,0.996 Q 0.004,0.996 0.004,0.954 Q 0,0.5 0.004,0.046 Q 0.004,0.004 0.036,0.004 Z" />
+            <path d="M 0.044,0.014 Q 0.5,0 0.956,0.014 Q 0.989,0.014 0.989,0.054 Q 1,0.5 0.989,0.946 Q 0.989,0.986 0.956,0.986 Q 0.5,1 0.044,0.986 Q 0.011,0.986 0.011,0.946 Q 0,0.5 0.011,0.054 Q 0.011,0.014 0.044,0.014 Z" />
           </clipPath>
+          {crtBarrel.url && (
+            <filter
+              id="crt-barrel-curve"
+              x="0%"
+              y="0%"
+              width="100%"
+              height="100%"
+              colorInterpolationFilters="sRGB"
+              primitiveUnits="userSpaceOnUse"
+            >
+              <feImage
+                href={crtBarrel.url}
+                width={Math.round(geom.w)}
+                height={Math.round(geom.h)}
+                preserveAspectRatio="none"
+                result="dispMap"
+              />
+              <feDisplacementMap
+                in="SourceGraphic"
+                in2="dispMap"
+                scale={crtBarrel.scalePx}
+                xChannelSelector="R"
+                yChannelSelector="G"
+              />
+            </filter>
+          )}
         </defs>
       </svg>
 
@@ -1466,6 +1548,10 @@ export default function RetroPCPortfolio() {
         className={`fixed z-10 overflow-hidden bg-[#070709] text-[#f4f4f5] transition-all duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)] ${poweredOn ? "crt-warm-enter" : ""
           }`}
       >
+        <div
+          style={crtBarrel.url ? { filter: "url(#crt-barrel-curve)" } : undefined}
+          className="h-full w-full"
+        >
           {poweredOn ? (
             booting ? (
               <div
@@ -1804,13 +1890,27 @@ export default function RetroPCPortfolio() {
                                   {selectedWork.summary}
                                 </p>
                                 <div className="flex flex-wrap gap-2.5">
+                                  {selectedWork.liveUrl && (
+                                    <a
+                                      href={selectedWork.liveUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      onClick={() => playSynthBeep(soundOn, "open")}
+                                      className="inline-flex touch-manipulation cursor-none items-center gap-1.5 bg-[#f4f4f5] px-4 py-2 text-xs font-bold text-[#070709] hover:bg-[#ffffff]"
+                                    >
+                                      Visit Live Site ↗
+                                    </a>
+                                  )}
                                   {selectedWork.figmaUrl && (
                                     <a
                                       href={selectedWork.figmaUrl}
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       onClick={() => playSynthBeep(soundOn, "open")}
-                                      className="inline-flex touch-manipulation cursor-none items-center gap-1.5 bg-[#f4f4f5] px-4 py-2 text-xs font-bold text-[#070709] hover:bg-[#ffffff]"
+                                      className={`inline-flex touch-manipulation cursor-none items-center gap-1.5 px-4 py-2 text-xs font-bold ${selectedWork.liveUrl
+                                        ? "border border-[#f4f4f5]/50 text-[#f4f4f5] hover:bg-[#f4f4f5] hover:text-[#070709]"
+                                        : "bg-[#f4f4f5] text-[#070709] hover:bg-[#ffffff]"
+                                        }`}
                                     >
                                       View in Figma ↗
                                     </a>
@@ -1818,7 +1918,7 @@ export default function RetroPCPortfolio() {
                                   <button
                                     type="button"
                                     onClick={() => openPage("contact")}
-                                    className={`cursor-none px-4 py-2 text-xs font-bold ${selectedWork.figmaUrl
+                                    className={`cursor-none px-4 py-2 text-xs font-bold ${selectedWork.liveUrl || selectedWork.figmaUrl
                                       ? "border border-[#f4f4f5]/50 text-[#f4f4f5] hover:bg-[#f4f4f5] hover:text-[#070709]"
                                       : "bg-[#f4f4f5] text-[#070709]"
                                       }`}
@@ -2196,7 +2296,7 @@ export default function RetroPCPortfolio() {
                 {/* EXACT BOTTOM CRT TASKBAR MATCHING SCREENSHOT 1:1 */}
                 <footer
                   className={`relative z-20 flex shrink-0 items-center justify-between border-t border-[#f4f4f5]/35 bg-[#070709]/92 ${geom.showRoom
-                    ? "gap-4 px-[68px] pr-[84px] pt-[12px] pb-[22px]"
+                    ? "gap-4 px-[64px] pr-[80px] pt-[12px] pb-[18px]"
                     : "gap-2 px-4 pt-2 pb-3 sm:px-5"
                     }`}
                 >
@@ -2299,6 +2399,7 @@ export default function RetroPCPortfolio() {
               </p>
             </div>
           )}
+        </div>
       </div>
 
       {/* LAYER 2 (z-20): CRT GLASS SCANLINES, SUBTLE GRILLE, SPECULAR SHEEN & CURVED VIGNETTE */}
@@ -2313,31 +2414,36 @@ export default function RetroPCPortfolio() {
         }}
         className="pointer-events-none fixed z-20 overflow-hidden transition-all duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)]"
       >
-        {/* Convex CRT Glass Specular Dome Highlight */}
         <div
-          style={{
-            background:
-              "radial-gradient(ellipse 90% 80% at 32% 24%, rgba(255,255,255,0.045) 0%, rgba(244,244,245,0.03) 45%, transparent 72%)"
-          }}
-          className="absolute inset-0"
-        />
-        {/* Crisp Horizontal Scanlines Slicing Through Phosphor Display */}
-        <div
-          style={{
-            background:
-              "repeating-linear-gradient(to bottom, rgba(0,0,0,0.32) 0 1px, transparent 1px 3px)"
-          }}
-          className="absolute inset-0"
-        />
-        {/* Subtle Vertical Phosphor Pixel Grille */}
-        <div
-          style={{
-            background:
-              "repeating-linear-gradient(to right, rgba(244,244,245,0.03) 0 1px, transparent 1px 3px)"
-          }}
-          className="absolute inset-0"
-        />
-        {/* Outer Curved CRT Glass Corner Frame (kept clear of taskbar text & icons) */}
+          style={crtBarrel.url ? { filter: "url(#crt-barrel-curve)" } : undefined}
+          className="relative h-full w-full"
+        >
+          {/* Convex CRT Glass Specular Dome Highlight */}
+          <div
+            style={{
+              background:
+                "radial-gradient(ellipse 90% 80% at 32% 24%, rgba(255,255,255,0.045) 0%, rgba(244,244,245,0.03) 45%, transparent 72%)"
+            }}
+            className="absolute inset-0"
+          />
+          {/* Crisp Horizontal Scanlines Slicing Through Phosphor Display */}
+          <div
+            style={{
+              background:
+                "repeating-linear-gradient(to bottom, rgba(0,0,0,0.32) 0 1px, transparent 1px 3px)"
+            }}
+            className="absolute inset-0"
+          />
+          {/* Subtle Vertical Phosphor Pixel Grille */}
+          <div
+            style={{
+              background:
+                "repeating-linear-gradient(to right, rgba(244,244,245,0.03) 0 1px, transparent 1px 3px)"
+            }}
+            className="absolute inset-0"
+          />
+        </div>
+        {/* Deep Curved CRT Edge Shadow & Inner Tube Bevel Vignette */}
         <svg
           viewBox="0 0 1000 710"
           preserveAspectRatio="none"
@@ -2346,15 +2452,22 @@ export default function RetroPCPortfolio() {
           <path
             fill="#040406"
             fillRule="evenodd"
-            d="M 0,0 H 1000 V 710 H 0 Z M 34,3 Q 500,-1 966,3 Q 997,3 997,32 Q 1000,355 997,678 Q 997,707 966,707 Q 500,711 34,707 Q 3,707 3,678 Q 0,355 3,32 Q 3,3 34,3 Z"
+            d="M 0,0 H 1000 V 710 H 0 Z M 46,16 Q 500,2 954,16 Q 984,16 984,48 Q 996,355 984,662 Q 984,694 954,694 Q 500,708 46,694 Q 16,694 16,662 Q 4,355 16,48 Q 16,16 46,16 Z"
+          />
+          <path
+            fill="none"
+            stroke="rgba(0,0,0,0.88)"
+            strokeWidth="16"
+            d="M 46,16 Q 500,2 954,16 Q 984,16 984,48 Q 996,355 984,662 Q 984,694 954,694 Q 500,708 46,694 Q 16,694 16,662 Q 4,355 16,48 Q 16,16 46,16 Z"
+            style={{ filter: "blur(6px)" }}
           />
         </svg>
         <div
           style={{
             background:
-              "radial-gradient(ellipse 84% 80% at 50% 45%, transparent 74%, rgba(0,0,0,0.28) 100%)",
+              "radial-gradient(ellipse 74% 72% at 50% 48%, transparent 54%, rgba(0,0,0,0.68) 100%)",
             boxShadow:
-              "inset 0 1px 0 rgba(255,255,255,0.06), inset 0 0 14px 2px rgba(0,0,0,0.34)"
+              "inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 36px 10px rgba(0,0,0,0.82)"
           }}
           className="absolute inset-0"
         />
