@@ -125,6 +125,7 @@ const WORK_PROJECTS = [
   {
     id: "nycu-corporate-uniforms",
     name: "New York Corporate Uniforms",
+    shortName: "New York",
     year: "2026",
     image: "/projects/nycu-uniforms-ui.jpg",
     alt: "Editorial travertine studio mockup showing New York Corporate Uniforms live website on Apple Studio Display and iPad Pro",
@@ -1859,7 +1860,7 @@ export default function RetroPCPortfolio() {
                                         className="pointer-events-none absolute inset-0 rounded-none bg-[#f4f4f5] opacity-0 transition-opacity duration-100 group-hover:opacity-100 group-focus-visible:opacity-100"
                                       />
                                       <span className="relative z-10 text-[#ffffff] transition-colors duration-100 group-hover:text-[#070709] group-hover:[text-shadow:none] group-focus-visible:text-[#070709] group-focus-visible:[text-shadow:none]">
-                                        {proj.name}
+                                        {proj.shortName || proj.name}
                                       </span>
                                     </span>
                                     <p className="mt-1 text-xs text-[#f4f4f5]/60 transition-colors duration-100 group-hover:text-[#f4f4f5]/90">
