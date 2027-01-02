@@ -824,15 +824,15 @@ function playSynthBeep(soundOn, kind = "click") {
 function computeRoomGeom(mode = "room") {
   const vw = typeof window !== "undefined" ? window.innerWidth : 1920;
   const vh = typeof window !== "undefined" ? window.innerHeight : 1080;
-  const showRoom = vw >= 640 && vh >= 480;
+  const showRoom = vw >= 900 && vh >= 520;
 
   if (!showRoom) {
     const isPortrait = vw <= vh;
     const sw = isPortrait
-      ? Math.max(280, Math.min(vw - 28, 460))
-      : Math.max(300, Math.min(vw - 32, Math.round((vh - 24) * 1.48)));
+      ? Math.max(280, Math.min(vw - 20, vw >= 640 ? 640 : 460))
+      : Math.max(300, Math.min(vw - 24, Math.round((vh - 20) * 1.52)));
     const sh = isPortrait
-      ? Math.max(480, Math.min(vh - 56, Math.round(sw * 1.82)))
+      ? Math.max(460, Math.min(vh - 28, vw >= 640 ? Math.round(sw * 1.25) : vh - 36))
       : Math.max(260, vh - 20);
     const padX = Math.round((vw - sw) / 2);
     const padY = Math.round((vh - sh) / 2);
@@ -892,45 +892,6 @@ function computeRoomGeom(mode = "room") {
     h,
     scale: w / 1120
   };
-}
-
-/** Generate a smooth barrel-distortion RGBA map so flat UI borders bend gently like curved CRT glass. */
-function buildCrtBarrelDisplacement(width, height) {
-  if (typeof document === "undefined" || !width || !height) {
-    return { url: "", scalePx: 0 };
-  }
-  const size = 192;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return { url: "", scalePx: 0 };
-
-  const img = ctx.createImageData(size, size);
-  const data = img.data;
-  const kx = 0.026;
-  const ky = 0.032;
-  const maxShiftX = kx * 0.5 * width;
-  const maxShiftY = ky * 0.5 * height;
-  const maxPx = Math.max(maxShiftX, maxShiftY, 1);
-
-  for (let py = 0; py < size; py += 1) {
-    const ny = (py / (size - 1)) * 2 - 1;
-    for (let px = 0; px < size; px += 1) {
-      const nx = (px / (size - 1)) * 2 - 1;
-      const dxNorm = -kx * nx * (1 - ny * ny);
-      const dyNorm = -ky * ny * (1 - nx * nx);
-      const dxPx = dxNorm * 0.5 * width;
-      const dyPx = dyNorm * 0.5 * height;
-      const idx = (py * size + px) * 4;
-      data[idx] = Math.max(0, Math.min(255, Math.round(128 + (dxPx / maxPx) * 127)));
-      data[idx + 1] = Math.max(0, Math.min(255, Math.round(128 + (dyPx / maxPx) * 127)));
-      data[idx + 2] = 128;
-      data[idx + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  return { url: canvas.toDataURL("image/png"), scalePx: Math.round(maxPx * 2) };
 }
 
 export default function RetroPCPortfolio() {
@@ -1192,10 +1153,6 @@ export default function RetroPCPortfolio() {
 
   // Real Old-Theme CRT Room & Glass Cutout Coordinate Math (computed synchronously on mount so button never slides on page reload)
   const [geom, setGeom] = useState(() => computeRoomGeom("room"));
-  const crtBarrel = useMemo(
-    () => buildCrtBarrelDisplacement(Math.round(geom.w), Math.round(geom.h)),
-    [geom.w, geom.h]
-  );
 
   useEffect(() => {
     const compute = () => {
@@ -1477,7 +1434,7 @@ export default function RetroPCPortfolio() {
       className={`crt-env crt-custom-cursor relative h-[100dvh] w-screen overflow-hidden bg-[#070709] select-none ${viewMode === "room" ? "crt-view-room" : "crt-view-close"
         }`}
     >
-      {/* Shared SVG CRT Curved Tube ClipPath & Subtle Barrel Distortion Filter */}
+      {/* Shared SVG CRT Curved Tube ClipPath */}
       <svg
         aria-hidden="true"
         width="0"
@@ -1486,34 +1443,8 @@ export default function RetroPCPortfolio() {
       >
         <defs>
           <clipPath id="crt-tube-clip" clipPathUnits="objectBoundingBox">
-            <path d="M 0.044,0.014 Q 0.5,0 0.956,0.014 Q 0.989,0.014 0.989,0.054 Q 1,0.5 0.989,0.946 Q 0.989,0.986 0.956,0.986 Q 0.5,1 0.044,0.986 Q 0.011,0.986 0.011,0.946 Q 0,0.5 0.011,0.054 Q 0.011,0.014 0.044,0.014 Z" />
+            <path d="M 0.036,0.004 Q 0.5,0 0.964,0.004 Q 0.996,0.004 0.996,0.046 Q 1,0.5 0.996,0.954 Q 0.996,0.996 0.964,0.996 Q 0.5,1 0.036,0.996 Q 0.004,0.996 0.004,0.954 Q 0,0.5 0.004,0.046 Q 0.004,0.004 0.036,0.004 Z" />
           </clipPath>
-          {crtBarrel.url && (
-            <filter
-              id="crt-barrel-curve"
-              x="0%"
-              y="0%"
-              width="100%"
-              height="100%"
-              colorInterpolationFilters="sRGB"
-              primitiveUnits="userSpaceOnUse"
-            >
-              <feImage
-                href={crtBarrel.url}
-                width={Math.round(geom.w)}
-                height={Math.round(geom.h)}
-                preserveAspectRatio="none"
-                result="dispMap"
-              />
-              <feDisplacementMap
-                in="SourceGraphic"
-                in2="dispMap"
-                scale={crtBarrel.scalePx}
-                xChannelSelector="R"
-                yChannelSelector="G"
-              />
-            </filter>
-          )}
         </defs>
       </svg>
 
@@ -1548,10 +1479,6 @@ export default function RetroPCPortfolio() {
         className={`fixed z-10 overflow-hidden bg-[#070709] text-[#f4f4f5] transition-all duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)] ${poweredOn ? "crt-warm-enter" : ""
           }`}
       >
-        <div
-          style={crtBarrel.url ? { filter: "url(#crt-barrel-curve)" } : undefined}
-          className="h-full w-full"
-        >
           {poweredOn ? (
             booting ? (
               <div
@@ -1605,16 +1532,16 @@ export default function RetroPCPortfolio() {
                     className={
                       geom.showRoom
                         ? "relative block h-full p-0"
-                        : "flex min-h-full flex-col justify-between px-4 pt-8 pb-7 sm:px-5 sm:pt-7 sm:pb-6"
+                        : "flex min-h-full flex-col justify-between px-4 py-3.5 sm:px-6 sm:py-5"
                     }
                   >
-                    {/* Left 2x3 Pixel Icons Grid (3x2 portrait / 6x1 landscape on mobile) */}
+                    {/* Desktop 2x2 Grid; Responsive Mobile 2x2 / Tablet 4x1 Grid */}
                     <nav
                       aria-label="Pages"
                       className={
                         geom.showRoom
                           ? "absolute top-[62px] left-[64px] grid grid-cols-2 gap-x-[48px] gap-y-[22px]"
-                          : "grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-6 sm:gap-3"
+                          : "grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4 sm:gap-4"
                       }
                     >
                       {DESKTOP_PAGES.map((page) => {
@@ -1655,7 +1582,7 @@ export default function RetroPCPortfolio() {
                                 />
                               </span>
                               <span
-                                className={`relative z-10 transition-colors duration-75 ${isHighlighted
+                                className={`relative z-10 whitespace-nowrap transition-colors duration-75 ${isHighlighted
                                   ? "font-semibold text-[#070709] [text-shadow:none]"
                                   : "font-medium text-[#f4f4f5] group-hover:font-semibold group-hover:text-[#070709] group-hover:[text-shadow:none] group-focus-visible:font-semibold group-focus-visible:text-[#070709] group-focus-visible:[text-shadow:none]"
                                   }`}
@@ -1673,14 +1600,14 @@ export default function RetroPCPortfolio() {
                       className={
                         geom.showRoom
                           ? "absolute right-[76px] bottom-[68px] flex w-[880px] flex-col items-end gap-[16px]"
-                          : "mt-3 mb-2 flex flex-col gap-1.5"
+                          : "mt-2 mb-1 flex flex-col gap-1 sm:mt-3 sm:mb-2 sm:gap-1.5"
                       }
                     >
                       <p
                         className={
                           geom.showRoom
                             ? "min-h-[76px] w-[390px] text-[15px] leading-[1.32] text-[#f4f4f5]/90"
-                            : "min-h-[42px] max-w-[420px] text-[11.5px] leading-[1.35] text-[#f4f4f5]/90"
+                            : "min-h-[34px] max-w-full text-[11px] leading-[1.3] text-[#f4f4f5]/90 sm:max-w-[460px] sm:text-xs"
                         }
                       >
                         <span>{STATIC_HERO_BIO} </span>
@@ -1691,7 +1618,7 @@ export default function RetroPCPortfolio() {
                         className={
                           geom.showRoom
                             ? "crt-hero-glow whitespace-nowrap font-jersey text-[148px] leading-[0.78] font-normal tracking-normal text-[#f4f4f5]"
-                            : "crt-hero-glow whitespace-nowrap font-jersey text-[clamp(2.5rem,14vw,4.25rem)] leading-[0.82] font-normal tracking-normal text-[#f4f4f5]"
+                            : "crt-hero-glow whitespace-nowrap font-jersey text-[clamp(2.2rem,min(12.5vw,11vh),4.5rem)] leading-[0.82] font-normal tracking-normal text-[#f4f4f5]"
                         }
                       >
                         Hey, I'am Jazz
@@ -1717,7 +1644,7 @@ export default function RetroPCPortfolio() {
                           : "inset-1.5 sm:inset-2.5"
                         : geom.showRoom
                           ? "inset-x-[136px] top-[64px] bottom-[52px]"
-                          : "inset-3.5 sm:inset-6"
+                          : "inset-2.5 sm:inset-5"
                         }`}
                     >
                       <div
@@ -1961,7 +1888,7 @@ export default function RetroPCPortfolio() {
                                   <img
                                     src="/about-jasmin.jpg"
                                     alt="Jasmin Rathod — UI/UX Designer"
-                                    className="aspect-[4/5] w-full object-cover object-top grayscale contrast-115 transition-all duration-300 hover:scale-[1.02] hover:grayscale-0 hover:contrast-100"
+                                    className="aspect-[4/5] max-h-[260px] w-full object-cover object-top grayscale contrast-115 transition-all duration-300 hover:scale-[1.02] hover:grayscale-0 hover:contrast-100 md:max-h-none"
                                   />
                                 </div>
                                 <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] text-[#f4f4f5]/80">
@@ -2296,8 +2223,8 @@ export default function RetroPCPortfolio() {
                 {/* EXACT BOTTOM CRT TASKBAR MATCHING SCREENSHOT 1:1 */}
                 <footer
                   className={`relative z-20 flex shrink-0 items-center justify-between border-t border-[#f4f4f5]/35 bg-[#070709]/92 ${geom.showRoom
-                    ? "gap-4 px-[64px] pr-[80px] pt-[12px] pb-[18px]"
-                    : "gap-2 px-4 pt-2 pb-3 sm:px-5"
+                    ? "gap-4 px-[68px] pr-[84px] pt-[12px] pb-[22px]"
+                    : "gap-2 px-4 pt-2.5 pb-3.5 sm:px-6"
                     }`}
                 >
                   {/* Left: 5 Square Mechanical Keys + Vertical Rule + Now Status */}
@@ -2379,7 +2306,7 @@ export default function RetroPCPortfolio() {
                     </div>
 
                     <div
-                      className={`flex flex-col items-end justify-center text-right font-medium text-[#f4f4f5] tabular-nums leading-[1.25] ${geom.showRoom ? "gap-[2px] text-[13px]" : "gap-[1px] text-[10px] sm:text-[11px]"
+                      className={`flex shrink-0 flex-col items-end justify-center text-right font-medium whitespace-nowrap text-[#f4f4f5] tabular-nums leading-[1.25] ${geom.showRoom ? "gap-[2px] text-[13px]" : "gap-[1px] text-[10px] sm:text-[11px]"
                         }`}
                     >
                       <span>{clockDisplay.time}</span>
@@ -2399,7 +2326,6 @@ export default function RetroPCPortfolio() {
               </p>
             </div>
           )}
-        </div>
       </div>
 
       {/* LAYER 2 (z-20): CRT GLASS SCANLINES, SUBTLE GRILLE, SPECULAR SHEEN & CURVED VIGNETTE */}
@@ -2414,60 +2340,50 @@ export default function RetroPCPortfolio() {
         }}
         className="pointer-events-none fixed z-20 overflow-hidden transition-all duration-[1100ms] ease-[cubic-bezier(0.65,0,0.35,1)]"
       >
-        <div
-          style={crtBarrel.url ? { filter: "url(#crt-barrel-curve)" } : undefined}
-          className="relative h-full w-full"
-        >
-          {/* Convex CRT Glass Specular Dome Highlight */}
-          <div
-            style={{
-              background:
-                "radial-gradient(ellipse 90% 80% at 32% 24%, rgba(255,255,255,0.045) 0%, rgba(244,244,245,0.03) 45%, transparent 72%)"
-            }}
-            className="absolute inset-0"
-          />
-          {/* Crisp Horizontal Scanlines Slicing Through Phosphor Display */}
-          <div
-            style={{
-              background:
-                "repeating-linear-gradient(to bottom, rgba(0,0,0,0.32) 0 1px, transparent 1px 3px)"
-            }}
-            className="absolute inset-0"
-          />
-          {/* Subtle Vertical Phosphor Pixel Grille */}
-          <div
-            style={{
-              background:
-                "repeating-linear-gradient(to right, rgba(244,244,245,0.03) 0 1px, transparent 1px 3px)"
-            }}
-            className="absolute inset-0"
-          />
-        </div>
-        {/* Deep Curved CRT Edge Shadow & Inner Tube Bevel Vignette */}
-        <svg
-          viewBox="0 0 1000 710"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 h-full w-full"
-        >
-          <path
-            fill="#040406"
-            fillRule="evenodd"
-            d="M 0,0 H 1000 V 710 H 0 Z M 46,16 Q 500,2 954,16 Q 984,16 984,48 Q 996,355 984,662 Q 984,694 954,694 Q 500,708 46,694 Q 16,694 16,662 Q 4,355 16,48 Q 16,16 46,16 Z"
-          />
-          <path
-            fill="none"
-            stroke="rgba(0,0,0,0.88)"
-            strokeWidth="16"
-            d="M 46,16 Q 500,2 954,16 Q 984,16 984,48 Q 996,355 984,662 Q 984,694 954,694 Q 500,708 46,694 Q 16,694 16,662 Q 4,355 16,48 Q 16,16 46,16 Z"
-            style={{ filter: "blur(6px)" }}
-          />
-        </svg>
+        {/* Convex CRT Glass Specular Dome Highlight */}
         <div
           style={{
             background:
-              "radial-gradient(ellipse 74% 72% at 50% 48%, transparent 54%, rgba(0,0,0,0.68) 100%)",
+              "radial-gradient(ellipse 90% 80% at 32% 24%, rgba(255,255,255,0.045) 0%, rgba(244,244,245,0.03) 45%, transparent 72%)"
+          }}
+          className="absolute inset-0"
+        />
+        {/* Crisp Horizontal Scanlines Slicing Through Phosphor Display */}
+        <div
+          style={{
+            background:
+              "repeating-linear-gradient(to bottom, rgba(0,0,0,0.32) 0 1px, transparent 1px 3px)"
+          }}
+          className="absolute inset-0"
+        />
+        {/* Subtle Vertical Phosphor Pixel Grille */}
+        <div
+          style={{
+            background:
+              "repeating-linear-gradient(to right, rgba(244,244,245,0.03) 0 1px, transparent 1px 3px)"
+          }}
+          className="absolute inset-0"
+        />
+        {/* Outer Curved CRT Glass Corner Frame (desktop CRT bezel only; mobile uses rounded-[28px] ring) */}
+        {geom.showRoom && (
+          <svg
+            viewBox="0 0 1000 710"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 h-full w-full"
+          >
+            <path
+              fill="#040406"
+              fillRule="evenodd"
+              d="M 0,0 H 1000 V 710 H 0 Z M 34,3 Q 500,-1 966,3 Q 997,3 997,32 Q 1000,355 997,678 Q 997,707 966,707 Q 500,711 34,707 Q 3,707 3,678 Q 0,355 3,32 Q 3,3 34,3 Z"
+            />
+          </svg>
+        )}
+        <div
+          style={{
+            background:
+              "radial-gradient(ellipse 84% 80% at 50% 45%, transparent 74%, rgba(0,0,0,0.28) 100%)",
             boxShadow:
-              "inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 36px 10px rgba(0,0,0,0.82)"
+              "inset 0 1px 0 rgba(255,255,255,0.06), inset 0 0 14px 2px rgba(0,0,0,0.34)"
           }}
           className="absolute inset-0"
         />
