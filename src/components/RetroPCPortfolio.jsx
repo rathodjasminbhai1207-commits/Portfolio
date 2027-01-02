@@ -123,6 +123,18 @@ const DESKTOP_PAGES = [
 
 const WORK_PROJECTS = [
   {
+    id: "estilova-interior",
+    name: "Estilova Interior",
+    shortName: "Estilova",
+    year: "2026",
+    image: "/projects/estilova-interior-ui.jpg",
+    alt: "Elevated walnut material studio mockup showing Estilova Interior live website on silver laptop and iPhone",
+    category: "Live Website · Interior Architecture",
+    summary:
+      "Luxury interior design & turnkey architecture website featuring curated Handpicked Materials showcase slides, 360-degree view walkthroughs, process steps, and featured space stories.",
+    liveUrl: "https://www.estilovainterior.com"
+  },
+  {
     id: "nycu-corporate-uniforms",
     name: "New York Corporate Uniforms",
     shortName: "New York",
